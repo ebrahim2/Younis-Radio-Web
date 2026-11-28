@@ -1544,3 +1544,422 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
   .car-main-btns { grid-template-columns: 1fr; }
   .car-big-btn { min-height: 76px; }
 }
+
+
+/* ==================== v4.0 Multi-Themes ==================== */
+[data-theme="oled"] {
+  --bg-main: #000000;
+  --bg-sidebar: rgba(8, 8, 10, 0.96);
+  --bg-card: rgba(14, 15, 19, 0.92);
+  --bg-card-hover: rgba(24, 26, 32, 0.96);
+  --bg-input: #08090c;
+  --bg-player: rgba(5, 6, 8, 0.97);
+  --border: rgba(255, 255, 255, 0.11);
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --mood-1: rgba(16, 185, 129, 0.12);
+  --mood-2: rgba(56, 189, 248, 0.08);
+}
+
+[data-theme="ramadan"] {
+  --bg-main: #0f0a05;
+  --bg-sidebar: rgba(22, 15, 7, 0.94);
+  --bg-card: rgba(34, 24, 12, 0.84);
+  --bg-card-hover: rgba(48, 34, 16, 0.94);
+  --bg-input: rgba(18, 12, 5, 0.9);
+  --bg-player: rgba(20, 14, 6, 0.96);
+  --border: rgba(245, 158, 11, 0.22);
+  --border-active: rgba(251, 191, 36, 0.72);
+  --text-primary: #fef3c7;
+  --text-secondary: #d6b685;
+  --text-muted: #a3855a;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --mood-1: rgba(245, 158, 11, 0.22);
+  --mood-2: rgba(180, 83, 9, 0.16);
+}
+
+[data-theme="parchment"] {
+  --bg-main: #f5efe2;
+  --bg-sidebar: rgba(251, 247, 238, 0.96);
+  --bg-card: rgba(255, 252, 245, 0.94);
+  --bg-card-hover: #ffffff;
+  --bg-input: #f2ead9;
+  --bg-player: rgba(251, 247, 238, 0.97);
+  --border: rgba(120, 82, 42, 0.16);
+  --border-active: rgba(140, 90, 43, 0.65);
+  --text-primary: #2d1e12;
+  --text-secondary: #6b533e;
+  --text-muted: #8f7760;
+  --accent: #8c5a2b;
+  --accent-hover: #6e4520;
+  --accent-soft: rgba(140, 90, 43, 0.12);
+  --blue: #1d6f8a;
+  --blue-soft: rgba(29, 111, 138, 0.12);
+  --gold: #b45309;
+  --gold-soft: rgba(180, 83, 9, 0.14);
+  --purple: #6d28d9;
+  --purple-soft: rgba(109, 40, 217, 0.12);
+  --shadow: 0 8px 24px rgba(68, 44, 20, 0.08);
+  --mood-1: rgba(180, 128, 70, 0.12);
+  --mood-2: rgba(140, 90, 43, 0.08);
+}
+
+.theme-select {
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==================== Speed Dial 1-9 Strip ==================== */
+.speed-dial-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 6px 2px 10px;
+  margin-bottom: 10px;
+  scrollbar-width: thin;
+}
+.sd-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-left: 4px;
+}
+.sd-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  max-width: 185px;
+}
+.sd-chip:hover { border-color: var(--accent); background: var(--bg-card-hover); transform: translateY(-1px); }
+.sd-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.sd-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.sd-chip.active .sd-num { background: var(--accent); color: #fff; }
+.sd-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ==================== Stream Quality & Alarm Pills ==================== */
+.quality-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: var(--blue-soft);
+  color: var(--blue);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  direction: ltr;
+}
+.quality-pill.good { background: var(--accent-soft); color: var(--accent); border-color: var(--border-active); }
+.quality-pill.warn { background: var(--gold-soft); color: var(--gold); border-color: rgba(245, 158, 11, 0.35); }
+.alarm-active-pill {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.alarm-active-pill.visible { display: inline-flex; }
+
+/* ==================== Quran Reader Tap-to-Tafsir & Share Card ==================== */
+.ayah-clickable {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 2px 3px;
+  transition: background 0.15s ease;
+}
+.ayah-clickable:hover { background: var(--accent-soft); }
+.ayah-clickable.selected {
+  background: var(--gold-soft);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+.tafsir-drawer {
+  display: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border-active);
+  border-radius: 14px;
+  padding: 14px 16px;
+  flex-direction: column;
+  gap: 10px;
+  animation: fadeSlideIn 0.22s ease;
+}
+.tafsir-drawer.open { display: flex; }
+.tafsir-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tafsir-title { font-size: 14px; font-weight: 800; color: var(--accent); }
+.tafsir-body { font-size: 14px; line-height: 1.85; color: var(--text-primary); }
+.tafsir-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+/* ==================== Khatmah Progress, Bookmarks & Offline Surahs ==================== */
+.khatmah-bar-box {
+  background: linear-gradient(135deg, var(--bg-card), var(--accent-soft));
+  border: 1px solid var(--border-active);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.khatmah-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  flex-wrap: wrap;
+}
+.surah-row-card {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+.surah-row-card .surah-btn { flex: 1; min-width: 0; }
+.surah-mini-btn {
+  width: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.surah-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+.surah-mini-btn.done { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 800; }
+.surah-mini-btn.cached { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+
+.bookmarks-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+.bookmark-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bookmark-del {
+  background: transparent;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0 2px;
+}
+
+/* ==================== Interactive Azkar Cards ==================== */
+.azkar-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zikr-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s ease, opacity 0.35s ease, border-color 0.2s ease;
+}
+.zikr-card:hover { border-color: var(--accent); }
+.zikr-card:active { transform: scale(0.985); }
+.zikr-card.completed {
+  opacity: 0.42;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.zikr-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.zikr-title { font-size: 14px; font-weight: 800; color: var(--accent); }
+.zikr-counter-badge {
+  min-width: 44px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), #0284c7);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.zikr-card.completed .zikr-counter-badge { background: var(--accent); }
+.zikr-text {
+  font-family: 'Amiri', 'Cairo', serif;
+  font-size: 20px;
+  line-height: 2;
+  color: var(--text-primary);
+}
+.zikr-note { font-size: 12px; color: var(--text-secondary); }
+
+/* ==================== Qibla Compass ==================== */
+.qibla-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.compass-dial-wrap {
+  position: relative;
+  width: 246px;
+  height: 246px;
+  display: grid;
+  place-items: center;
+}
+.compass-svg {
+  width: 240px;
+  height: 240px;
+  transition: transform 0.25s ease-out;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+}
+.qibla-readout {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ==================== Custom Playlists Panel & Modal ==================== */
+.playlists-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 15px;
+  margin-bottom: 16px;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.playlists-bar.visible { display: flex; }
+.playlist-create-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.playlist-create-row input {
+  flex: 1;
+  min-width: 170px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  font-size: 13px;
+}
+
+/* ==================== Podcasts Panel ==================== */
+.podcast-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px;
+  margin-bottom: 16px;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+.podcast-panel.visible { display: flex; }
+.episode-list { display: flex; flex-direction: column; gap: 9px; }
+.episode-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.16s, background 0.16s;
+}
+.episode-card:hover { border-color: var(--accent); background: var(--bg-card-hover); }
+.episode-card.playing { border-color: var(--accent); background: linear-gradient(135deg, var(--bg-card), var(--accent-soft)); }
+.episode-info { min-width: 0; flex: 1; }
+.episode-title { font-size: 14.5px; font-weight: 800; line-height: 1.4; }
+.episode-meta { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+/* ==================== QR Sync Modal ==================== */
+.qr-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.qr-canvas-box {
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  display: inline-grid;
+  place-items: center;
+}
+.qr-url-preview {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  direction: ltr;
+  word-break: break-all;
+  max-height: 70px;
+  overflow-y: auto;
+}

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "يونس راديو — القرآن الكريم والإذاعات العربية",
   "short_name": "يونس راديو",
-  "description": "تطبيق راديو عربي وإسلامي متكامل: القرآن الكريم، الإذاعات العربية المباشرة، مواقيت الصلاة والأذان، موجات صوتية حية، ووضع السيارة.",
+  "description": "تطبيق راديو عربي وإسلامي متكامل: القرآن الكريم مع التفسير والختمة، الإذاعات العربية، الأذكار التفاعلية، بوصلة القبلة، البودكاست، مواقيت الصلاة، ووضع السيارة.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./index.html",
@@ -13,7 +13,7 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#0b1120",
+  "background_color": "#070d19",
   "theme_color": "#10b981",
   "categories": [
     "music",
@@ -60,9 +60,9 @@
       ]
     },
     {
-      "name": "وضع السيارة",
-      "short_name": "السيارة",
-      "url": "./index.html?mode=car",
+      "name": "أذكار الصباح والمساء",
+      "short_name": "الأذكار",
+      "url": "./index.html?tool=azkar",
       "icons": [
         {
           "src": "./icons/icon-192.png",
@@ -72,9 +72,21 @@
       ]
     },
     {
-      "name": "وضع المكتب والساعة",
-      "short_name": "المكتب",
-      "url": "./index.html?mode=zen",
+      "name": "بوصلة القبلة",
+      "short_name": "القبلة",
+      "url": "./index.html?tool=qibla",
+      "icons": [
+        {
+          "src": "./icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "وضع السيارة",
+      "short_name": "السيارة",
+      "url": "./index.html?mode=car",
       "icons": [
         {
           "src": "./icons/icon-192.png",

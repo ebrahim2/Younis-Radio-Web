@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v3.1 — App Edition)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.0 — Ultimate Edition)
 'use strict';
 
-const APP_VERSION = 'v3.1';
+const APP_VERSION = 'v4.0';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -33,6 +33,8 @@ const ADHAN_AUDIO_URLS = [
 const CATEGORY_META = [
   { id: 'ALL', label: 'الكل (مقسّم حسب النوع)', short: 'الكل', icon: '📻', styleClass: '' },
   { id: 'FAVS', label: 'المفضلة', short: 'المفضلة', icon: '⭐', styleClass: '' },
+  { id: 'PLAYLISTS', label: 'قوائمي المخصصة', short: 'قوائمي', icon: '📂', styleClass: '' },
+  { id: 'PODCASTS', label: 'البودكاست العربي', short: 'بودكاست', icon: '🎧', styleClass: 'cat-music' },
   { id: 'RECENT', label: 'الأخيرة', short: 'الأخيرة', icon: '🕒', styleClass: '' },
   { id: 'أغاني وترفيه', label: 'أغاني وترفيه', short: 'أغاني وترفيه', icon: '🎵', styleClass: 'cat-music' },
   { id: 'أخبار ومنوعات', label: 'أخبار ومنوعات', short: 'أخبار ومنوعات', icon: '📰', styleClass: 'cat-news' },
@@ -226,10 +228,22 @@ function findStationById(id) {
   return getAllLocalStations().find(s => s.id === id) || state.directoryStations.find(s => s.id === id) || null;
 }
 
+const THEME_META_COLORS = {
+  dark: '#10b981',
+  oled: '#000000',
+  ramadan: '#f59e0b',
+  parchment: '#8c5a2b',
+  light: '#059669'
+};
+
 function setTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  saveJSON(STORAGE_KEYS.THEME, theme);
-  document.getElementById('themeToggleBtn').textContent = theme === 'dark' ? '☀️ نهاري' : '🌙 ليلي';
+  const valid = THEME_META_COLORS[theme] ? theme : 'dark';
+  document.documentElement.setAttribute('data-theme', valid);
+  saveJSON(STORAGE_KEYS.THEME, valid);
+  const sel = document.getElementById('themeSelect');
+  if (sel) sel.value = valid;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', THEME_META_COLORS[valid]);
 }
 
 // Smooth Volume Fade Helper
@@ -291,6 +305,8 @@ function renderNavAndTabs() {
     else if (cat.id === 'FAVS') count = state.favorites.length;
     else if (cat.id === 'RECENT') count = state.recentIds.length;
     else if (cat.id === 'CUSTOM') count = state.customStations.length;
+    else if (cat.id === 'PLAYLISTS') count = (window.v4GetPlaylistsCount ? window.v4GetPlaylistsCount() : 4);
+    else if (cat.id === 'PODCASTS') count = 'RSS';
     else if (cat.id === 'DIRECTORY') count = 'مباشر';
     else count = all.filter(s => s.group === cat.id).length;
 
@@ -322,7 +338,9 @@ function getFilteredStations() {
   }
 
   let list = [];
-  if (state.activeCategory === 'FAVS') {
+  if (state.activeCategory === 'PLAYLISTS') {
+    list = window.v4GetActivePlaylistStations ? window.v4GetActivePlaylistStations() : [];
+  } else if (state.activeCategory === 'FAVS') {
     // Preserve user's custom favorite order!
     const allMap = new Map(getAllLocalStations().map(s => [s.id, s]));
     list = state.favorites.map(id => allMap.get(id)).filter(Boolean);
@@ -396,6 +414,7 @@ function createStationCard(station, queueRef, idxInList = -1, totalInList = 0) {
       </button>
       ${station.surahs ? `<button class="btn btn-sm btn-gold btn-surahs">📖 السور</button>` : ''}
       ${isDir ? `<button class="btn btn-sm btn-gold btn-save-dir">+ حفظ</button>` : ''}
+      ${!isDir ? `<button class="btn btn-sm btn-icon btn-pl-st" title="إضافة إلى قائمة تشغيل">📂</button>` : ''}
       ${!isDir ? `<button class="btn btn-sm btn-icon btn-share-st" title="نسخ رابط مباشر للقناة">🔗</button>` : ''}
       ${isFavView && idxInList > 0 ? `<button class="btn btn-sm btn-icon btn-move-up" title="تقديم للأعلى">▲</button>` : ''}
       ${isFavView && idxInList >= 0 && idxInList < totalInList - 1 ? `<button class="btn btn-sm btn-icon btn-move-down" title="تأخير للأسفل">▼</button>` : ''}
@@ -422,6 +441,9 @@ function createStationCard(station, queueRef, idxInList = -1, totalInList = 0) {
 
   const saveDirBtn = card.querySelector('.btn-save-dir');
   if (saveDirBtn) saveDirBtn.onclick = () => saveDirectoryStation(station);
+
+  const plBtn = card.querySelector('.btn-pl-st');
+  if (plBtn) plBtn.onclick = () => { if (window.v4OpenPlaylistPicker) window.v4OpenPlaylistPicker(station); };
 
   const shareBtn = card.querySelector('.btn-share-st');
   if (shareBtn) shareBtn.onclick = () => shareStationLink(station);
@@ -469,6 +491,16 @@ function renderStations() {
   const catInfo = CATEGORY_META.find(c => c.id === state.activeCategory) || CATEGORY_META[0];
   sectionTitle.textContent = `${catInfo.icon} ${catInfo.label}`;
   directoryPanel.style.display = state.activeCategory === 'DIRECTORY' ? 'block' : 'none';
+  const plPanel = document.getElementById('playlistsPanel');
+  const podPanel = document.getElementById('podcastsPanel');
+  if (plPanel) plPanel.classList.toggle('visible', state.activeCategory === 'PLAYLISTS');
+  if (podPanel) podPanel.classList.toggle('visible', state.activeCategory === 'PODCASTS');
+  if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
+  if (state.activeCategory === 'PLAYLISTS' && window.v4RenderPlaylistsBar) window.v4RenderPlaylistsBar();
+  if (state.activeCategory === 'PODCASTS') {
+    if (window.v4RenderPodcastsView) window.v4RenderPodcastsView();
+    return;
+  }
   healthCheckBtn.style.display =
     (state.activeCategory === 'FAVS' || state.activeCategory === 'CUSTOM' || state.activeCategory === 'أغاني وترفيه' || state.activeCategory === 'أخبار ومنوعات')
       ? 'inline-flex' : 'none';
@@ -678,7 +710,11 @@ function playSurah(station, surahNum) {
   playPauseBtn.textContent = '⏸';
   recordRecent(station);
   updateMediaSession(`سورة ${sName}`, station.name);
-  playStreamUrl(url, savedSec);
+  if (window.v4PlaySurahWithOfflineSupport) {
+    window.v4PlaySurahWithOfflineSupport(url, savedSec);
+  } else {
+    playStreamUrl(url, savedSec);
+  }
   renderSurahGrid(document.getElementById('surahSearchInput').value);
   applyStationMood(station);
   updateChannelIndexBadge();
@@ -790,11 +826,14 @@ audio.addEventListener('playing', () => {
   if (state.currentStation) {
     document.title = `▶ ${playerName.textContent} — يونس راديو`;
   }
+  if (window.v4UpdateStreamQuality) window.v4UpdateStreamQuality('live');
+  if (window.v4SyncPipWindow) window.v4SyncPipWindow();
   syncPlayingCardUI();
 });
 
 audio.addEventListener('waiting', () => {
   setPlayerStatus('loading', 'جاري التحميل المؤقت...', false);
+  if (window.v4UpdateStreamQuality) window.v4UpdateStreamQuality('buffering');
 });
 
 audio.addEventListener('error', () => {
@@ -832,6 +871,12 @@ audio.addEventListener('ended', () => {
     const key = `${state.currentSurah.station.id}:${state.currentSurah.surahNum}`;
     delete state.surahPositions[key];
     saveJSON(STORAGE_KEYS.SURAH_POS, state.surahPositions);
+    if (window.v4MarkSurahCompleted) window.v4MarkSurahCompleted(state.currentSurah.surahNum, true);
+    if (window.v4IsSurahLoopEnabled && window.v4IsSurahLoopEnabled()) {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+      return;
+    }
 
     const list = state.currentSurah.station.surahs.list;
     const idx = list.indexOf(state.currentSurah.surahNum);
@@ -906,6 +951,8 @@ function toggleFavorite(id) {
   renderStations();
   renderCarFavs();
   syncNowPlayingSheetUI();
+  if (window.v4SyncPipWindow) window.v4SyncPipWindow();
+  if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
 }
 
 function moveFavorite(id, dir) {
@@ -917,6 +964,8 @@ function moveFavorite(id, dir) {
   renderStations();
   renderCarFavs();
   syncNowPlayingSheetUI();
+  if (window.v4SyncPipWindow) window.v4SyncPipWindow();
+  if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
 }
 
 function openEditStationModal(station) {
@@ -1263,6 +1312,7 @@ function renderPrayerGridCells(nextKey) {
 }
 
 function updatePrayerUI() {
+  if (window.v4CheckRadioAlarm) window.v4CheckRadioAlarm();
   // Update Zen clock even if prayer timings not loaded yet
   const now = new Date();
   if (document.getElementById('zenOverlay').classList.contains('open')) {
@@ -1363,6 +1413,7 @@ function openSurahModal(station) {
 }
 
 function renderSurahGrid(query) {
+  if (window.v4RenderSurahGridEnhanced) { window.v4RenderSurahGridEnhanced(query); return; }
   const station = state.activeSurahModalStation;
   if (!station) return;
   const grid = document.getElementById('surahGrid');
@@ -1388,6 +1439,7 @@ function renderSurahGrid(query) {
 }
 
 async function openQuranTextModal() {
+  if (window.v4OpenQuranTextEnhanced) { return window.v4OpenQuranTextEnhanced(); }
   if (!state.currentSurah) {
     showToast('اختر سورة من أي قارئ أولاً لقراءتها');
     return;
@@ -1489,6 +1541,8 @@ function syncOverlayUI() {
 
   renderCarFavs();
   syncNowPlayingSheetUI();
+  if (window.v4SyncPipWindow) window.v4SyncPipWindow();
+  if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
 }
 
 function renderCarFavs() {
@@ -1632,8 +1686,8 @@ document.getElementById('smartBannerCloseBtn').onclick = () => {
 };
 
 // Theme & Sidebar
-document.getElementById('themeToggleBtn').onclick = () => {
-  setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+document.getElementById('themeSelect').onchange = (e) => {
+  setTheme(e.target.value);
 };
 document.getElementById('menuToggleBtn').onclick = () => {
   setMenuOpen(!document.getElementById('sidebar').classList.contains('open'));
@@ -1948,6 +2002,11 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'ArrowRight' || e.key === 'p' || e.key === 'P') {
     e.preventDefault();
     playAdjacent(-1);
+  } else if (e.key >= '1' && e.key <= '9' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    if (window.v4PlaySpeedDialIndex) {
+      e.preventDefault();
+      window.v4PlaySpeedDialIndex(Number(e.key) - 1);
+    }
   }
 });
 
@@ -1989,6 +2048,7 @@ function handleStartupSelection() {
   } else if (modeParam === 'zen') {
     setTimeout(() => document.getElementById('openZenBtn').click(), 250);
   }
+  if (window.v4HandleStartupParams) window.v4HandleStartupParams(params);
 
   if (reciterId && surahParam >= 1 && surahParam <= 114) {
     const reciter = findStationById(reciterId);
@@ -2948,6 +3008,8 @@ document.getElementById('npFavBtn').onclick = () => {
   }
   toggleFavorite(state.currentStation.id);
   syncNowPlayingSheetUI();
+  if (window.v4SyncPipWindow) window.v4SyncPipWindow();
+  if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
 };
 document.getElementById('npWakeLockBtn').onclick = toggleManualWakeLock;
 document.getElementById('npZenBtn').onclick = () => { closeNowPlayingSheet(); document.getElementById('openZenBtn').click(); };
@@ -2960,6 +3022,8 @@ document.getElementById('npTimerCycleBtn').onclick = () => {
   sleepTimerSelect.value = String(next);
   setSleepTimer(next);
   syncNowPlayingSheetUI();
+  if (window.v4SyncPipWindow) window.v4SyncPipWindow();
+  if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
 };
 
 // Surah controls inside Sheet
@@ -2971,6 +3035,8 @@ document.getElementById('npSeekFwd').onclick = () => document.getElementById('se
 document.getElementById('npSpeedBtn').onclick = () => {
   speedToggleBtn.click();
   syncNowPlayingSheetUI();
+  if (window.v4SyncPipWindow) window.v4SyncPipWindow();
+  if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
 };
 document.getElementById('npReadTextBtn').onclick = () => {
   closeNowPlayingSheet();
@@ -3054,12 +3120,15 @@ document.getElementById('topInstallBtn').onclick = () => {
   }
 };
 
-// ==================== Init App (runs after ALL constants, modules & event listeners are initialized) ====================
-setTheme(loadJSON(STORAGE_KEYS.THEME, 'dark'));
-setupSmartBanner();
-renderNavAndTabs();
-renderStations();
-loadPrayerTimes();
-handleStartupSelection();
-startVisualizerLoop();
-setInterval(updatePrayerUI, 1000);
+// ==================== Unified App Initializer (invoked after v4-features.js loads) ====================
+window.initYounisRadio = function initYounisRadio() {
+  if (window.v4InitBeforeRender) window.v4InitBeforeRender();
+  setTheme(loadJSON(STORAGE_KEYS.THEME, 'dark'));
+  setupSmartBanner();
+  renderNavAndTabs();
+  renderStations();
+  loadPrayerTimes();
+  handleStartupSelection();
+  startVisualizerLoop();
+  setInterval(updatePrayerUI, 1000);
+};
