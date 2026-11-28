@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-mood="quran">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="يونس راديو" />
+  <meta name="description" content="يونس راديو — تطبيق القرآن الكريم والإذاعات العربية المباشرة، موجات صوتية حية، مواقيت الصلاة والأذان، ووضع السيارة" />
+  <title>يونس راديو v3.1 — القرآن الكريم والإذاعات العربية</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css?v=3.1" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
+</head>
+<body>
+  <!-- Dynamic Ambient Glow Layer -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar" aria-label="أقسام القنوات">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="يونس راديو" class="brand-logo-img" />
+        <div>
+          <div class="brand-title-row">
+            <h1>يونس راديو</h1>
+            <span class="version-pill">v3.1</span>
+          </div>
+          <span class="brand-sub">YOUNIS RADIO • APP EDITION</span>
+        </div>
+        <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="إغلاق القائمة">✕</button>
+      </div>
+
+      <div class="nav-section-title">أقسام القنوات</div>
+      <div class="nav-list" id="navList"></div>
+
+      <div class="nav-section-title">أدوات وأوضاع ذكية</div>
+      <div class="sidebar-tools">
+        <button class="btn btn-sm btn-gold" id="openPacksBtn" title="استيراد باقات إذاعات شغالة وموثّقة">➕ باقات محطات</button>
+        <button class="btn btn-sm btn-danger" id="openAuditBtn" title="فحص الروابط وإصلاح أو حذف المتوقف">🩺 فحص وتنظيف</button>
+        <button class="btn btn-sm" id="openTasbihBtn" title="مسبحة إلكترونية خفيفة">📿 المسبحة</button>
+        <button class="btn btn-sm" id="openStatsBtn" title="إحصائيات الاستماع المحلية">📊 إحصائياتي</button>
+        <button class="btn btn-sm btn-blue" id="openZenBtn" title="وضع المكتب والساعة الهادئ">🖥️ وضع المكتب</button>
+        <button class="btn btn-sm btn-purple" id="openCarBtn" title="واجهة مبسطة بأزرار كبيرة للسيارة">🚗 وضع السيارة</button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="btn btn-primary" id="openInstallGuideBtn">📲 تثبيت التطبيق على الموبايل</button>
+        <button class="btn" id="openAddModalBtn">+ إضافة قناة جديدة</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" style="flex:1" id="exportBtn" title="حفظ نسخة احتياطية">تصدير</button>
+          <button class="btn btn-sm" style="flex:1" id="importBtn" title="استعادة نسخة احتياطية">استيراد</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" />
+        </div>
+        <div class="shortcuts-hint">
+          مسافة (تشغيل) • ◀▶ (تغيير القناة) • ▲▼ (الصوت) • Z (المكتب)
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <div class="topbar">
+        <button class="btn mobile-menu-btn" id="menuToggleBtn" aria-controls="sidebar" aria-expanded="false">☰ الأقسام</button>
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="ابحث بذكاء عن قناة أو قارئ (بدون همزات)..." />
+          <button type="button" class="search-clear" id="searchClearBtn" aria-label="مسح البحث">✕</button>
+        </div>
+        <div class="topbar-btns">
+          <button class="btn btn-primary" id="topOpenPacksBtn">➕ باقات</button>
+          <button class="btn btn-blue" id="topInstallBtn" title="تثبيت يونس راديو كتطبيق على موبايلك">📲 تثبيت</button>
+          <button class="btn" id="togglePrayerBarBtn">🕌 المواقيت</button>
+          <button class="btn" id="themeToggleBtn">☀️ نهاري</button>
+        </div>
+      </div>
+
+      <!-- Smart Contextual Suggestion Banner -->
+      <section class="smart-banner" id="smartBanner" style="display:none;">
+        <div class="smart-banner-text">
+          <span id="smartBannerIcon">✨</span>
+          <span id="smartBannerMsg"></span>
+        </div>
+        <div class="smart-banner-actions">
+          <button class="btn btn-sm btn-primary" id="smartBannerActionBtn">▶ تشغيل الآن</button>
+          <button class="btn btn-sm" id="smartBannerCloseBtn" aria-label="إخفاء الاقتراح">✕</button>
+        </div>
+      </section>
+
+      <!-- Prayer Times & Auto-Pause / Adhan Bar -->
+      <section class="prayer-bar" id="prayerBar">
+        <div class="prayer-top">
+          <div class="prayer-next">
+            <span class="prayer-pill" id="nextPrayerPill">🕌 جاري تحميل مواقيت الصلاة...</span>
+            <span style="font-size:12px; color:var(--text-secondary);" id="prayerDateText"></span>
+          </div>
+          <div class="prayer-controls">
+            <button class="btn btn-sm btn-blue" id="gpsLocationBtn" title="تحديد موقعك تلقائياً لمواقيت أدق">📍 موقعي</button>
+            <select id="citySelect" title="اختر المدينة لحساب مواقيت الصلاة">
+              <optgroup label="المملكة العربية السعودية">
+                <option value="Abha|Saudi Arabia|4">أبها</option>
+                <option value="Khamis Mushait|Saudi Arabia|4">خميس مشيط</option>
+                <option value="Riyadh|Saudi Arabia|4">الرياض</option>
+                <option value="Jeddah|Saudi Arabia|4">جدة</option>
+                <option value="Makkah|Saudi Arabia|4">مكة المكرمة</option>
+                <option value="Madinah|Saudi Arabia|4">المدينة المنورة</option>
+                <option value="Dammam|Saudi Arabia|4">الدمام</option>
+              </optgroup>
+              <optgroup label="جمهورية مصر العربية">
+                <option value="Cairo|Egypt|5">القاهرة</option>
+                <option value="Alexandria|Egypt|5">الإسكندرية</option>
+                <option value="Mansoura|Egypt|5">المنصورة</option>
+                <option value="Tanta|Egypt|5">طنطا</option>
+                <option value="Asyut|Egypt|5">أسيوط</option>
+              </optgroup>
+              <optgroup label="موقعي الجغرافي" id="gpsOptGroup" style="display:none;">
+                <option value="GPS">📍 موقعي الحالي (GPS)</option>
+              </optgroup>
+            </select>
+
+            <label class="toggle-label" title="إيقاف الراديو تلقائياً عند دخول وقت الصلاة">
+              <input type="checkbox" id="pauseAtPrayerToggle" />
+              <span>إيقاف عند الأذان</span>
+            </label>
+
+            <label class="toggle-label" title="تشغيل صوت الأذان تلقائياً عند دخول الوقت">
+              <input type="checkbox" id="playAdhanAudioToggle" />
+              <span>🔊 صوت الأذان</span>
+            </label>
+
+            <select id="resumeAfterSelect" title="استئناف التشغيل بعد الصلاة">
+              <option value="0">بدون استئناف</option>
+              <option value="10">استئناف بعد 10 د</option>
+              <option value="15">استئناف بعد 15 د</option>
+              <option value="20">استئناف بعد 20 د</option>
+            </select>
+          </div>
+        </div>
+        <div class="prayer-grid" id="prayerGrid"></div>
+      </section>
+
+      <!-- Horizontal Quick Category Filter Tabs -->
+      <div class="quick-tabs" id="quickTabs"></div>
+
+      <div class="section-header">
+        <h2 id="sectionTitle">الكل</h2>
+        <div class="section-header-right">
+          <button class="btn btn-sm btn-blue" id="healthCheckBtn" style="display:none;" title="اختبار سريع لروابط القنوات المعروضة">🩺 فحص الروابط</button>
+          <span class="section-meta" id="sectionMeta"></span>
+        </div>
+      </div>
+
+      <!-- Live Directory Panel -->
+      <section class="directory-panel" id="directoryPanel" style="display:none;">
+        <p>ابحث وشغّل مئات الإذاعات المصرية والسعودية والعربية الشغالة مباشرة من الدليل العالمي، واحفظ أي قناة تعجبك في قائمتك.</p>
+        <div class="chip-row" id="dirPresets">
+          <button class="chip active" data-type="country" data-val="EG">🇪🇬 إذاعات مصر</button>
+          <button class="chip" data-type="country" data-val="SA">🇸🇦 إذاعات السعودية</button>
+          <button class="chip" data-type="country" data-val="AE">🇦🇪 الإمارات</button>
+          <button class="chip" data-type="country" data-val="LB">🇱🇧 لبنان</button>
+          <button class="chip" data-type="country" data-val="JO">🇯🇴 الأردن</button>
+          <button class="chip" data-type="country" data-val="KW">🇰🇼 الكويت</button>
+          <button class="chip" data-type="tag" data-val="arabic">🎵 أغاني وطرب عربي</button>
+          <button class="chip" data-type="search" data-val="sport">⚽ رياضة</button>
+        </div>
+        <div class="dir-search-row">
+          <input type="text" id="dirSearchInput" placeholder="ابحث باسم القناة (مثلاً: Mega FM, Nagham, Sha3by, On Sport, Rotana, MBC)..." />
+          <button class="btn btn-primary" id="dirSearchBtn">بحث مباشر</button>
+        </div>
+      </section>
+
+      <!-- Stations Container -->
+      <div id="stationsContainer"></div>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Audio Player (Swipe Left/Right to change channel, Tap info to expand!) -->
+  <footer class="player-bar" id="playerBar">
+    <div class="surah-progress-strip" id="surahProgressStrip">
+      <div class="surah-extra-btns">
+        <button class="btn btn-sm" id="seekBackBtn" title="رجوع 15 ثانية">⏪ 15ث</button>
+        <button class="btn btn-sm" id="seekFwdBtn" title="تقديم 15 ثانية">15ث ⏩</button>
+      </div>
+      <div class="surah-seek-wrap">
+        <span class="time-label" id="surahCurrentTime">00:00</span>
+        <input type="range" id="surahSeekSlider" min="0" max="100" value="0" step="1" />
+        <span class="time-label" id="surahDuration">00:00</span>
+      </div>
+      <div class="surah-extra-btns">
+        <button class="btn btn-sm" id="speedToggleBtn" title="تغيير سرعة التلاوة">1x</button>
+        <button class="btn btn-sm btn-gold" id="readSurahTextBtn" title="عرض نص السورة أثناء الاستماع">📖 نص السورة</button>
+      </div>
+    </div>
+
+    <div class="player-main-row">
+      <div class="player-info" id="playerInfoExpandTrigger" title="اضغط لفتح شاشة المشغل الكاملة والموجات الحية">
+        <div class="player-art" id="playerArt">📻</div>
+        <div class="player-text">
+          <div class="player-name" id="playerName">اختر قناة لبدء الاستماع</div>
+          <div class="player-sub">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="playerStatus">جاهز للتشغيل</span>
+            <span id="channelIndexBadge" class="pill" style="display:none;"></span>
+            <button class="btn btn-sm btn-gold" id="findAltBtn" style="display:none; padding:2px 8px; font-size:11px;">🔄 رابط بديل</button>
+          </div>
+        </div>
+        <canvas class="mini-viz-canvas" id="miniVizCanvas" width="132" height="56"></canvas>
+        <button type="button" class="expand-hint-btn" id="expandSheetBtn" aria-label="توسيع المشغل">⌃</button>
+      </div>
+
+      <div class="player-controls">
+        <button class="nav-ch-btn" id="prevBtn" title="القناة السابقة (سهم يمين أو P)">⏮ السابقة</button>
+        <button class="ctrl-btn play-main" id="playPauseBtn" title="تشغيل / إيقاف مؤقت (Space)">▶</button>
+        <button class="nav-ch-btn" id="nextBtn" title="القناة التالية (سهم يسار أو N)">التالية ⏭</button>
+      </div>
+
+      <div class="player-right">
+        <button class="btn btn-icon" id="shareCurrentBtn" title="نسخ رابط مباشر للقناة الحالية">🔗</button>
+        <div class="vol-box" title="التحكم في مستوى الصوت (الأسهم للأعلى وللأسفل)">
+          <button class="vol-step-btn" id="muteBtn" title="كتم / تشغيل الصوت (M)">🔊</button>
+          <button class="vol-step-btn" id="volDownBtn" title="توطية الصوت (سهم أسفل)">−</button>
+          <input type="range" id="volumeSlider" min="0" max="100" step="1" value="80" />
+          <button class="vol-step-btn" id="volUpBtn" title="تعلية الصوت (سهم أعلى)">+</button>
+          <span class="vol-pct" id="volPct">80%</span>
+        </div>
+
+        <select class="timer-select" id="sleepTimerSelect" title="مؤقت الإيقاف التلقائي">
+          <option value="0">⏱️ مؤقت النوم</option>
+          <option value="15">15 دقيقة</option>
+          <option value="30">30 دقيقة</option>
+          <option value="45">45 دقيقة</option>
+          <option value="60">ساعة</option>
+          <option value="90">ساعة ونصف</option>
+        </select>
+        <span class="timer-badge" id="timerBadge" style="display:none;"></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Mobile Bottom Navigation Bar -->
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل السريع">
+    <button type="button" class="bnav-btn active" data-bnav="ALL">
+      <span class="bnav-ico">📻</span><span>الرئيسية</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="القرّاء">
+      <span class="bnav-ico">🕌</span><span>القرآن</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="FAVS">
+      <span class="bnav-ico">⭐</span><span>المفضلة</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="DIRECTORY">
+      <span class="bnav-ico">🌐</span><span>الدليل</span>
+    </button>
+    <button type="button" class="bnav-btn" data-bnav="MORE">
+      <span class="bnav-ico">☰</span><span>المزيد</span>
+    </button>
+  </nav>
+
+  <!-- Expanded "Now Playing" Fullscreen Bottom Sheet (v3.0 App Edition) -->
+  <div class="now-playing-sheet" id="nowPlayingSheet" aria-hidden="true">
+    <div class="np-glow-backdrop"></div>
+    <div class="np-inner">
+      <div class="np-handle" id="npDragHandle" title="اسحب للأسفل للإغلاق"></div>
+      <div class="np-header">
+        <button class="btn btn-sm" id="closeNpSheetBtn">⌄ تصغير</button>
+        <div class="np-header-title" id="npCategoryLabel">يونس راديو • بث مباشر</div>
+        <button class="btn btn-sm" id="npShareBtn" title="مشاركة رابط القناة">🔗</button>
+      </div>
+
+      <div class="np-disc-wrap">
+        <div class="np-ring r1"></div>
+        <div class="np-ring r2"></div>
+        <div class="np-disc" id="npDiscArt">📻</div>
+      </div>
+
+      <div class="np-meta">
+        <div class="np-station-name" id="npStationName">اختر قناة لبدء الاستماع</div>
+        <div class="np-station-sub">
+          <span class="status-dot" id="npStatusDot"></span>
+          <span id="npStatusText">جاهز للتشغيل</span>
+        </div>
+      </div>
+
+      <!-- Live 60fps Audio Wave Visualizer -->
+      <canvas class="sheet-viz-canvas" id="sheetVizCanvas" width="640" height="148"></canvas>
+
+      <!-- Surah Seek Controls inside Sheet -->
+      <div class="np-surah-box" id="npSurahBox">
+        <div class="surah-seek-wrap">
+          <span class="time-label" id="npSurahCur">00:00</span>
+          <input type="range" id="npSurahSeek" min="0" max="100" value="0" step="1" />
+          <span class="time-label" id="npSurahDur">00:00</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+          <button class="np-chip-btn" id="npSeekBack">⏪ 15ث</button>
+          <button class="np-chip-btn" id="npSpeedBtn">1x</button>
+          <button class="np-chip-btn" id="npReadTextBtn">📖 قراءة السورة</button>
+          <button class="np-chip-btn" id="npSeekFwd">15ث ⏩</button>
+        </div>
+      </div>
+
+      <div class="np-main-controls">
+        <button class="np-circle-btn" id="npPrevBtn" title="القناة السابقة">⏮</button>
+        <button class="np-circle-btn np-play" id="npPlayBtn" title="تشغيل / إيقاف">▶</button>
+        <button class="np-circle-btn" id="npNextBtn" title="القناة التالية">⏭</button>
+      </div>
+
+      <div class="np-quick-row">
+        <button class="np-chip-btn" id="npFavBtn">☆ المفضلة</button>
+        <button class="np-chip-btn" id="npWakeLockBtn" title="منع انطفاء الشاشة">💡 إبقاء الشاشة</button>
+        <button class="np-chip-btn" id="npZenBtn">🖥️ المكتب</button>
+        <button class="np-chip-btn" id="npCarBtn">🚗 السيارة</button>
+        <button class="np-chip-btn" id="npTimerCycleBtn">⏱️ النوم: إيقاف</button>
+      </div>
+
+      <!-- Pure Web Audio Offline Ambient Soundscape Mixer -->
+      <div class="ambient-mixer-box">
+        <div class="ambient-mixer-head">
+          <span>🎧 أصوات خلفية هادئة للتركيز (تعمل مع البث)</span>
+          <span id="ambientActiveTag" style="color:#34d399; font-size:11.5px;">متوقف</span>
+        </div>
+        <div class="ambient-mixer-pills" id="ambientPills">
+          <button class="np-chip-btn active" data-amb="off">🔇 إيقاف</button>
+          <button class="np-chip-btn" data-amb="rain">🌧️ مطر هادئ</button>
+          <button class="np-chip-btn" data-amb="ocean">🌊 أمواج البحر</button>
+          <button class="np-chip-btn" data-amb="warm">🔥 ضجيج دافئ</button>
+        </div>
+        <div class="ambient-vol-row">
+          <span>مستوى الخلفية:</span>
+          <input type="range" id="ambientVolSlider" min="0" max="100" value="30" />
+          <span id="ambientVolPct" style="min-width:34px; text-align:center;">30%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install App Guide Modal (Android + iPhone + APK via PWABuilder) -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3>📲 تثبيت يونس راديو كتطبيق على موبايلك</h3>
+        <button class="btn btn-sm" data-close="installModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="install-card" id="androidDirectInstallCard">
+          <h4>🤖 أندرويد (Chrome / Edge / Samsung)</h4>
+          <p id="androidInstallDesc">يمكنك تثبيت التطبيق فوراً على الشاشة الرئيسية بدون شريط متصفح وبأيقونة مستقلة:</p>
+          <button class="btn btn-primary" id="installPwaBtn" style="display:none;">📲 اضغط هنا للتثبيت الفوري الآن</button>
+          <ol id="androidManualSteps">
+            <li>افتح رابط الموقع في متصفح <strong>Google Chrome</strong>.</li>
+            <li>اضغط على قائمة النقاط الثلاث <strong>(⋮)</strong> أعلى المتصفح.</li>
+            <li>اختر <strong>"تثبيت التطبيق" (Install app)</strong> أو <strong>"إضافة إلى الشاشة الرئيسية"</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="install-card">
+          <h4>🍎 آيفون وآيباد (Safari)</h4>
+          <ol>
+            <li>افتح الموقع من متصفح <strong>Safari</strong>.</li>
+            <li>اضغط على زر المشاركة <strong>(⬆️)</strong> أسفل الشاشة.</li>
+            <li>اختر <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</strong> ثم <strong>إضافة</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="install-card">
+          <h4>📦 تحويله إلى ملف APK لأندرويد (اختياري)</h4>
+          <p>التطبيق جاهز 100% لمعايير PWA (بأيقونات PNG و Maskable و Service Worker). فقط ضع رابط Netlify الخاص بك في موقع <strong>pwabuilder.com</strong> لتوليد ملف <code>.apk</code> جاهز للتوزيع.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Custom Station Modal -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="stationModalTitle">إضافة قناة إذاعية جديدة</h3>
+        <button class="btn btn-sm" data-close="addModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editStationId" value="" />
+        <div class="form-group">
+          <label>اسم القناة</label>
+          <input type="text" id="newStationName" placeholder="مثال: أون سبورت إف إم" />
+        </div>
+        <div class="form-group">
+          <label>رابط البث المباشر (MP3 / AAC / M3U8)</label>
+          <input type="url" id="newStationUrl" dir="ltr" placeholder="https://..." />
+        </div>
+        <div class="form-group">
+          <label>نوع القناة (التصنيف)</label>
+          <select id="newStationGroup">
+            <option value="أغاني وترفيه">🎵 أغاني وترفيه</option>
+            <option value="أخبار ومنوعات">📰 أخبار ومنوعات</option>
+            <option value="إذاعات القرآن الكريم">🕌 إذاعات القرآن الكريم</option>
+            <option value="محطاتي المضافة">📌 محطاتي المضافة</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
+          <button class="btn" data-close="addModal">إلغاء</button>
+          <button class="btn btn-primary" id="saveStationBtn">حفظ وتشغيل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Surahs Picker Modal -->
+  <div class="modal-backdrop" id="surahModal">
+    <div class="modal" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="surahModalTitle">سور القرآن الكريم</h3>
+          <span style="font-size:12px; color:var(--text-secondary);" id="surahModalSub"></span>
+        </div>
+        <button class="btn btn-sm" data-close="surahModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="surahSearchInput" placeholder="ابحث باسم السورة أو رقمها (مثلاً: البقرة، الكهف، 18)..." style="padding:10px 14px; border-radius:10px; border:1px solid var(--border); background:var(--bg-input); font-size:13.5px; outline:none;" />
+        <div class="surah-grid" id="surahGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quran Text Reader Modal -->
+  <div class="modal-backdrop" id="quranTextModal">
+    <div class="modal" style="max-width: 760px;">
+      <div class="modal-header">
+        <div>
+          <h3 id="quranTextTitle">سورة ...</h3>
+          <span style="font-size:12px; color:var(--text-secondary);" id="quranTextSub"></span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" id="fontSmallerBtn" title="تصغير الخط">A−</button>
+          <button class="btn btn-sm" id="fontLargerBtn" title="تكبير الخط">A+</button>
+          <button class="btn btn-sm" data-close="quranTextModal">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="quran-text-box" id="quranTextBox">جاري تحميل الآيات...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasbih Modal -->
+  <div class="modal-backdrop" id="tasbihModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3>📿 المسبحة الإلكترونية</h3>
+        <button class="btn btn-sm" data-close="tasbihModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="tasbih-wrap">
+          <div style="display:flex; gap:8px; width:100%;">
+            <select id="tasbihPhraseSelect" style="flex:1; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg-input); font-weight:700;">
+              <option value="سبحان الله">سبحان الله</option>
+              <option value="الحمد لله">الحمد لله</option>
+              <option value="الله أكبر">الله أكبر</option>
+              <option value="لا إله إلا الله">لا إله إلا الله</option>
+              <option value="أستغفر الله العظيم">أستغفر الله العظيم</option>
+              <option value="اللهم صلّ على محمد">اللهم صلّ على محمد</option>
+            </select>
+            <select id="tasbihTargetSelect" style="padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg-input); font-weight:700;">
+              <option value="33">الهدف: 33</option>
+              <option value="100">الهدف: 100</option>
+              <option value="0">مفتوح</option>
+            </select>
+          </div>
+          <button type="button" class="tasbih-tap-circle" id="tasbihTapBtn">
+            <span class="tasbih-count-big" id="tasbihCountVal">0</span>
+            <span class="tasbih-target-sub" id="tasbihTargetSub">من 33</span>
+          </button>
+          <div class="tasbih-stats-row">
+            <span class="pill" id="tasbihTodayBadge">إجمالي اليوم: 0</span>
+            <button class="btn btn-sm btn-danger" id="tasbihResetBtn">↺ تصفير العداد</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listening Stats Modal -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>📊 إحصائيات الاستماع (محلياً)</h3>
+        <button class="btn btn-sm" data-close="statsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-cards">
+          <div class="stat-card">
+            <div class="stat-val" id="statTodayMins">0 د</div>
+            <div class="stat-lbl">استماعك اليوم</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statTotalMins">0 د</div>
+            <div class="stat-lbl">الإجمالي الكلي</div>
+          </div>
+        </div>
+        <div class="nav-section-title" style="padding:4px 0 0;">أكثر القنوات استماعاً</div>
+        <div id="topStationsList" style="display:flex; flex-direction:column; gap:7px;"></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+          <button class="btn btn-sm btn-danger" id="resetStatsBtn">مسح الإحصائيات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Zen / Desk Mode Overlay (Upgraded with Live Visualizer & Wake Lock) -->
+  <div class="fullscreen-overlay" id="zenOverlay">
+    <div class="overlay-topbar">
+      <div style="font-weight:800; font-size:16px;">🖥️ يونس راديو — وضع المكتب</div>
+      <button class="btn btn-sm" id="closeZenBtn">✕ خروج</button>
+    </div>
+    <div class="zen-center">
+      <div class="zen-clock" id="zenClock">00:00</div>
+      <div class="zen-date" id="zenDate"></div>
+      <div class="zen-prayer-pill" id="zenPrayerPill">🕌 جاري تحميل المواقيت...</div>
+      <div class="zen-now-playing">
+        <div class="zen-station-name" id="zenStationName">اختر قناة للبدء</div>
+        <div class="zen-status" id="zenStatus">جاهز للتشغيل</div>
+        <canvas class="zen-viz-canvas" id="zenVizCanvas" width="520" height="108"></canvas>
+      </div>
+      <div class="zen-controls">
+        <button class="nav-ch-btn" style="display:inline-flex;" id="zenPrevBtn">⏮ السابقة</button>
+        <button class="ctrl-btn play-main" id="zenPlayBtn">▶</button>
+        <button class="nav-ch-btn" style="display:inline-flex;" id="zenNextBtn">التالية ⏭</button>
+      </div>
+    </div>
+    <div style="font-size:12px; color:#64748b;">الشاشة تبقى مضيئة تلقائياً • اضغط Esc للعودة</div>
+  </div>
+
+  <!-- Fullscreen Car Mode Overlay -->
+  <div class="fullscreen-overlay" id="carOverlay">
+    <div class="overlay-topbar">
+      <div style="font-weight:800; font-size:18px;">🚗 وضع السيارة</div>
+      <button class="btn" id="closeCarBtn">✕ خروج</button>
+    </div>
+    <div class="car-body">
+      <div class="car-station-box">
+        <div class="car-station-name" id="carStationName">اختر قناة للبدء</div>
+        <div class="car-station-sub" id="carStationSub">جاهز للتشغيل</div>
+      </div>
+      <div class="car-main-btns">
+        <button class="car-big-btn" id="carPrevBtn"><span>⏮</span><span>السابقة</span></button>
+        <button class="car-big-btn car-play" id="carPlayBtn"><span>▶</span><span>تشغيل</span></button>
+        <button class="car-big-btn" id="carNextBtn"><span>⏭</span><span>التالية</span></button>
+      </div>
+      <div>
+        <div style="font-size:14px; color:#94a3b8; margin-bottom:10px; font-weight:700;">⭐ وصول سريع للمفضلة</div>
+        <div class="car-favs-grid" id="carFavsGrid"></div>
+      </div>
+    </div>
+    <div style="font-size:12px; color:#64748b;">واجهة عالية التباين + إبقاء الشاشة مضيئة تلقائياً أثناء القيادة</div>
+  </div>
+
+  <!-- Smart Station Auditor & Cleaner Modal -->
+  <div class="modal-backdrop" id="auditModal">
+    <div class="modal" style="max-width: 680px;">
+      <div class="modal-header">
+        <div>
+          <h3>🩺 فحص وإصلاح وتنظيف روابط المحطات</h3>
+          <span style="font-size:12px; color:var(--text-secondary);">فحص فعلي من جهازك — إصلاح تلقائي أو إزالة المتوقف</span>
+        </div>
+        <button class="btn btn-sm" data-close="auditModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="audit-toolbar">
+          <select id="auditScopeSelect">
+            <option value="MAIN_ARABIC">الإذاعات العربية والأخبار ومحطاتي (الأسرع والأهم)</option>
+            <option value="CURRENT_VIEW">القسم المعروض حالياً</option>
+            <option value="FAVS">المفضلة فقط</option>
+            <option value="ALL">فحص جميع المحطات بالكامل</option>
+          </select>
+          <button class="btn btn-primary" id="startAuditBtn">▶ بدء الفحص</button>
+          <button class="btn btn-danger" id="stopAuditBtn" style="display:none;">⏹ إيقاف</button>
+        </div>
+
+        <div class="audit-progress-wrap" id="auditProgressWrap" style="display:none;">
+          <div class="audit-summary-row">
+            <span id="auditProgressText">جاري الفحص...</span>
+            <span>
+              <span class="health-badge ok" id="auditOkBadge">✅ 0 شغال</span>
+              <span class="health-badge fail" id="auditFailBadge">❌ 0 متوقف</span>
+            </span>
+          </div>
+          <div class="audit-progress-bar">
+            <div class="audit-progress-fill" id="auditProgressFill"></div>
+          </div>
+          <div class="audit-bulk-actions" id="auditBulkActions" style="display:none;">
+            <button class="btn btn-sm btn-gold" id="autoFixAllBrokenBtn">🔄 إصلاح كل المتوقف تلقائياً</button>
+            <button class="btn btn-sm btn-danger" id="hideAllBrokenBtn">🗑️ إزالة/إخفاء كل المتوقف</button>
+          </div>
+        </div>
+
+        <div class="audit-list" id="auditResultsList">
+          <div class="empty-state" style="padding:22px;">اختر نطاق الفحص واضغط "بدء الفحص" لاختبار روابط المحطات فعلياً من شبكتك.</div>
+        </div>
+
+        <div class="export-gh-box">
+          <div>
+            <strong>تحديث مشروعك على GitHub:</strong>
+            <div style="color:var(--text-secondary);">نزّل ملف <code>stations.js</code> النظيف بعد حذف المتوقف وإضافة الباقات وارفعه لمستودعك.</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="restoreHiddenBtn" style="display:none;">♻️ استعادة المخفي (0)</button>
+            <button class="btn btn-sm btn-primary" id="exportStationsJsBtn">💾 تنزيل stations.js</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verified Station Packs Importer Modal -->
+  <div class="modal-backdrop" id="packsModal">
+    <div class="modal" style="max-width: 720px;">
+      <div class="modal-header">
+        <div>
+          <h3>➕ إضافة باقات محطات جديدة شغالة</h3>
+          <span style="font-size:12px; color:var(--text-secondary);">جلب مباشر لقنوات موثّقة وشغالة (HTTPS) بدون تكرار</span>
+        </div>
+        <button class="btn btn-sm" data-close="packsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="chip-row" id="packPresetChips">
+          <button class="chip active" data-pack="EG">🇪🇬 باقة مصر</button>
+          <button class="chip" data-pack="SA">🇸🇦 باقة السعودية</button>
+          <button class="chip" data-pack="GULF">🇦🇪 باقة الخليج</button>
+          <button class="chip" data-pack="LEVANT">🇱🇧 الشام والمغرب</button>
+          <button class="chip" data-pack="SPORT">⚽ رياضة عربية</button>
+          <button class="chip" data-pack="TARAB">🎵 طرب وموسيقى</button>
+          <button class="chip" data-pack="NEWS">📰 أخبار وبودكاست</button>
+          <button class="chip" data-pack="QURAN_API">🕌 إذاعات قرآن إضافية</button>
+        </div>
+
+        <div class="audit-toolbar">
+          <select id="packTargetGroupSelect" title="القسم الذي ستُضاف إليه المحطات المختارة">
+            <option value="AUTO">تصنيف تلقائي حسب الباقة</option>
+            <option value="أغاني وترفيه">🎵 أغاني وترفيه</option>
+            <option value="أخبار ومنوعات">📰 أخبار ومنوعات</option>
+            <option value="إذاعات القرآن الكريم">🕌 إذاعات القرآن الكريم</option>
+            <option value="محطاتي المضافة">📌 محطاتي المضافة</option>
+          </select>
+          <button class="btn btn-sm" id="packSelectAllBtn">تحديد الكل</button>
+          <button class="btn btn-sm btn-primary" id="packImportSelectedBtn">✅ إضافة المحدد (0)</button>
+        </div>
+
+        <div class="packs-list" id="packsResultsList">
+          <div class="empty-state" style="padding:24px;">اختر باقة من الأعلى لجلب الإذاعات الشغالة...</div>
+        </div>
+
+        <div class="export-gh-box">
+          <span>بعد إضافة باقاتك، يمكنك تنزيل <code>stations.js</code> جاهزاً للرفع على GitHub.</span>
+          <button class="btn btn-sm btn-primary" id="exportStationsJsBtn2">💾 تنزيل stations.js</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioPlayer" preload="none"></audio>
+  <audio id="adhanAudio" preload="none"></audio>
+
+  <script src="./stations.js?v=3.1"></script>
+  <script src="./app.js?v=3.1"></script>
+</body>
+</html>
