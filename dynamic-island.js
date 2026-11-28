@@ -1,4 +1,4 @@
-// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v4.4)
+// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v4.5)
 'use strict';
 
 (function initDynamicIslandV42() {
@@ -698,4 +698,97 @@
   });
 
   detectAndHighlightDevice();
+
+
+  // ==================== v4.5 Bidirectional Bridge (Localhost Windows Island + Native WebView2 EXE!) ====================
+  let desktopBridgeOnline = false;
+
+  function buildBridgePayload() {
+    const st = state.currentStation;
+    const meta = getStationVisualMeta(st);
+    return {
+      name: st ? playerName.textContent : 'اختر قناة لبدء الاستماع',
+      status: playerStatus.textContent || 'جاهز للتشغيل',
+      isPlaying: !!state.isPlaying,
+      muted: !!audio.muted,
+      emoji: state.currentSurah ? '📖' : (meta ? meta.emoji : '📻'),
+      tasbih: state.tasbih ? (state.tasbih.todayTotal || 0) : 0,
+      version: APP_VERSION
+    };
+  }
+
+  function executeRemoteCommand(cmd) {
+    if (cmd === 'toggle') togglePlayPause();
+    else if (cmd === 'next') playAdjacent(1);
+    else if (cmd === 'prev') playAdjacent(-1);
+    else if (cmd === 'mute') muteBtn.click();
+    else if (cmd === 'tasbih') document.getElementById('tasbihTapBtn').click();
+    else if (cmd === 'zikr') showSpiritualReminder(true);
+  }
+
+  window.younisHostCommand = executeRemoteCommand;
+  window.younisGetLiveState = buildBridgePayload;
+
+  const _origSyncIsland = window.v41SyncIsland;
+  window.v41SyncIsland = function v45WrappedSync() {
+    if (typeof _origSyncIsland === 'function') _origSyncIsland();
+    if (window.chrome && window.chrome.webview) {
+      try {
+        window.chrome.webview.postMessage({ type: 'state', payload: buildBridgePayload() });
+      } catch {}
+    }
+  };
+
+  if (window.chrome && window.chrome.webview) {
+    document.body.classList.remove('island-active');
+    if (islandEl) islandEl.classList.add('hidden-mode');
+    window.chrome.webview.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.cmd) executeRemoteCommand(ev.data.cmd);
+    });
+    setInterval(() => {
+      try { window.chrome.webview.postMessage({ type: 'state', payload: buildBridgePayload() }); } catch {}
+    }, 900);
+  } else {
+    async function pollLocalhostBridge() {
+      const badge = document.getElementById('bridgeSyncBadge');
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 900);
+        const res = await fetch('http://127.0.0.1:47321/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(buildBridgePayload()),
+          signal: ctrl.signal
+        });
+        clearTimeout(t);
+        if (res.ok) {
+          const data = await res.json();
+          if (!desktopBridgeOnline) {
+            desktopBridgeOnline = true;
+            if (badge) badge.textContent = '🏝️ جزيرة ويندوز: متصلة ومتزامنة 🟢';
+          }
+          if (Array.isArray(data.commands)) {
+            data.commands.forEach(executeRemoteCommand);
+          }
+          setTimeout(pollLocalhostBridge, 650);
+          return;
+        }
+      } catch {}
+      desktopBridgeOnline = false;
+      if (badge) badge.textContent = '🏝️ جزيرة ويندوز: غير مشغّلة';
+      setTimeout(pollLocalhostBridge, 5000);
+    }
+    setTimeout(pollLocalhostBridge, 1200);
+  }
+
+  const deskPwaBtn = document.getElementById('installDesktopPwaBtn');
+  if (deskPwaBtn) {
+    deskPwaBtn.onclick = () => {
+      if (state.deferredInstallPrompt) {
+        document.getElementById('installPwaBtn').click();
+      } else {
+        showToast('من شريط العنوان في Chrome / Edge / Brave اضغط أيقونة التثبيت أو القائمة ← Apps ← Install as app 📲');
+      }
+    };
+  }
 })();
