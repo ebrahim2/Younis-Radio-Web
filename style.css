@@ -2363,3 +2363,26 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 
 /* Route toasts cleanly through the Island when active */
 body.island-active .toast { display: none !important; }
+
+
+/* ==================== v4.3 Polish: Podcast Search & Unified Island ==================== */
+.podcast-panel .dir-search-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.podcast-panel .dir-search-row input {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.podcast-panel .dir-search-row .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.podcast-search-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}

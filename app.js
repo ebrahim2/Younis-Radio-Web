@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.2 — Edge Island + Spiritual Reminders)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.4 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v4.2';
+const APP_VERSION = 'v4.4';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',

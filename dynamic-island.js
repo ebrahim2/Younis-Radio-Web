@@ -1,4 +1,4 @@
-// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v4.2)
+// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v4.4)
 'use strict';
 
 (function initDynamicIslandV42() {
@@ -429,6 +429,14 @@
     setExpanded(false);
     showSpiritualReminder(true);
   };
+  const diPipBtn = document.getElementById('diPipIslandBtn');
+  if (diPipBtn) {
+    diPipBtn.onclick = (e) => {
+      e.stopPropagation();
+      setExpanded(false);
+      if (window.v4OpenFloatingPip) window.v4OpenFloatingPip();
+    };
+  }
 
   const topTasbihBtn = document.getElementById('topTasbihBtn');
   if (topTasbihBtn) {
@@ -601,4 +609,93 @@
       }
     }, 15000);
   }
+
+
+  // ==================== v4.4 Unified Device Detection & 1-Click Permissions Center ====================
+  function updatePermissionBadges() {
+    const nBadge = document.getElementById('permNotifBadge');
+    const gBadge = document.getElementById('permGpsBadge');
+    if (nBadge) {
+      if (typeof Notification === 'undefined') nBadge.textContent = '🔔 الإشعارات: غير مدعوم';
+      else if (Notification.permission === 'granted') nBadge.textContent = '🔔 الإشعارات: مفعّلة ✅';
+      else if (Notification.permission === 'denied') nBadge.textContent = '🔔 الإشعارات: مرفوضة';
+      else nBadge.textContent = '🔔 الإشعارات: بانتظار التفعيل';
+    }
+    if (gBadge) {
+      gBadge.textContent = state.prayerCfg.gpsCoords ? '📍 الموقع: مفعّل ✅' : '📍 الموقع: اختياري';
+    }
+  }
+
+  function detectAndHighlightDevice() {
+    const ua = navigator.userAgent || '';
+    const hint = document.getElementById('detectedDeviceHint');
+    const winCard = document.getElementById('windowsInstallCard');
+    const andCard = document.getElementById('androidDirectInstallCard');
+    const iosCard = document.getElementById('iosInstallCard');
+    if (!hint) return;
+
+    if (/Windows/i.test(ua)) {
+      hint.textContent = 'تم اكتشاف جهازك: كمبيوتر Windows — يمكنك تثبيت جزيرة ويندوز فوق كل البرامج';
+      if (winCard) winCard.style.borderColor = 'var(--accent)';
+    } else if (/Android/i.test(ua)) {
+      hint.textContent = 'تم اكتشاف جهازك: هاتف Android — يمكنك تثبيت التطبيق مباشرة على الشاشة الرئيسية';
+      if (andCard) andCard.style.borderColor = 'var(--accent)';
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      hint.textContent = 'تم اكتشاف جهازك: iPhone / iPad — أضفه للشاشة الرئيسية من Safari';
+      if (iosCard) iosCard.style.borderColor = 'var(--accent)';
+    }
+    updatePermissionBadges();
+  }
+
+  const grantAllBtn = document.getElementById('grantAllPermsBtn');
+  if (grantAllBtn) {
+    grantAllBtn.onclick = async () => {
+      if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+        try {
+          const p = await Notification.requestPermission();
+          if (p === 'granted') {
+            cfg.osNotif = true;
+            saveCfg();
+            updateOsNotifBtnUI();
+          }
+        } catch {}
+      } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        cfg.osNotif = true;
+        saveCfg();
+        updateOsNotifBtnUI();
+      }
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            state.prayerCfg.gpsCoords = {
+              lat: Number(pos.coords.latitude.toFixed(4)),
+              lng: Number(pos.coords.longitude.toFixed(4))
+            };
+            state.prayerCfg.cityVal = 'GPS';
+            const grp = document.getElementById('gpsOptGroup');
+            const sel = document.getElementById('citySelect');
+            if (grp) grp.style.display = '';
+            if (sel) sel.value = 'GPS';
+            saveJSON(STORAGE_KEYS.PRAYER_CFG, state.prayerCfg);
+            loadPrayerTimes();
+            updatePermissionBadges();
+          },
+          () => updatePermissionBadges()
+        );
+      }
+      if (typeof requestWakeLock === 'function') requestWakeLock(true);
+      updatePermissionBadges();
+      window.v41IslandNotify('تم تفعيل الصلاحيات بنجاح — استمتع بكامل مزايا يونس راديو ✨', { icon: '🔐', tag: 'الصلاحيات' });
+    };
+  }
+
+  window.addEventListener('beforeinstallprompt', () => {
+    const deskBtn = document.getElementById('installDesktopPwaBtn');
+    if (deskBtn) {
+      deskBtn.style.display = 'inline-flex';
+      deskBtn.onclick = () => document.getElementById('installPwaBtn').click();
+    }
+  });
+
+  detectAndHighlightDevice();
 })();

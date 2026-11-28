@@ -644,7 +644,7 @@
     box._t = setTimeout(() => {
       box.classList.remove('show');
       if (!doc.body.matches(':hover')) doc.body.classList.add('dimmed');
-    }, 4500);
+    }, 10500);
   };
 
   async function openFloatingPipPlayer() {
@@ -717,7 +717,7 @@
   }
   window.v4OpenFloatingPip = openFloatingPipPlayer;
 
-  document.getElementById('openPipBtn').onclick = openFloatingPipPlayer;
+  const _openPipBtn = document.getElementById('openPipBtn'); if (_openPipBtn) _openPipBtn.onclick = openFloatingPipPlayer;
   document.getElementById('playerPipBtn').onclick = openFloatingPipPlayer;
 
   // ==================== 7. QR Code Share & Favorites Sync ====================
@@ -874,59 +874,148 @@
     showToast('تم حذف القائمة');
   };
 
-  // ==================== 9. Arabic RSS Podcasts ====================
+  // ==================== 9. Arabic RSS Podcasts (v4.3 Bulletproof Multi-Engine + iTunes Search) ====================
   function getAllPodcasts() {
     return [...v4.customPodcasts, ...CURATED_PODCASTS];
   }
 
-  async function fetchPodcastEpisodes(pod) {
-    if (v4.podcastEpisodesCache[pod.id]) return v4.podcastEpisodesCache[pod.id];
-    v4.podcastLoading = true;
-    renderPodcastEpisodesList();
-
-    let episodes = [];
+  async function fetchWithTimeout(url, timeoutMs = 6500) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(pod.rss)}`;
-      const res = await fetch(apiUrl);
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      return res;
+    } catch (err) {
+      clearTimeout(timer);
+      throw err;
+    }
+  }
+
+  function parseRssXmlEpisodes(xmlText, pod) {
+    if (!xmlText || !xmlText.includes('<item')) return [];
+    const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+    const items = Array.from(doc.querySelectorAll('item')).slice(0, 25);
+    return items.map((item, idx) => {
+      const enc = item.querySelector('enclosure');
+      let audioUrl = enc ? (enc.getAttribute('url') || '') : '';
+      if (!audioUrl) {
+        const media = item.getElementsByTagName('media:content')[0];
+        if (media) audioUrl = media.getAttribute('url') || '';
+      }
+      const title = (item.querySelector('title')?.textContent || 'حلقة').trim();
+      const rawDate = (item.querySelector('pubDate')?.textContent || '').trim();
+      const pubDate = rawDate ? rawDate.slice(0, 16) : '';
+      const durNode = item.getElementsByTagName('itunes:duration')[0];
+      const dur = durNode ? durNode.textContent.trim() : '';
+      return { id: `${pod.id}-xml-${idx}`, title, audioUrl: audioUrl.trim(), pubDate, duration: dur, podcastName: pod.name };
+    }).filter(e => e.audioUrl && e.audioUrl.startsWith('http'));
+  }
+
+  async function resolveFreshRssViaItunes(query) {
+    if (!query) return null;
+    try {
+      const res = await fetchWithTimeout(`https://itunes.apple.com/search?media=podcast&entity=podcast&limit=3&term=${encodeURIComponent(query)}`, 5500);
+      if (!res.ok) return null;
+      const json = await res.json();
+      const hit = (json.results || []).find(r => r.feedUrl);
+      return hit ? hit.feedUrl : null;
+    } catch { return null; }
+  }
+
+  async function fetchRssAcrossEngines(rssUrl, pod) {
+    // Strategy 1: Direct RSS XML fetch (Transistor / Anchor / Simplecast often allow direct CORS!)
+    try {
+      const res = await fetchWithTimeout(rssUrl, 5500);
+      if (res.ok) {
+        const txt = await res.text();
+        const eps = parseRssXmlEpisodes(txt, pod);
+        if (eps.length) return eps;
+      }
+    } catch {}
+
+    // Strategy 2: rss2json API
+    try {
+      const res = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`, 6500);
       if (res.ok) {
         const json = await res.json();
         if (json.status === 'ok' && Array.isArray(json.items)) {
-          episodes = json.items
+          const eps = json.items
             .filter(it => it.enclosure && it.enclosure.link)
-            .slice(0, 20)
+            .slice(0, 25)
             .map((it, idx) => ({
-              id: `${pod.id}-ep-${idx}`,
+              id: `${pod.id}-r2j-${idx}`,
               title: (it.title || 'حلقة بدون عنوان').trim(),
               audioUrl: it.enclosure.link,
               pubDate: (it.pubDate || '').slice(0, 10),
               podcastName: pod.name
             }));
+          if (eps.length) return eps;
         }
       }
     } catch {}
 
-    // Fallback XML parser via AllOrigins if rss2json fails
-    if (!episodes.length) {
-      try {
-        const rawRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(pod.rss)}`);
-        if (rawRes.ok) {
-          const xmlText = await rawRes.text();
-          const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
-          const items = Array.from(doc.querySelectorAll('item')).slice(0, 20);
-          episodes = items.map((item, idx) => {
-            const enc = item.querySelector('enclosure');
-            const audioUrl = enc ? enc.getAttribute('url') : '';
-            const title = item.querySelector('title')?.textContent?.trim() || 'حلقة';
-            const pubDate = (item.querySelector('pubDate')?.textContent || '').slice(0, 16);
-            return { id: `${pod.id}-xml-${idx}`, title, audioUrl, pubDate, podcastName: pod.name };
-          }).filter(e => e.audioUrl);
-        }
-      } catch {}
+    // Strategy 3: AllOrigins JSON wrapper (more reliable CORS than /raw)
+    try {
+      const res = await fetchWithTimeout(`https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`, 6500);
+      if (res.ok) {
+        const json = await res.json();
+        const eps = parseRssXmlEpisodes(json.contents || '', pod);
+        if (eps.length) return eps;
+      }
+    } catch {}
+
+    // Strategy 4: corsproxy.io
+    try {
+      const res = await fetchWithTimeout(`https://corsproxy.io/?${encodeURIComponent(rssUrl)}`, 6500);
+      if (res.ok) {
+        const txt = await res.text();
+        const eps = parseRssXmlEpisodes(txt, pod);
+        if (eps.length) return eps;
+      }
+    } catch {}
+
+    return [];
+  }
+
+  let podcastRequestToken = 0;
+
+  async function fetchPodcastEpisodes(pod, forceRefresh = false) {
+    if (pod.isDirectCatalog && Array.isArray(pod.episodes)) {
+      v4.podcastEpisodesCache[pod.id] = pod.episodes;
+      v4.podcastLoading = false;
+      renderPodcastEpisodesList();
+      return pod.episodes;
     }
 
-    v4.podcastLoading = false;
-    v4.podcastEpisodesCache[pod.id] = episodes;
+    if (!forceRefresh && v4.podcastEpisodesCache[pod.id] && v4.podcastEpisodesCache[pod.id].length) {
+      v4.podcastLoading = false;
+      renderPodcastEpisodesList();
+      return v4.podcastEpisodesCache[pod.id];
+    }
+
+    const myToken = ++podcastRequestToken;
+    v4.podcastLoading = true;
     renderPodcastEpisodesList();
+
+    let episodes = [];
+    try {
+      episodes = await fetchRssAcrossEngines(pod.rss, pod);
+      // If RSS URL changed on host, auto-discover fresh feedUrl from Apple iTunes!
+      if (!episodes.length && pod.itunesQuery) {
+        const freshUrl = await resolveFreshRssViaItunes(pod.itunesQuery);
+        if (freshUrl && freshUrl !== pod.rss) {
+          pod.rss = freshUrl;
+          episodes = await fetchRssAcrossEngines(freshUrl, pod);
+        }
+      }
+    } catch {} finally {
+      if (myToken === podcastRequestToken) {
+        v4.podcastLoading = false;
+        v4.podcastEpisodesCache[pod.id] = episodes;
+        renderPodcastEpisodesList();
+      }
+    }
     return episodes;
   }
 
@@ -969,7 +1058,21 @@
     sectionMeta.textContent = `${filtered.length} حلقة`;
 
     if (!filtered.length) {
-      stationsContainer.innerHTML = '<div class="empty-state">لم يتم العثور على حلقات حالياً — جرّب بودكاست آخر أو أضف رابط RSS مباشر.</div>';
+      stationsContainer.innerHTML = `
+        <div class="empty-state" style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+          <div>تعذر جلب حلقات <strong>${escapeHtml(pod.name)}</strong> من خادم RSS حالياً (قد يكون محجوباً على الشبكة).</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+            <button class="btn btn-sm btn-primary" id="retryPodcastBtn">🔄 إعادة المحاولة</button>
+            <button class="btn btn-sm btn-gold" id="switchDirectCatalogBtn">▶ تشغيل باقة التلاوات المختارة فوراً</button>
+          </div>
+        </div>`;
+      const retryBtn = document.getElementById('retryPodcastBtn');
+      if (retryBtn) retryBtn.onclick = () => fetchPodcastEpisodes(pod, true);
+      const swBtn = document.getElementById('switchDirectCatalogBtn');
+      if (swBtn) swBtn.onclick = () => {
+        v4.activePodcastId = 'pod-seerah-direct';
+        window.v4RenderPodcastsView();
+      };
       return;
     }
 
@@ -982,7 +1085,7 @@
       card.innerHTML = `
         <div class="episode-info">
           <div class="episode-title">🎧 ${escapeHtml(ep.title)}</div>
-          <div class="episode-meta">${escapeHtml(ep.podcastName)} ${ep.pubDate ? '• ' + escapeHtml(ep.pubDate) : ''}</div>
+          <div class="episode-meta">${escapeHtml(ep.podcastName)} ${ep.pubDate ? '• ' + escapeHtml(ep.pubDate) : ''} ${ep.duration ? '• ' + escapeHtml(ep.duration) : ''}</div>
         </div>
         <button class="btn btn-sm ${isPlayingEp ? 'btn-primary' : ''}">${isPlayingEp ? '⏸ إيقاف' : '▶ استماع'}</button>
       `;
@@ -1015,11 +1118,58 @@
     if (activePod) fetchPodcastEpisodes(activePod);
   };
 
+  async function searchItunesPodcasts() {
+    const inp = document.getElementById('customRssInput');
+    const resBox = document.getElementById('podcastSearchResults');
+    const q = inp.value.trim();
+    if (!q) { showToast('اكتب اسم البودكاست للبحث عنه'); return; }
+    if (q.startsWith('http')) { document.getElementById('addCustomRssBtn').click(); return; }
+
+    resBox.style.display = 'flex';
+    resBox.innerHTML = '<span style="font-size:12.5px; color:var(--text-secondary);">⏳ جاري البحث في دليل Apple Podcasts...</span>';
+    try {
+      const res = await fetchWithTimeout(`https://itunes.apple.com/search?media=podcast&entity=podcast&limit=8&term=${encodeURIComponent(q)}`, 6500);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      const hits = (json.results || []).filter(r => r.feedUrl);
+      if (!hits.length) {
+        resBox.innerHTML = '<span style="font-size:12.5px; color:var(--text-secondary);">لم يتم العثور على نتائج مطابقة — جرّب كلمة أخرى.</span>';
+        return;
+      }
+      resBox.innerHTML = '';
+      hits.forEach(hit => {
+        const chip = document.createElement('button');
+        chip.className = 'chip';
+        chip.textContent = `+ 🎙️ ${hit.collectionName}`;
+        chip.onclick = () => {
+          const newPod = { id: 'pod-it-' + hit.collectionId, name: hit.collectionName, category: hit.primaryGenreName || 'بودكاست', rss: hit.feedUrl };
+          if (!v4.customPodcasts.some(p => p.rss === newPod.rss)) {
+            v4.customPodcasts.unshift(newPod);
+            saveJSON(V4_KEYS.CUSTOM_PODCASTS, v4.customPodcasts);
+          }
+          v4.activePodcastId = newPod.id;
+          resBox.style.display = 'none';
+          inp.value = '';
+          window.v4RenderPodcastsView();
+          showToast(`تمت إضافة "${newPod.name}" — جاري تحميل الحلقات 🎧`);
+        };
+        resBox.appendChild(chip);
+      });
+    } catch {
+      resBox.innerHTML = '<span style="font-size:12.5px; color:var(--danger);">تعذر البحث حالياً، تأكد من الاتصال بالإنترنت.</span>';
+    }
+  }
+
+  document.getElementById('searchItunesPodBtn').onclick = searchItunesPodcasts;
+  document.getElementById('customRssInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') searchItunesPodcasts();
+  });
+
   document.getElementById('addCustomRssBtn').onclick = () => {
     const inp = document.getElementById('customRssInput');
     const rss = inp.value.trim();
     if (!rss || !rss.startsWith('http')) {
-      showToast('أدخل رابط RSS صحيح يبدأ بـ https://');
+      searchItunesPodcasts();
       return;
     }
     const newPod = { id: 'pod-custom-' + Date.now(), name: 'بودكاست مضاف', category: 'مخصص', rss };
