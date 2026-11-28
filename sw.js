@@ -1,4 +1,4 @@
-const CACHE_NAME = 'younis-radio-v4.0';
+const CACHE_NAME = 'younis-radio-v4.1';
 const OFFLINE_AUDIO_CACHE = 'younis-offline-surahs-v4';
 const APP_SHELL = [
   './',
@@ -7,6 +7,7 @@ const APP_SHELL = [
   './stations.js',
   './app.js',
   './v4-features.js',
+  './dynamic-island.js',
   './manifest.json',
   './icon.svg',
   './icons/icon-192.png',

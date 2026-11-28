@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="يونس راديو" />
   <meta name="description" content="يونس راديو — تطبيق القرآن الكريم والإذاعات العربية المباشرة، موجات صوتية حية، مواقيت الصلاة والأذان، ووضع السيارة" />
-  <title>يونس راديو v4.0 — القرآن الكريم والإذاعات العربية</title>
+  <title>يونس راديو v4.1 — القرآن الكريم والإذاعات العربية</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=4.0" />
+  <link rel="stylesheet" href="./style.css?v=4.1" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 </head>
@@ -30,6 +30,52 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Stealth Dynamic Island (الجزيرة العائمة الشفافة — تختفي في الحافة وتستقبل الإشعارات) -->
+  <div class="dynamic-island dock-top is-stealth auto-tuck" id="dynamicIsland" role="region" aria-label="الجزيرة العائمة الذكية">
+    <!-- Compact Pill -->
+    <div class="di-compact" id="diCompactTrigger">
+      <span class="di-dot" id="diDot"></span>
+      <span class="di-compact-title" id="diCompactTitle">يونس راديو</span>
+      <span class="di-unread-pill" id="diUnreadBadge">0</span>
+    </div>
+
+    <!-- Incoming Notification / Message View -->
+    <div class="di-alert-view" id="diAlertView">
+      <div class="di-alert-icon" id="diAlertIcon">🔔</div>
+      <div class="di-alert-body">
+        <div class="di-alert-tag" id="diAlertTag">إشعار</div>
+        <div class="di-alert-msg" id="diAlertMsg"></div>
+      </div>
+    </div>
+
+    <!-- Expanded Interactive Island View -->
+    <div class="di-expanded" id="diExpandedView">
+      <div class="di-exp-head">
+        <div class="di-exp-meta">
+          <div class="di-exp-art" id="diExpArt">📻</div>
+          <div style="min-width:0; flex:1;">
+            <div class="di-exp-name" id="diExpName">اختر قناة لبدء الاستماع</div>
+            <div class="di-exp-sub" id="diExpSub">جاهز للتشغيل</div>
+          </div>
+        </div>
+        <button type="button" class="di-mini-chip" id="diCollapseBtn" title="طي الجزيرة وإخفاؤها">✕</button>
+      </div>
+
+      <div class="di-exp-controls">
+        <button type="button" class="di-ctrl-btn" id="diPrevBtn" title="القناة السابقة">⏮</button>
+        <button type="button" class="di-ctrl-btn di-play" id="diPlayBtn" title="تشغيل / إيقاف">▶</button>
+        <button type="button" class="di-ctrl-btn" id="diNextBtn" title="القناة التالية">⏭</button>
+        <button type="button" class="di-ctrl-btn" id="diMuteBtn" title="كتم الصوت">🔊</button>
+        <button type="button" class="di-ctrl-btn" id="diPipIslandBtn" title="فصل الجزيرة فوق كل البرامج">🪟</button>
+      </div>
+
+      <div class="di-exp-footer">
+        <button type="button" class="di-mini-chip" id="diDockCycleBtn" title="تغيير الحافة">📌 أعلى</button>
+        <button type="button" class="di-mini-chip" id="diOpenSettingsBtn">🔔 الإشعارات والشفافية</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app-shell">
     <!-- Sidebar -->
     <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
@@ -39,7 +85,7 @@
         <div>
           <div class="brand-title-row">
             <h1>يونس راديو</h1>
-            <span class="version-pill">v4.0</span>
+            <span class="version-pill">v4.1</span>
           </div>
           <span class="brand-sub">YOUNIS RADIO • ULTIMATE v4</span>
         </div>
@@ -55,7 +101,8 @@
         <button class="btn btn-sm btn-blue" id="openQiblaBtn" title="بوصلة اتجاه القبلة المتحركة">🧭 القبلة</button>
         <button class="btn btn-sm btn-purple" id="openAlarmBtn" title="منبّه صباحي لتشغيل الإذاعة تلقائياً">⏰ المنبّه</button>
         <button class="btn btn-sm" id="openQrSyncBtn" title="نقل قنواتك ومفضلتك للموبايل بكود QR">📱 كود QR</button>
-        <button class="btn btn-sm btn-blue" id="openPipBtn" title="نافذة مشغّل عائمة فوق البرامج (كمبيوتر)">🪟 نافذة عائمة</button>
+        <button class="btn btn-sm btn-blue" id="openIslandModalBtn" title="إعدادات الجزيرة العائمة الشفافة وسجل الإشعارات">🏝️ الجزيرة العائمة</button>
+        <button class="btn btn-sm btn-blue" id="openPipBtn" title="فصل الجزيرة فوق كل برامج الكمبيوتر">🪟 فوق البرامج</button>
         <button class="btn btn-sm" id="openTasbihBtn" title="مسبحة إلكترونية خفيفة">📿 المسبحة</button>
         <button class="btn btn-sm btn-gold" id="openPacksBtn" title="استيراد باقات إذاعات شغالة وموثّقة">➕ باقات محطات</button>
         <button class="btn btn-sm btn-danger" id="openAuditBtn" title="فحص الروابط وإصلاح أو حذف المتوقف">🩺 فحص وتنظيف</button>
@@ -885,11 +932,88 @@
     </div>
   </div>
 
+  <!-- Stealth Dynamic Island Settings & Notification Hub Modal (v4.1) -->
+  <div class="modal-backdrop" id="islandModal">
+    <div class="modal" style="max-width: 540px;">
+      <div class="modal-header">
+        <div>
+          <h3>🏝️ الجزيرة العائمة الشفافة والإشعارات</h3>
+          <span style="font-size:12px; color:var(--text-secondary);">تختفي في حافة الشاشة بشفافية عالية وتستقبل التنبيهات</span>
+        </div>
+        <button class="btn btn-sm" data-close="islandModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <label class="toggle-label" style="padding:9px 11px;">
+            <input type="checkbox" id="diEnabledToggle" checked />
+            <span>تفعيل الجزيرة العائمة</span>
+          </label>
+          <label class="toggle-label" style="padding:9px 11px;">
+            <input type="checkbox" id="diAutoTuckToggle" checked />
+            <span>إخفاء تلقائي في الحافة</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label>مكان اختفاء الجزيرة على الشاشة</label>
+          <select id="diDockSelect">
+            <option value="top">⬆️ الحافة العلوية (منتصف الشاشة)</option>
+            <option value="right">➡️ الحافة اليمنى</option>
+            <option value="left">⬅️ الحافة اليسرى</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label style="display:flex; justify-content:space-between;">
+            <span>درجة الشفافية في وضع التخفي (عشان متلفتش نظرك)</span>
+            <strong id="diOpacityVal" style="color:var(--accent);">22%</strong>
+          </label>
+          <input type="range" id="diOpacitySlider" min="8" max="90" step="2" value="22" style="accent-color:var(--accent);" />
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" style="flex:1;" id="diLaunchPipStealthBtn">🪟 فصل الجزيرة فوق كل البرامج (كمبيوتر)</button>
+          <button class="btn btn-sm btn-blue" style="flex:1;" id="diEnableOsNotifBtn">🔔 تفعيل إشعارات النظام</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <strong style="font-size:13.5px;">📩 إرسال تذكير أو رسالة للجزيرة</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <input type="text" id="diReminderTextInput" placeholder="اكتب تذكير أو رسالة (مثلاً: مراجعة تقرير...)" style="flex:1; min-width:170px; padding:8px 11px; border-radius:10px; border:1px solid var(--border); background:var(--bg-input); font-size:13px;" />
+            <select id="diReminderDelaySelect" style="padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--bg-input); font-size:12.5px; font-weight:700;">
+              <option value="0">الآن (تجربة)</option>
+              <option value="5">بعد 5 د</option>
+              <option value="15">بعد 15 د</option>
+              <option value="30">بعد 30 د</option>
+              <option value="60">بعد ساعة</option>
+            </select>
+            <button class="btn btn-sm btn-gold" id="diSendReminderBtn">إرسال</button>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:13.5px;">📥 سجل الإشعارات الواردة للجزيرة</strong>
+            <button class="btn btn-sm btn-danger" id="diClearInboxBtn">مسح السجل</button>
+          </div>
+          <div class="di-inbox-list" id="diInboxList">
+            <div class="empty-state" style="padding:16px;">لا توجد إشعارات مسجلة بعد.</div>
+          </div>
+        </div>
+
+        <div style="font-size:11.5px; color:var(--text-secondary); background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:9px 11px; line-height:1.6;">
+          ℹ️ <strong>ملاحظة تقنية:</strong> تستقبل الجزيرة كل إشعارات يونس راديو (الصلاة، الأذان، المنبّه، تغيير المحطة، والتذكيرات). ولحماية الخصوصية لا تسمح المتصفحات بقراءة رسائل واتساب/تليجرام من داخل صفحة ويب؛ لكن بتفعيل <strong>إشعارات النظام</strong> أعلاه سيظهر مشغّل وإشعارات يونس راديو مع رسائل واتساب داخل الجزيرة العائمة لنظام الموبايل (مثل dynamicSpot).
+        </div>
+      </div>
+    </div>
+  </div>
+
   <audio id="audioPlayer" preload="none"></audio>
   <audio id="adhanAudio" preload="none"></audio>
 
-  <script src="./stations.js?v=4.0"></script>
-  <script src="./app.js?v=4.0"></script>
-  <script src="./v4-features.js?v=4.0"></script>
+  <script src="./stations.js?v=4.1"></script>
+  <script src="./app.js?v=4.1"></script>
+  <script src="./v4-features.js?v=4.1"></script>
+  <script src="./dynamic-island.js?v=4.1"></script>
 </body>
 </html>

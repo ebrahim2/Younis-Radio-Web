@@ -1963,3 +1963,278 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
   max-height: 70px;
   overflow-y: auto;
 }
+
+
+/* ==================== v4.1 Stealth Dynamic Island (الجزيرة العائمة الشفافة) ==================== */
+.dynamic-island {
+  position: fixed;
+  z-index: 380;
+  background: rgba(9, 14, 26, 0.88);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  min-width: 176px;
+  max-width: min(410px, calc(100vw - 24px));
+  padding: 6px 12px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s ease,
+    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.3s ease,
+    border-color 0.25s ease,
+    box-shadow 0.3s ease,
+    width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dynamic-island.hidden-mode { display: none !important; }
+
+/* Dock positions */
+.dynamic-island.dock-top {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(0);
+}
+.dynamic-island.dock-right {
+  top: 22%;
+  right: 10px;
+  left: auto;
+  transform: translateX(0);
+}
+.dynamic-island.dock-left {
+  top: 22%;
+  left: 10px;
+  right: auto;
+  transform: translateX(0);
+}
+
+/* Stealth / Auto-Tuck Idle State (semi-transparent + tucked into screen edge!) */
+.dynamic-island.is-stealth {
+  opacity: var(--island-ghost-opacity, 0.22);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+.dynamic-island.dock-top.is-stealth.auto-tuck {
+  transform: translateX(-50%) translateY(-62%);
+}
+.dynamic-island.dock-right.is-stealth.auto-tuck {
+  transform: translateX(74%);
+}
+.dynamic-island.dock-left.is-stealth.auto-tuck {
+  transform: translateX(-74%);
+}
+
+/* Peek smoothly on hover or focus */
+.dynamic-island.is-stealth:hover,
+.dynamic-island.is-expanded,
+.dynamic-island.is-alert {
+  opacity: 1 !important;
+  border-color: rgba(16, 185, 129, 0.65);
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(16, 185, 129, 0.35);
+}
+.dynamic-island.dock-top:hover,
+.dynamic-island.dock-top.is-expanded,
+.dynamic-island.dock-top.is-alert {
+  transform: translateX(-50%) translateY(0) !important;
+}
+.dynamic-island.dock-right:hover,
+.dynamic-island.dock-right.is-expanded,
+.dynamic-island.dock-right.is-alert {
+  transform: translateX(0) !important;
+}
+.dynamic-island.dock-left:hover,
+.dynamic-island.dock-left.is-expanded,
+.dynamic-island.dock-left.is-alert {
+  transform: translateX(0) !important;
+}
+
+.dynamic-island.is-expanded {
+  border-radius: 24px;
+  padding: 13px 16px;
+  width: min(390px, calc(100vw - 24px));
+  cursor: default;
+}
+
+.dynamic-island.is-alert {
+  border-radius: 22px;
+  padding: 10px 15px;
+  border-color: rgba(245, 158, 11, 0.72);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 22px rgba(245, 158, 11, 0.22);
+}
+
+/* Compact Pill View */
+.di-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.dynamic-island.is-expanded .di-compact,
+.dynamic-island.is-alert .di-compact { display: none; }
+
+.di-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #64748b;
+  flex-shrink: 0;
+}
+.di-dot.live { background: #10b981; box-shadow: 0 0 10px #10b981; }
+.di-dot.loading { background: #f59e0b; animation: pulse 1s infinite; }
+
+.di-compact-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 175px;
+}
+.di-unread-pill {
+  display: none;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  place-items: center;
+  flex-shrink: 0;
+}
+.di-unread-pill.has-unread { display: inline-grid; }
+
+/* Alert / Notification View inside the Island */
+.di-alert-view {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  animation: fadeSlideIn 0.22s ease;
+}
+.dynamic-island.is-alert .di-alert-view { display: flex; }
+.di-alert-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(245, 158, 11, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.di-alert-body { min-width: 0; flex: 1; }
+.di-alert-tag { font-size: 10.5px; font-weight: 800; color: #fbbf24; }
+.di-alert-msg { font-size: 13px; font-weight: 700; line-height: 1.4; color: #f8fafc; }
+
+/* Expanded Rich Island Panel */
+.di-expanded {
+  display: none;
+  flex-direction: column;
+  gap: 11px;
+}
+.dynamic-island.is-expanded .di-expanded { display: flex; }
+
+.di-exp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.di-exp-meta { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.di-exp-art {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10b981, #0284c7);
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.di-exp-name { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.di-exp-sub { font-size: 11.5px; color: #94a3b8; }
+
+.di-exp-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.di-ctrl-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s, background 0.14s;
+}
+.di-ctrl-btn:hover { background: rgba(255, 255, 255, 0.18); transform: scale(1.06); }
+.di-ctrl-btn.di-play {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: linear-gradient(135deg, #10b981, #0284c7);
+  font-size: 18px;
+}
+
+.di-exp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex-wrap: wrap;
+}
+.di-mini-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.di-mini-chip:hover { border-color: #10b981; color: #6ee7b7; }
+.di-mini-chip.active { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #6ee7b7; }
+
+/* Island Notification Inbox inside Modal */
+.di-inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.di-inbox-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 11px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.di-inbox-time {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  direction: ltr;
+}
+
+/* When Dynamic Island is active, hide duplicate default toast so all alerts route cleanly through the Island! */
+body.island-active .toast { display: none !important; }

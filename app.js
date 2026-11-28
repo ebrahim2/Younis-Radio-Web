@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.0 — Ultimate Edition)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.1 — Stealth Dynamic Island)
 'use strict';
 
-const APP_VERSION = 'v4.0';
+const APP_VERSION = 'v4.1';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -208,7 +208,10 @@ const surahCurrentTimeEl = document.getElementById('surahCurrentTime');
 const surahDurationEl = document.getElementById('surahDuration');
 const speedToggleBtn = document.getElementById('speedToggleBtn');
 
-function showToast(msg) {
+function showToast(msg, meta = null) {
+  if (window.v41IslandNotify && window.v41IslandNotify(msg, meta)) {
+    return;
+  }
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
@@ -953,6 +956,7 @@ function toggleFavorite(id) {
   syncNowPlayingSheetUI();
   if (window.v4SyncPipWindow) window.v4SyncPipWindow();
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
+  if (window.v41SyncIsland) window.v41SyncIsland();
 }
 
 function moveFavorite(id, dir) {
@@ -966,6 +970,7 @@ function moveFavorite(id, dir) {
   syncNowPlayingSheetUI();
   if (window.v4SyncPipWindow) window.v4SyncPipWindow();
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
+  if (window.v41SyncIsland) window.v41SyncIsland();
 }
 
 function openEditStationModal(station) {
@@ -1543,6 +1548,7 @@ function syncOverlayUI() {
   syncNowPlayingSheetUI();
   if (window.v4SyncPipWindow) window.v4SyncPipWindow();
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
+  if (window.v41SyncIsland) window.v41SyncIsland();
 }
 
 function renderCarFavs() {
@@ -3010,6 +3016,7 @@ document.getElementById('npFavBtn').onclick = () => {
   syncNowPlayingSheetUI();
   if (window.v4SyncPipWindow) window.v4SyncPipWindow();
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
+  if (window.v41SyncIsland) window.v41SyncIsland();
 };
 document.getElementById('npWakeLockBtn').onclick = toggleManualWakeLock;
 document.getElementById('npZenBtn').onclick = () => { closeNowPlayingSheet(); document.getElementById('openZenBtn').click(); };
@@ -3024,6 +3031,7 @@ document.getElementById('npTimerCycleBtn').onclick = () => {
   syncNowPlayingSheetUI();
   if (window.v4SyncPipWindow) window.v4SyncPipWindow();
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
+  if (window.v41SyncIsland) window.v41SyncIsland();
 };
 
 // Surah controls inside Sheet
@@ -3037,6 +3045,7 @@ document.getElementById('npSpeedBtn').onclick = () => {
   syncNowPlayingSheetUI();
   if (window.v4SyncPipWindow) window.v4SyncPipWindow();
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
+  if (window.v41SyncIsland) window.v41SyncIsland();
 };
 document.getElementById('npReadTextBtn').onclick = () => {
   closeNowPlayingSheet();

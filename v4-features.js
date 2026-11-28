@@ -618,16 +618,33 @@
     setTimeout(refreshQiblaStatic, 1800);
   };
 
-  // ==================== 6. Document Picture-in-Picture (Floating Desktop Mini Player) ====================
+  // ==================== 6. Document Picture-in-Picture (Stealth Dynamic Island Floating Over All Apps) ====================
   window.v4SyncPipWindow = function v4SyncPipWindow() {
     if (!v4.pipWindow || v4.pipWindow.closed) { v4.pipWindow = null; return; }
     const doc = v4.pipWindow.document;
     const nameEl = doc.getElementById('pipName');
     const stEl = doc.getElementById('pipStatus');
     const playEl = doc.getElementById('pipPlay');
+    const dotEl = doc.getElementById('pipDot');
     if (nameEl) nameEl.textContent = state.currentStation ? playerName.textContent : 'يونس راديو';
     if (stEl) stEl.textContent = playerStatus.textContent || 'جاهز للتشغيل';
     if (playEl) playEl.textContent = state.isPlaying ? '⏸' : '▶';
+    if (dotEl) dotEl.className = 'dot ' + (state.isPlaying ? 'live' : '');
+  };
+
+  window.v4PipShowAlert = function v4PipShowAlert(icon, tag, msg) {
+    if (!v4.pipWindow || v4.pipWindow.closed) return;
+    const doc = v4.pipWindow.document;
+    const box = doc.getElementById('pipAlertBanner');
+    if (!box) return;
+    box.textContent = `${icon} ${tag}: ${msg}`;
+    box.classList.add('show');
+    doc.body.classList.remove('dimmed');
+    clearTimeout(box._t);
+    box._t = setTimeout(() => {
+      box.classList.remove('show');
+      if (!doc.body.matches(':hover')) doc.body.classList.add('dimmed');
+    }, 4500);
   };
 
   async function openFloatingPipPlayer() {
@@ -635,9 +652,9 @@
     if (!('documentPictureInPicture' in window)) {
       if (window.innerWidth <= 980) {
         openNowPlayingSheet();
-        showToast('النافذة العائمة للكمبيوتر — تم فتح شاشة المشغل الكاملة');
+        showToast('على الموبايل استخدم الجزيرة العائمة الشفافة المدمجة 🏝️');
       } else {
-        showToast('النافذة العائمة مدعومة في Chrome و Edge على الكمبيوتر');
+        showToast('الجزيرة فوق كل البرامج مدعومة في Chrome و Edge على الكمبيوتر');
       }
       return;
     }
@@ -646,39 +663,59 @@
       return;
     }
     try {
-      const pipWin = await window.documentPictureInPicture.requestWindow({ width: 340, height: 175 });
+      const pipWin = await window.documentPictureInPicture.requestWindow({ width: 340, height: 112 });
       v4.pipWindow = pipWin;
       pipWin.document.documentElement.dir = 'rtl';
       pipWin.document.documentElement.lang = 'ar';
-      pipWin.document.head.innerHTML = `<title>يونس راديو — مشغّل عائم</title><style>
-        *{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI,Tahoma,sans-serif}
-        body{background:linear-gradient(135deg,#091224,#0f2933);color:#f8fafc;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
-        .name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .sub{font-size:12px;color:#34d399;margin-top:3px}
-        .row{display:flex;align-items:center;justify-content:center;gap:12px}
-        button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.1);color:#fff;border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer}
-        button.play{width:54px;height:54px;background:linear-gradient(135deg,#10b981,#0284c7);border:none;font-size:21px}
-        button:hover{filter:brightness(1.15)}
+      pipWin.document.head.innerHTML = `<title>🏝️ يونس راديو</title><style>
+        *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
+        body{background:#070d19;color:#f8fafc;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 14px;overflow:hidden;transition:opacity .4s ease,filter .4s ease}
+        body.dimmed{opacity:.36;filter:saturate(.5)}
+        body:hover{opacity:1;filter:none}
+        .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+        .info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+        .dot{width:9px;height:9px;border-radius:50%;background:#64748b;flex-shrink:0}
+        .dot.live{background:#10b981;box-shadow:0 0 10px #10b981}
+        .name{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .sub{font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .ctrls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+        button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;border-radius:50%;width:34px;height:34px;font-size:14px;cursor:pointer;display:grid;place-items:center}
+        button.play{width:40px;height:40px;background:linear-gradient(135deg,#10b981,#0284c7);border:none;font-size:16px}
+        button:hover{filter:brightness(1.2)}
+        .alert{display:none;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.55);color:#fef3c7;border-radius:10px;padding:5px 10px;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .alert.show{display:block}
       </style>`;
       pipWin.document.body.innerHTML = `
-        <div><div class="name" id="pipName"></div><div class="sub" id="pipStatus"></div></div>
-        <div class="row">
-          <button id="pipPrev" title="السابقة">⏮</button>
-          <button id="pipPlay" class="play" title="تشغيل/إيقاف">▶</button>
-          <button id="pipNext" title="التالية">⏭</button>
-          <button id="pipMute" title="كتم">🔊</button>
+        <div class="alert" id="pipAlertBanner"></div>
+        <div class="top">
+          <div class="info">
+            <span class="dot" id="pipDot"></span>
+            <div style="min-width:0;flex:1">
+              <div class="name" id="pipName"></div>
+              <div class="sub" id="pipStatus"></div>
+            </div>
+          </div>
+          <div class="ctrls">
+            <button id="pipPrev" title="السابقة">⏮</button>
+            <button id="pipPlay" class="play" title="تشغيل/إيقاف">▶</button>
+            <button id="pipNext" title="التالية">⏭</button>
+            <button id="pipMute" title="كتم">🔊</button>
+          </div>
         </div>
       `;
       pipWin.document.getElementById('pipPlay').onclick = togglePlayPause;
       pipWin.document.getElementById('pipPrev').onclick = () => playAdjacent(-1);
       pipWin.document.getElementById('pipNext').onclick = () => playAdjacent(1);
       pipWin.document.getElementById('pipMute').onclick = () => muteBtn.click();
+      pipWin.document.body.addEventListener('mouseleave', () => pipWin.document.body.classList.add('dimmed'));
+      pipWin.document.body.addEventListener('mouseenter', () => pipWin.document.body.classList.remove('dimmed'));
       pipWin.addEventListener('pagehide', () => { v4.pipWindow = null; });
       window.v4SyncPipWindow();
     } catch {
-      showToast('تعذر فتح النافذة العائمة');
+      showToast('تعذر فتح الجزيرة العائمة فوق البرامج');
     }
   }
+  window.v4OpenFloatingPip = openFloatingPipPlayer;
 
   document.getElementById('openPipBtn').onclick = openFloatingPipPlayer;
   document.getElementById('playerPipBtn').onclick = openFloatingPipPlayer;
