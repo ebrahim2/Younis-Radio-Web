@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.1 — Stealth Dynamic Island)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.2 — Edge Island + Spiritual Reminders)
 'use strict';
 
-const APP_VERSION = 'v4.1';
+const APP_VERSION = 'v4.2';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -952,6 +952,7 @@ function toggleFavorite(id) {
   saveJSON(STORAGE_KEYS.FAVS, state.favorites);
   renderNavAndTabs();
   renderStations();
+  renderTasbihUI();
   renderCarFavs();
   syncNowPlayingSheetUI();
   if (window.v4SyncPipWindow) window.v4SyncPipWindow();
@@ -991,6 +992,7 @@ function deleteCustomStation(id) {
   showToast('تم حذف القناة');
   renderNavAndTabs();
   renderStations();
+  renderTasbihUI();
 }
 
 function saveDirectoryStation(station) {
@@ -1502,6 +1504,10 @@ function renderTasbihUI() {
   document.getElementById('tasbihTargetSub').textContent =
     state.tasbih.target > 0 ? `من ${state.tasbih.target}` : 'عدّاد مفتوح';
   document.getElementById('tasbihTodayBadge').textContent = `إجمالي اليوم: ${state.tasbih.todayTotal}`;
+  const topBtn = document.getElementById('topTasbihBtn');
+  if (topBtn) {
+    topBtn.textContent = state.tasbih.todayTotal > 0 ? `📿 السبحة (${state.tasbih.todayTotal})` : '📿 السبحة';
+  }
 }
 
 // Listening Stats Modal
@@ -1848,6 +1854,7 @@ document.getElementById('saveStationBtn').onclick = () => {
   closeModal('addModal');
   renderNavAndTabs();
   renderStations();
+  renderTasbihUI();
   state.activeQueue = [newStation, ...getAllLocalStations()];
   playStation(newStation);
   showToast('تمت إضافة القناة وتشغيلها ✅');
@@ -2351,6 +2358,7 @@ function removeOrHideStation(station, updateAuditList = false) {
   updateRestoreHiddenBtn();
   renderNavAndTabs();
   renderStations();
+  renderTasbihUI();
 }
 
 // Export Clean Updated stations.js Ready for Direct GitHub Upload
@@ -2610,6 +2618,7 @@ document.getElementById('restoreHiddenBtn').onclick = () => {
   updateRestoreHiddenBtn();
   renderNavAndTabs();
   renderStations();
+  renderTasbihUI();
   showToast('تمت استعادة جميع المحطات المخفية ♻️');
 };
 
@@ -2668,6 +2677,7 @@ document.getElementById('packImportSelectedBtn').onclick = () => {
   renderPackResults();
   renderNavAndTabs();
   renderStations();
+  renderTasbihUI();
   showToast(`تمت إضافة ${added} محطة شغالة بنجاح ✅`);
 };
 
@@ -3136,6 +3146,7 @@ window.initYounisRadio = function initYounisRadio() {
   setupSmartBanner();
   renderNavAndTabs();
   renderStations();
+  renderTasbihUI();
   loadPrayerTimes();
   handleStartupSelection();
   startVisualizerLoop();

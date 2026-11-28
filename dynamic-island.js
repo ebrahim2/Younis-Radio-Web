@@ -1,31 +1,42 @@
-// يونس راديو — وحدة الجزيرة العائمة الشفافة ومركز الإشعارات (v4.1)
+// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v4.2)
 'use strict';
 
-(function initDynamicIsland() {
+(function initDynamicIslandV42() {
   const DI_KEYS = {
-    CFG: 'younis_v41_island_cfg',
-    INBOX: 'younis_v41_island_inbox'
+    CFG: 'younis_v42_island_cfg',
+    INBOX: 'younis_v42_island_inbox',
+    SPIRITUAL_STATS: 'younis_v42_spiritual_stats'
   };
 
-  const DOCK_ORDER = ['top', 'right', 'left'];
-  const DOCK_LABELS = { top: '📌 أعلى', right: '📌 يمين', left: '📌 يسار' };
+  const DOCK_ORDER = ['left', 'right', 'top'];
+  const DOCK_LABELS = { left: '📌 يسار', right: '📌 يمين', top: '📌 أعلى' };
 
   const cfg = loadJSON(DI_KEYS.CFG, {
     enabled: true,
     autoTuck: true,
-    dock: 'top',
-    ghostOpacity: 22,
-    osNotif: false
+    dock: 'left',
+    ghostOpacity: 28,
+    osNotif: false,
+    spiritualEnabled: true,
+    spiritualIntervalMin: 5,
+    spQuran: true,
+    spDua: true,
+    spZikr: true
   });
 
   let inbox = loadJSON(DI_KEYS.INBOX, []);
+  let spStats = loadJSON(DI_KEYS.SPIRITUAL_STATS, { day: todayKey(), readToday: 0 });
   let unreadCount = 0;
   let stealthTimer = null;
   let alertTimer = null;
+  let spiritualHideTimer = null;
+  let spiritualLoopTimer = null;
   let isExpanded = false;
+  let currentSpiritualItem = null;
+  let lastSpiritualIdx = -1;
 
   const islandEl = document.getElementById('dynamicIsland');
-  const dotEl = document.getElementById('diDot');
+  const miniEqEl = document.getElementById('diMiniEq');
   const compactTitleEl = document.getElementById('diCompactTitle');
   const unreadBadgeEl = document.getElementById('diUnreadBadge');
   const alertIconEl = document.getElementById('diAlertIcon');
@@ -44,34 +55,58 @@
     saveJSON(DI_KEYS.CFG, cfg);
   }
 
+  function ensureSpDay() {
+    const t = todayKey();
+    if (spStats.day !== t) {
+      spStats = { day: t, readToday: 0 };
+      saveJSON(DI_KEYS.SPIRITUAL_STATS, spStats);
+    }
+  }
+
+  function updateSpiritualStatsUI() {
+    ensureSpDay();
+    const pill = document.getElementById('diSpiritualReadCountPill');
+    if (pill) pill.textContent = `قُرئ اليوم: ${spStats.readToday}`;
+  }
+
   function applyIslandAppearance() {
     document.body.classList.toggle('island-active', !!cfg.enabled);
     islandEl.classList.toggle('hidden-mode', !cfg.enabled);
     islandEl.classList.remove('dock-top', 'dock-right', 'dock-left');
-    islandEl.classList.add('dock-' + (cfg.dock || 'top'));
+    islandEl.classList.add('dock-' + (cfg.dock || 'left'));
     islandEl.classList.toggle('auto-tuck', !!cfg.autoTuck);
-    islandEl.style.setProperty('--island-ghost-opacity', String((cfg.ghostOpacity || 22) / 100));
+    islandEl.style.setProperty('--island-ghost-opacity', String((cfg.ghostOpacity || 28) / 100));
 
-    if (dockCycleBtn) dockCycleBtn.textContent = DOCK_LABELS[cfg.dock] || '📌 أعلى';
+    if (dockCycleBtn) dockCycleBtn.textContent = DOCK_LABELS[cfg.dock] || '📌 يسار';
 
     // Sync settings modal inputs
-    const enT = document.getElementById('diEnabledToggle');
-    const tkT = document.getElementById('diAutoTuckToggle');
-    const dkS = document.getElementById('diDockSelect');
-    const opS = document.getElementById('diOpacitySlider');
+    const setCheck = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = String(v); };
+
+    setCheck('diEnabledToggle', cfg.enabled);
+    setCheck('diAutoTuckToggle', cfg.autoTuck);
+    setVal('diDockSelect', cfg.dock || 'left');
+    setVal('diOpacitySlider', cfg.ghostOpacity || 28);
     const opV = document.getElementById('diOpacityVal');
-    if (enT) enT.checked = !!cfg.enabled;
-    if (tkT) tkT.checked = !!cfg.autoTuck;
-    if (dkS) dkS.value = cfg.dock || 'top';
-    if (opS) opS.value = String(cfg.ghostOpacity || 22);
-    if (opV) opV.textContent = (cfg.ghostOpacity || 22) + '%';
+    if (opV) opV.textContent = (cfg.ghostOpacity || 28) + '%';
+
+    setCheck('diSpEnabledToggle', cfg.spiritualEnabled);
+    setVal('diSpIntervalSelect', cfg.spiritualIntervalMin || 5);
+    setCheck('diSpCatQuran', cfg.spQuran);
+    setCheck('diSpCatDua', cfg.spDua);
+    setCheck('diSpCatZikr', cfg.spZikr);
+    updateSpiritualStatsUI();
   }
 
-  function scheduleStealth(delayMs = 3500) {
+  function isIslandBusy() {
+    return isExpanded || islandEl.classList.contains('is-alert') || islandEl.classList.contains('is-spiritual');
+  }
+
+  function scheduleStealth(delayMs = 3000) {
     clearTimeout(stealthTimer);
-    if (isExpanded || islandEl.classList.contains('is-alert')) return;
+    if (isIslandBusy()) return;
     stealthTimer = setTimeout(() => {
-      if (!isExpanded && !islandEl.classList.contains('is-alert') && !islandEl.matches(':hover')) {
+      if (!isIslandBusy() && !islandEl.matches(':hover')) {
         islandEl.classList.add('is-stealth');
       }
     }, delayMs);
@@ -86,13 +121,15 @@
     isExpanded = !!open;
     islandEl.classList.toggle('is-expanded', isExpanded);
     if (isExpanded) {
-      islandEl.classList.remove('is-alert');
+      islandEl.classList.remove('is-alert', 'is-spiritual');
+      clearTimeout(alertTimer);
+      clearTimeout(spiritualHideTimer);
       wakeIsland();
       unreadCount = 0;
       updateUnreadBadge();
       window.v41SyncIsland();
     } else {
-      scheduleStealth(2600);
+      scheduleStealth(2200);
     }
   }
 
@@ -140,29 +177,103 @@
 
   function sendNativeOsNotif(tag, msg) {
     if (!cfg.osNotif || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-    // Always fire OS notification if tab is hidden, or for high-priority alerts (Prayer / Alarm / Reminder)
-    const important = tag.includes('الصلاة') || tag.includes('منبّه') || tag.includes('رسالة');
+    const important = tag.includes('الصلاة') || tag.includes('منبّه') || tag.includes('رسالة') || tag.includes('آية') || tag.includes('دعاء') || tag.includes('ذِكر');
     if (document.hidden || important) {
       try {
         new Notification(`يونس راديو — ${tag}`, {
           body: msg,
           icon: './icons/icon-192.png',
-          badge: './icons/icon-192.png',
-          silent: false
+          badge: './icons/icon-192.png'
         });
       } catch {}
     }
   }
 
-  // Primary hook called by showToast() and BroadcastChannel/Reminders
+  // ==================== Periodic Spiritual Reminders Engine (ذِكرٌ وثواب) ====================
+  function getEligibleSpiritualItems() {
+    if (typeof SPIRITUAL_REMINDERS === 'undefined' || !Array.isArray(SPIRITUAL_REMINDERS)) return [];
+    return SPIRITUAL_REMINDERS.filter(item => {
+      if (item.type === 'quran') return cfg.spQuran;
+      if (item.type === 'dua') return cfg.spDua;
+      if (item.type === 'zikr') return cfg.spZikr;
+      return true;
+    });
+  }
+
+  function pickNextSpiritualItem() {
+    const pool = getEligibleSpiritualItems();
+    if (!pool.length) return null;
+    if (pool.length === 1) return pool[0];
+    let idx = Math.floor(Math.random() * pool.length);
+    if (idx === lastSpiritualIdx) idx = (idx + 1) % pool.length;
+    lastSpiritualIdx = idx;
+    return pool[idx];
+  }
+
+  function hideSpiritualCard() {
+    clearTimeout(spiritualHideTimer);
+    islandEl.classList.remove('is-spiritual');
+    scheduleStealth(1800);
+  }
+
+  function scheduleSpiritualAutoHide(ms = 11000) {
+    clearTimeout(spiritualHideTimer);
+    spiritualHideTimer = setTimeout(() => {
+      if (!islandEl.matches(':hover')) {
+        hideSpiritualCard();
+      }
+    }, ms);
+  }
+
+  function showSpiritualReminder(forceEvenIfHidden = false) {
+    if (!cfg.enabled && !forceEvenIfHidden) return;
+    if (isExpanded && !forceEvenIfHidden) return;
+
+    const item = pickNextSpiritualItem();
+    if (!item) return;
+    currentSpiritualItem = item;
+
+    document.getElementById('diSpBadge').textContent = `${item.icon} ${item.tag}`;
+    document.getElementById('diSpRef').textContent = item.ref || '';
+    document.getElementById('diSpText').textContent = item.text;
+
+    clearTimeout(alertTimer);
+    clearTimeout(stealthTimer);
+    islandEl.classList.remove('is-stealth', 'is-expanded', 'is-alert');
+    isExpanded = false;
+    islandEl.classList.add('is-spiritual');
+
+    // Also log silently in inbox & forward to PiP/OS notifications
+    inbox.unshift({ icon: item.icon, tag: item.tag, msg: item.text, time: formatNowTime() });
+    inbox = inbox.slice(0, 30);
+    saveJSON(DI_KEYS.INBOX, inbox);
+    renderInboxList();
+
+    if (window.v4PipShowAlert) {
+      window.v4PipShowAlert(item.icon, item.tag, item.text);
+    }
+    sendNativeOsNotif(item.tag, item.text);
+
+    scheduleSpiritualAutoHide(11000);
+  }
+
+  function restartSpiritualScheduler() {
+    clearInterval(spiritualLoopTimer);
+    if (!cfg.spiritualEnabled) return;
+    const intervalMs = Math.max(1, Number(cfg.spiritualIntervalMin || 5)) * 60 * 1000;
+    spiritualLoopTimer = setInterval(() => {
+      if (cfg.spiritualEnabled) showSpiritualReminder(false);
+    }, intervalMs);
+  }
+
+  // ==================== Primary Notification Hook ====================
   window.v41IslandNotify = function v41IslandNotify(msg, meta = null) {
     const info = classifyMessage(msg, meta);
     const cleanMsg = String(msg || '');
 
-    // Log into inbox (skip rapid volume slider noise)
     if (info.tag !== 'الصوت') {
       inbox.unshift({ icon: info.icon, tag: info.tag, msg: cleanMsg, time: formatNowTime() });
-      inbox = inbox.slice(0, 25);
+      inbox = inbox.slice(0, 30);
       saveJSON(DI_KEYS.INBOX, inbox);
       if (!isExpanded) {
         unreadCount++;
@@ -171,12 +282,9 @@
       renderInboxList();
     }
 
-    // Forward alert to Desktop Floating PiP Island if open!
     if (window.v4PipShowAlert) {
       window.v4PipShowAlert(info.icon, info.tag, cleanMsg);
     }
-
-    // Forward to Native OS Notification (reaches Android DynamicSpot / Windows Notification Center)
     sendNativeOsNotif(info.tag, cleanMsg);
 
     if (!cfg.enabled) return false;
@@ -185,15 +293,16 @@
     alertTagEl.textContent = info.tag;
     alertMsgEl.textContent = cleanMsg;
 
-    islandEl.classList.remove('is-stealth', 'is-expanded');
+    clearTimeout(spiritualHideTimer);
+    islandEl.classList.remove('is-stealth', 'is-expanded', 'is-spiritual');
     isExpanded = false;
     islandEl.classList.add('is-alert');
 
     clearTimeout(alertTimer);
     alertTimer = setTimeout(() => {
       islandEl.classList.remove('is-alert');
-      scheduleStealth(2000);
-    }, 3600);
+      scheduleStealth(1800);
+    }, 3400);
 
     return true;
   };
@@ -205,9 +314,7 @@
     const meta = getStationVisualMeta(st);
 
     if (compactTitleEl) compactTitleEl.textContent = title;
-    if (dotEl) {
-      dotEl.className = 'di-dot ' + (state.isPlaying ? 'live' : (statusDot.classList.contains('loading') ? 'loading' : ''));
-    }
+    if (miniEqEl) miniEqEl.classList.toggle('live', !!state.isPlaying);
     if (expArtEl) expArtEl.textContent = state.currentSurah ? '📖' : meta.emoji;
     if (expNameEl) expNameEl.textContent = title;
     if (expSubEl) expSubEl.textContent = sub;
@@ -215,10 +322,10 @@
     if (muteBtnEl) muteBtnEl.textContent = audio.muted ? '🔇' : '🔊';
   };
 
-  // ==================== Drag-to-Snap to Any Screen Edge (Top / Right / Left) ====================
+  // ==================== Drag-to-Snap to Screen Edges ====================
   let dragStartX = 0, dragStartY = 0, didDrag = false;
   islandEl.addEventListener('pointerdown', (e) => {
-    if (isExpanded || e.target.closest('button')) return;
+    if (isExpanded || islandEl.classList.contains('is-spiritual') || e.target.closest('button')) return;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
     didDrag = false;
@@ -233,16 +340,15 @@
     if (Math.hypot(dx, dy) > 45) {
       didDrag = true;
       const vw = window.innerWidth;
-      if (e.clientY < 110) cfg.dock = 'top';
+      if (e.clientY < 95) cfg.dock = 'top';
       else if (e.clientX > vw / 2) cfg.dock = 'right';
       else cfg.dock = 'left';
       saveCfg();
       applyIslandAppearance();
-      scheduleStealth(2500);
+      scheduleStealth(2200);
     }
   });
 
-  // Compact click -> expand; Hover -> peek without expanding
   document.getElementById('diCompactTrigger').onclick = () => {
     if (didDrag) { didDrag = false; return; }
     setExpanded(true);
@@ -253,32 +359,85 @@
     setExpanded(true);
   };
 
-  islandEl.addEventListener('mouseenter', wakeIsland);
+  islandEl.addEventListener('mouseenter', () => {
+    wakeIsland();
+    if (islandEl.classList.contains('is-spiritual')) {
+      clearTimeout(spiritualHideTimer);
+    }
+  });
   islandEl.addEventListener('mouseleave', () => {
-    if (!isExpanded) scheduleStealth(1800);
+    if (islandEl.classList.contains('is-spiritual')) {
+      scheduleSpiritualAutoHide(5000);
+    } else if (!isExpanded) {
+      scheduleStealth(1600);
+    }
   });
 
-  // Click outside island collapses it smoothly
   document.addEventListener('click', (e) => {
     if (isExpanded && !islandEl.contains(e.target)) {
       setExpanded(false);
     }
   });
 
-  // Expanded Island Controls
+  // Spiritual Card Action Buttons
+  document.getElementById('diSpReadBtn').onclick = (e) => {
+    e.stopPropagation();
+    ensureSpDay();
+    spStats.readToday++;
+    saveJSON(DI_KEYS.SPIRITUAL_STATS, spStats);
+    updateSpiritualStatsUI();
+    if (navigator.vibrate) navigator.vibrate(20);
+    hideSpiritualCard();
+    window.v41IslandNotify(`تقبّل الله! كُتب لك الأجر (قرأت اليوم ${spStats.readToday}) ✨`, { icon: '🌟', tag: 'ذِكرٌ وثواب' });
+  };
+
+  document.getElementById('diSpNextBtn').onclick = (e) => {
+    e.stopPropagation();
+    showSpiritualReminder(true);
+  };
+
+  document.getElementById('diSpCopyBtn').onclick = async (e) => {
+    e.stopPropagation();
+    if (!currentSpiritualItem) return;
+    const copyTxt = `${currentSpiritualItem.text}${currentSpiritualItem.ref ? ' [' + currentSpiritualItem.ref + ']' : ''}`;
+    try {
+      await navigator.clipboard.writeText(copyTxt);
+      hideSpiritualCard();
+      window.v41IslandNotify('تم النسخ — شاركها لتنال الأجر والثواب 📋', { icon: '📋', tag: 'صدقة جارية' });
+    } catch {}
+  };
+
+  document.getElementById('diSpCloseBtn').onclick = (e) => {
+    e.stopPropagation();
+    hideSpiritualCard();
+  };
+
+  // Expanded Island Controls + Prominent Topbar Tasbih Button
   document.getElementById('diCollapseBtn').onclick = (e) => { e.stopPropagation(); setExpanded(false); };
   document.getElementById('diPlayBtn').onclick = (e) => { e.stopPropagation(); togglePlayPause(); };
   document.getElementById('diPrevBtn').onclick = (e) => { e.stopPropagation(); playAdjacent(-1); };
   document.getElementById('diNextBtn').onclick = (e) => { e.stopPropagation(); playAdjacent(1); };
   document.getElementById('diMuteBtn').onclick = (e) => { e.stopPropagation(); muteBtn.click(); window.v41SyncIsland(); };
-  document.getElementById('diPipIslandBtn').onclick = (e) => {
+
+  document.getElementById('diQuickTasbihBtn').onclick = (e) => {
     e.stopPropagation();
     setExpanded(false);
-    if (window.v4OpenFloatingPip) window.v4OpenFloatingPip();
+    document.getElementById('openTasbihBtn').click();
   };
+  document.getElementById('diQuickZikrBtn').onclick = (e) => {
+    e.stopPropagation();
+    setExpanded(false);
+    showSpiritualReminder(true);
+  };
+
+  const topTasbihBtn = document.getElementById('topTasbihBtn');
+  if (topTasbihBtn) {
+    topTasbihBtn.onclick = () => document.getElementById('openTasbihBtn').click();
+  }
+
   dockCycleBtn.onclick = (e) => {
     e.stopPropagation();
-    const idx = DOCK_ORDER.indexOf(cfg.dock || 'top');
+    const idx = DOCK_ORDER.indexOf(cfg.dock || 'left');
     cfg.dock = DOCK_ORDER[(idx + 1) % DOCK_ORDER.length];
     saveCfg();
     applyIslandAppearance();
@@ -303,25 +462,46 @@
     cfg.enabled = e.target.checked;
     saveCfg();
     applyIslandAppearance();
-    if (cfg.enabled) scheduleStealth(2500);
+    if (cfg.enabled) scheduleStealth(2000);
   };
   document.getElementById('diAutoTuckToggle').onchange = (e) => {
     cfg.autoTuck = e.target.checked;
     saveCfg();
     applyIslandAppearance();
-    scheduleStealth(1500);
+    scheduleStealth(1400);
   };
   document.getElementById('diDockSelect').onchange = (e) => {
     cfg.dock = e.target.value;
     saveCfg();
     applyIslandAppearance();
-    scheduleStealth(1800);
+    scheduleStealth(1600);
   };
   document.getElementById('diOpacitySlider').oninput = (e) => {
     cfg.ghostOpacity = Number(e.target.value);
     saveCfg();
     applyIslandAppearance();
   };
+
+  // Spiritual Reminders Settings Bindings
+  document.getElementById('diSpEnabledToggle').onchange = (e) => {
+    cfg.spiritualEnabled = e.target.checked;
+    saveCfg();
+    restartSpiritualScheduler();
+  };
+  document.getElementById('diSpIntervalSelect').onchange = (e) => {
+    cfg.spiritualIntervalMin = Number(e.target.value);
+    saveCfg();
+    restartSpiritualScheduler();
+    window.v41IslandNotify(`سيظهر ذِكر أو آية تلقائياً كل ${cfg.spiritualIntervalMin} دقائق ✨`, { icon: '✨', tag: 'ذِكرٌ وثواب' });
+  };
+  document.getElementById('diSpCatQuran').onchange = (e) => { cfg.spQuran = e.target.checked; saveCfg(); };
+  document.getElementById('diSpCatDua').onchange = (e) => { cfg.spDua = e.target.checked; saveCfg(); };
+  document.getElementById('diSpCatZikr').onchange = (e) => { cfg.spZikr = e.target.checked; saveCfg(); };
+  document.getElementById('diShowSpiritualNowBtn').onclick = () => {
+    closeModal('islandModal');
+    showSpiritualReminder(true);
+  };
+
   document.getElementById('diLaunchPipStealthBtn').onclick = () => {
     closeModal('islandModal');
     if (window.v4OpenFloatingPip) window.v4OpenFloatingPip();
@@ -356,7 +536,7 @@
         cfg.osNotif = true;
         saveCfg();
         updateOsNotifBtnUI();
-        window.v41IslandNotify('تم تفعيل إشعارات النظام بنجاح — ستصلك تنبيهات الأذان والمنبّه حتى في الخلفية', { icon: '🔔', tag: 'إشعارات النظام' });
+        window.v41IslandNotify('تم تفعيل إشعارات النظام — ستصلك الآيات والأذكار وتنبيهات الأذان حتى بالخلفية', { icon: '🔔', tag: 'إشعارات النظام' });
       } else {
         showToast('لم يتم منح إذن الإشعارات من المتصفح');
       }
@@ -365,7 +545,7 @@
     }
   };
 
-  // Custom Reminders / Messages into the Island
+  // Custom Reminders
   document.getElementById('diSendReminderBtn').onclick = () => {
     const inp = document.getElementById('diReminderTextInput');
     const delayMin = Number(document.getElementById('diReminderDelaySelect').value || 0);
@@ -395,7 +575,6 @@
     renderInboxList();
   };
 
-  // Listen for cross-tab messages via BroadcastChannel
   if ('BroadcastChannel' in window) {
     try {
       const ch = new BroadcastChannel('younis-radio-island');
@@ -407,9 +586,19 @@
     } catch {}
   }
 
-  // Initial sync & stealth tuck
+  // Init Edge Island & Spiritual Reminders Scheduler
   applyIslandAppearance();
   window.v41SyncIsland();
   renderInboxList();
-  scheduleStealth(3200);
+  scheduleStealth(2600);
+  restartSpiritualScheduler();
+
+  // Gentle welcome verse/zikr 15 seconds after opening so user sees the blessing card right away
+  if (cfg.spiritualEnabled) {
+    setTimeout(() => {
+      if (cfg.spiritualEnabled && !isExpanded && !islandEl.classList.contains('is-alert')) {
+        showSpiritualReminder(false);
+      }
+    }, 15000);
+  }
 })();

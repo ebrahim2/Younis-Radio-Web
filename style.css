@@ -1965,28 +1965,24 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 }
 
 
-/* ==================== v4.1 Stealth Dynamic Island (الجزيرة العائمة الشفافة) ==================== */
+/* ==================== v4.2 Edge-Tucked Stealth Island + Spiritual Rewards Card ==================== */
 .dynamic-island {
   position: fixed;
   z-index: 380;
-  background: rgba(9, 14, 26, 0.88);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  background: rgba(8, 12, 22, 0.92);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
   border: 1px solid rgba(148, 163, 184, 0.24);
   color: #f8fafc;
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
-  border-radius: 999px;
-  min-width: 176px;
-  max-width: min(410px, calc(100vw - 24px));
-  padding: 6px 12px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
   cursor: pointer;
   user-select: none;
   touch-action: none;
   transition:
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.45s ease,
-    border-radius 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-    padding 0.3s ease,
+    opacity 0.4s ease,
+    border-radius 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s ease,
     border-color 0.25s ease,
     box-shadow 0.3s ease,
     width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1994,100 +1990,166 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 
 .dynamic-island.hidden-mode { display: none !important; }
 
-/* Dock positions */
+/* Flush Edge-Docked Vertical Pill (Left Edge — matches native side-tucked island!) */
+.dynamic-island.dock-left {
+  top: 50%;
+  left: 0;
+  right: auto;
+  border-left: none;
+  border-radius: 0 20px 20px 0;
+  padding: 11px 9px 11px 7px;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Flush Right Edge Vertical Pill */
+.dynamic-island.dock-right {
+  top: 50%;
+  right: 0;
+  left: auto;
+  border-right: none;
+  border-radius: 20px 0 0 20px;
+  padding: 11px 7px 11px 9px;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Optional Top Edge Horizontal Pill */
 .dynamic-island.dock-top {
-  top: 10px;
+  top: 0;
   left: 50%;
+  right: auto;
+  border-top: none;
+  border-radius: 0 0 20px 20px;
+  padding: 7px 14px;
+  min-width: 176px;
   transform: translateX(-50%) translateY(0);
 }
-.dynamic-island.dock-right {
-  top: 22%;
-  right: 10px;
-  left: auto;
-  transform: translateX(0);
-}
-.dynamic-island.dock-left {
-  top: 22%;
-  left: 10px;
-  right: auto;
-  transform: translateX(0);
-}
 
-/* Stealth / Auto-Tuck Idle State (semi-transparent + tucked into screen edge!) */
+/* Stealth / Auto-Tuck Idle State: slides cleanly INTO the screen edge + translucent */
 .dynamic-island.is-stealth {
-  opacity: var(--island-ghost-opacity, 0.22);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-  border-color: rgba(148, 163, 184, 0.14);
-}
-.dynamic-island.dock-top.is-stealth.auto-tuck {
-  transform: translateX(-50%) translateY(-62%);
-}
-.dynamic-island.dock-right.is-stealth.auto-tuck {
-  transform: translateX(74%);
+  opacity: var(--island-ghost-opacity, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+  border-color: rgba(148, 163, 184, 0.16);
 }
 .dynamic-island.dock-left.is-stealth.auto-tuck {
-  transform: translateX(-74%);
+  transform: translateY(-50%) translateX(-50%);
+}
+.dynamic-island.dock-right.is-stealth.auto-tuck {
+  transform: translateY(-50%) translateX(50%);
+}
+.dynamic-island.dock-top.is-stealth.auto-tuck {
+  transform: translateX(-50%) translateY(-58%);
 }
 
-/* Peek smoothly on hover or focus */
+/* Smooth slide-out on hover, expand, alert, or spiritual reminder */
 .dynamic-island.is-stealth:hover,
 .dynamic-island.is-expanded,
-.dynamic-island.is-alert {
+.dynamic-island.is-alert,
+.dynamic-island.is-spiritual {
   opacity: 1 !important;
   border-color: rgba(16, 185, 129, 0.65);
-  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(16, 185, 129, 0.35);
-}
-.dynamic-island.dock-top:hover,
-.dynamic-island.dock-top.is-expanded,
-.dynamic-island.dock-top.is-alert {
-  transform: translateX(-50%) translateY(0) !important;
-}
-.dynamic-island.dock-right:hover,
-.dynamic-island.dock-right.is-expanded,
-.dynamic-island.dock-right.is-alert {
-  transform: translateX(0) !important;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(16, 185, 129, 0.3);
 }
 .dynamic-island.dock-left:hover,
 .dynamic-island.dock-left.is-expanded,
-.dynamic-island.dock-left.is-alert {
-  transform: translateX(0) !important;
+.dynamic-island.dock-left.is-alert,
+.dynamic-island.dock-left.is-spiritual {
+  transform: translateY(-50%) translateX(0) !important;
+}
+.dynamic-island.dock-right:hover,
+.dynamic-island.dock-right.is-expanded,
+.dynamic-island.dock-right.is-alert,
+.dynamic-island.dock-right.is-spiritual {
+  transform: translateY(-50%) translateX(0) !important;
+}
+.dynamic-island.dock-top:hover,
+.dynamic-island.dock-top.is-expanded,
+.dynamic-island.dock-top.is-alert,
+.dynamic-island.dock-top.is-spiritual {
+  transform: translateX(-50%) translateY(0) !important;
 }
 
 .dynamic-island.is-expanded {
-  border-radius: 24px;
-  padding: 13px 16px;
-  width: min(390px, calc(100vw - 24px));
+  padding: 14px 16px;
+  width: min(375px, calc(100vw - 18px));
   cursor: default;
 }
 
 .dynamic-island.is-alert {
-  border-radius: 22px;
-  padding: 10px 15px;
+  padding: 11px 15px;
+  width: min(360px, calc(100vw - 18px));
   border-color: rgba(245, 158, 11, 0.72);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 22px rgba(245, 158, 11, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(245, 158, 11, 0.22);
 }
 
-/* Compact Pill View */
+.dynamic-island.is-spiritual {
+  padding: 14px 16px;
+  width: min(390px, calc(100vw - 18px));
+  background: linear-gradient(155deg, rgba(8, 22, 34, 0.96), rgba(10, 38, 34, 0.96));
+  border-color: rgba(251, 191, 36, 0.65);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 28px rgba(16, 185, 129, 0.22);
+  cursor: default;
+}
+
+/* Compact Vertical Edge Pill Layout (Left/Right edges) */
 .di-compact {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+}
+.dynamic-island.dock-top .di-compact {
+  flex-direction: row;
   gap: 9px;
 }
 .dynamic-island.is-expanded .di-compact,
-.dynamic-island.is-alert .di-compact { display: none; }
+.dynamic-island.is-alert .di-compact,
+.dynamic-island.is-spiritual .di-compact { display: none; }
 
-.di-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #64748b;
+.di-edge-icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
   flex-shrink: 0;
 }
-.di-dot.live { background: #10b981; box-shadow: 0 0 10px #10b981; }
-.di-dot.loading { background: #f59e0b; animation: pulse 1s infinite; }
+.di-edge-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Mini vertical audio equalizer bars under icon (exact sleek look!) */
+.di-mini-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 13px;
+  opacity: 0.45;
+}
+.di-mini-eq span {
+  width: 2.8px;
+  height: 5px;
+  border-radius: 99px;
+  background: #f59e0b;
+  transition: height 0.2s;
+}
+.di-mini-eq.live { opacity: 1; }
+.di-mini-eq.live span {
+  background: linear-gradient(180deg, #34d399, #f59e0b);
+  animation: diEqPulse 0.85s infinite ease-in-out;
+}
+.di-mini-eq.live span:nth-child(1) { height: 6px; animation-delay: 0s; }
+.di-mini-eq.live span:nth-child(2) { height: 13px; animation-delay: 0.18s; }
+.di-mini-eq.live span:nth-child(3) { height: 9px; animation-delay: 0.34s; }
+.di-mini-eq.live span:nth-child(4) { height: 11px; animation-delay: 0.5s; }
+@keyframes diEqPulse {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
 
 .di-compact-title {
+  display: none;
   font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
@@ -2095,15 +2157,17 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
   text-overflow: ellipsis;
   max-width: 175px;
 }
+.dynamic-island.dock-top .di-compact-title { display: inline-block; }
+
 .di-unread-pill {
   display: none;
-  min-width: 19px;
-  height: 19px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
   border-radius: 999px;
   background: #ef4444;
   color: #fff;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
   place-items: center;
   flex-shrink: 0;
@@ -2130,7 +2194,69 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 }
 .di-alert-body { min-width: 0; flex: 1; }
 .di-alert-tag { font-size: 10.5px; font-weight: 800; color: #fbbf24; }
-.di-alert-msg { font-size: 13px; font-weight: 700; line-height: 1.4; color: #f8fafc; }
+.di-alert-msg { font-size: 13px; font-weight: 700; line-height: 1.45; color: #f8fafc; }
+
+/* Periodic Spiritual Reminder Card (ذِكرٌ وثواب — آيات وأدعية وأذكار) */
+.di-spiritual-view {
+  display: none;
+  flex-direction: column;
+  gap: 9px;
+  animation: fadeSlideIn 0.28s ease;
+}
+.dynamic-island.is-spiritual .di-spiritual-view { display: flex; }
+.di-sp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.di-sp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.di-sp-ref { font-size: 11px; color: #94a3b8; font-weight: 600; }
+.di-sp-text {
+  font-family: 'Amiri', 'Traditional Arabic', 'Cairo', serif;
+  font-size: 20px;
+  line-height: 1.9;
+  color: #fefce8;
+  text-align: center;
+  padding: 4px 2px;
+}
+.di-sp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.di-sp-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f1f5f9;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.di-sp-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.di-sp-btn.reward {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: transparent;
+  color: #fff;
+}
 
 /* Expanded Rich Island Panel */
 .di-expanded {
@@ -2164,7 +2290,7 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 .di-ctrl-btn {
   width: 36px;
@@ -2210,12 +2336,11 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
 .di-mini-chip:hover { border-color: #10b981; color: #6ee7b7; }
 .di-mini-chip.active { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #6ee7b7; }
 
-/* Island Notification Inbox inside Modal */
 .di-inbox-list {
   display: flex;
   flex-direction: column;
   gap: 7px;
-  max-height: 220px;
+  max-height: 190px;
   overflow-y: auto;
 }
 .di-inbox-item {
@@ -2236,5 +2361,5 @@ img, video, canvas, svg { max-width: 100%; height: auto; }
   direction: ltr;
 }
 
-/* When Dynamic Island is active, hide duplicate default toast so all alerts route cleanly through the Island! */
+/* Route toasts cleanly through the Island when active */
 body.island-active .toast { display: none !important; }

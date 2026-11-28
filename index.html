@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="يونس راديو" />
   <meta name="description" content="يونس راديو — تطبيق القرآن الكريم والإذاعات العربية المباشرة، موجات صوتية حية، مواقيت الصلاة والأذان، ووضع السيارة" />
-  <title>يونس راديو v4.1 — القرآن الكريم والإذاعات العربية</title>
+  <title>يونس راديو v4.2 — القرآن الكريم والإذاعات العربية</title>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=4.1" />
+  <link rel="stylesheet" href="./style.css?v=4.2" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 </head>
@@ -30,11 +30,16 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Stealth Dynamic Island (الجزيرة العائمة الشفافة — تختفي في الحافة وتستقبل الإشعارات) -->
-  <div class="dynamic-island dock-top is-stealth auto-tuck" id="dynamicIsland" role="region" aria-label="الجزيرة العائمة الذكية">
-    <!-- Compact Pill -->
-    <div class="di-compact" id="diCompactTrigger">
-      <span class="di-dot" id="diDot"></span>
+  <!-- Edge-Tucked Stealth Dynamic Island (جزيرة جانبية مختفية في الحافة + أذكار وآيات دورية) -->
+  <div class="dynamic-island dock-left is-stealth auto-tuck" id="dynamicIsland" role="region" aria-label="الجزيرة الجانبية الذكية">
+    <!-- Compact Vertical Edge Pill (Icon + Glowing Equalizer Bars) -->
+    <div class="di-compact" id="diCompactTrigger" title="مرّر الماوس أو اضغط لفتح الجزيرة العائمة">
+      <div class="di-edge-icon-wrap">
+        <img src="./icons/icon-192.png" alt="يونس راديو" />
+      </div>
+      <div class="di-mini-eq" id="diMiniEq">
+        <span></span><span></span><span></span><span></span>
+      </div>
       <span class="di-compact-title" id="diCompactTitle">يونس راديو</span>
       <span class="di-unread-pill" id="diUnreadBadge">0</span>
     </div>
@@ -48,6 +53,23 @@
       </div>
     </div>
 
+    <!-- Periodic Spiritual Reminder Card (آيات قرآنية، أدعية، أذكار — ذِكرٌ وثواب) -->
+    <div class="di-spiritual-view" id="diSpiritualView">
+      <div class="di-sp-head">
+        <span class="di-sp-badge" id="diSpBadge">📖 آية قرآنية</span>
+        <span class="di-sp-ref" id="diSpRef">سورة الرعد • آية 28</span>
+      </div>
+      <div class="di-sp-text" id="diSpText"></div>
+      <div class="di-sp-actions">
+        <button type="button" class="di-sp-btn reward" id="diSpReadBtn">✓ قرأتها (ثواب)</button>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="di-sp-btn" id="diSpNextBtn" title="عرض آية أو ذكر آخر">↻ التالي</button>
+          <button type="button" class="di-sp-btn" id="diSpCopyBtn" title="نسخ لمشاركتها">📋</button>
+          <button type="button" class="di-sp-btn" id="diSpCloseBtn" title="إخفاء">✕</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Expanded Interactive Island View -->
     <div class="di-expanded" id="diExpandedView">
       <div class="di-exp-head">
@@ -58,7 +80,7 @@
             <div class="di-exp-sub" id="diExpSub">جاهز للتشغيل</div>
           </div>
         </div>
-        <button type="button" class="di-mini-chip" id="diCollapseBtn" title="طي الجزيرة وإخفاؤها">✕</button>
+        <button type="button" class="di-mini-chip" id="diCollapseBtn" title="إدخال الجزيرة في الحافة">✕</button>
       </div>
 
       <div class="di-exp-controls">
@@ -66,12 +88,13 @@
         <button type="button" class="di-ctrl-btn di-play" id="diPlayBtn" title="تشغيل / إيقاف">▶</button>
         <button type="button" class="di-ctrl-btn" id="diNextBtn" title="القناة التالية">⏭</button>
         <button type="button" class="di-ctrl-btn" id="diMuteBtn" title="كتم الصوت">🔊</button>
-        <button type="button" class="di-ctrl-btn" id="diPipIslandBtn" title="فصل الجزيرة فوق كل البرامج">🪟</button>
+        <button type="button" class="di-ctrl-btn" id="diQuickTasbihBtn" title="فتح السبحة">📿</button>
+        <button type="button" class="di-ctrl-btn" id="diQuickZikrBtn" title="عرض آية أو دعاء الآن">✨</button>
       </div>
 
       <div class="di-exp-footer">
-        <button type="button" class="di-mini-chip" id="diDockCycleBtn" title="تغيير الحافة">📌 أعلى</button>
-        <button type="button" class="di-mini-chip" id="diOpenSettingsBtn">🔔 الإشعارات والشفافية</button>
+        <button type="button" class="di-mini-chip" id="diDockCycleBtn" title="تغيير الحافة">📌 يسار</button>
+        <button type="button" class="di-mini-chip" id="diOpenSettingsBtn">⚙️ إعدادات الجزيرة والأذكار</button>
       </div>
     </div>
   </div>
@@ -85,7 +108,7 @@
         <div>
           <div class="brand-title-row">
             <h1>يونس راديو</h1>
-            <span class="version-pill">v4.1</span>
+            <span class="version-pill">v4.2</span>
           </div>
           <span class="brand-sub">YOUNIS RADIO • ULTIMATE v4</span>
         </div>
@@ -138,6 +161,7 @@
           <button class="alarm-active-pill" id="alarmActivePill" title="تعديل منبّه الإذاعة">⏰ 06:00</button>
           <button class="btn btn-primary" id="topOpenPacksBtn">➕ باقات</button>
           <button class="btn btn-blue" id="topInstallBtn" title="تثبيت يونس راديو كتطبيق على موبايلك">📲 تثبيت</button>
+          <button class="btn btn-gold" id="topTasbihBtn" title="فتح السبحة الإلكترونية">📿 السبحة</button>
           <button class="btn" id="togglePrayerBarBtn">🕌 المواقيت</button>
           <select class="theme-select" id="themeSelect" title="اختر المظهر اللوني">
             <option value="dark">🌙 داكن</option>
@@ -932,13 +956,13 @@
     </div>
   </div>
 
-  <!-- Stealth Dynamic Island Settings & Notification Hub Modal (v4.1) -->
+  <!-- Edge Stealth Island + Periodic Azkar/Quran Reminders Modal (v4.2) -->
   <div class="modal-backdrop" id="islandModal">
-    <div class="modal" style="max-width: 540px;">
+    <div class="modal" style="max-width: 560px;">
       <div class="modal-header">
         <div>
-          <h3>🏝️ الجزيرة العائمة الشفافة والإشعارات</h3>
-          <span style="font-size:12px; color:var(--text-secondary);">تختفي في حافة الشاشة بشفافية عالية وتستقبل التنبيهات</span>
+          <h3>🏝️ الجزيرة المختفية والأذكار الدورية</h3>
+          <span style="font-size:12px; color:var(--text-secondary);">تختفي في حافة الشاشة وتعرض الآيات والأدعية والأذكار كل فترة</span>
         </div>
         <button class="btn btn-sm" data-close="islandModal">✕</button>
       </div>
@@ -946,34 +970,65 @@
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <label class="toggle-label" style="padding:9px 11px;">
             <input type="checkbox" id="diEnabledToggle" checked />
-            <span>تفعيل الجزيرة العائمة</span>
+            <span>تفعيل الجزيرة الجانبية</span>
           </label>
           <label class="toggle-label" style="padding:9px 11px;">
             <input type="checkbox" id="diAutoTuckToggle" checked />
-            <span>إخفاء تلقائي في الحافة</span>
+            <span>إدخال تلقائي في الحافة</span>
           </label>
         </div>
 
         <div class="form-group">
           <label>مكان اختفاء الجزيرة على الشاشة</label>
           <select id="diDockSelect">
+            <option value="left">⬅️ الحافة اليسرى (عمودية مختفية)</option>
+            <option value="right">➡️ الحافة اليمنى (عمودية مختفية)</option>
             <option value="top">⬆️ الحافة العلوية (منتصف الشاشة)</option>
-            <option value="right">➡️ الحافة اليمنى</option>
-            <option value="left">⬅️ الحافة اليسرى</option>
           </select>
         </div>
 
         <div class="form-group">
           <label style="display:flex; justify-content:space-between;">
-            <span>درجة الشفافية في وضع التخفي (عشان متلفتش نظرك)</span>
-            <strong id="diOpacityVal" style="color:var(--accent);">22%</strong>
+            <span>الشفافية أثناء الاختفاء (عشان متلفتش نظرك)</span>
+            <strong id="diOpacityVal" style="color:var(--accent);">28%</strong>
           </label>
-          <input type="range" id="diOpacitySlider" min="8" max="90" step="2" value="22" style="accent-color:var(--accent);" />
+          <input type="range" id="diOpacitySlider" min="8" max="90" step="2" value="28" style="accent-color:var(--accent);" />
+        </div>
+
+        <!-- Periodic Quranic Verses, Duas & Azkar Settings -->
+        <div style="background:linear-gradient(135deg, var(--bg-card), var(--accent-soft)); border:1px solid var(--border-active); border-radius:14px; padding:12px 14px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:14px; color:var(--accent);">✨ ذِكرٌ وثواب (آيات وأدعية وأذكار دورية)</strong>
+            <span class="pill" id="diSpiritualReadCountPill">قُرئ اليوم: 0</span>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <label class="toggle-label" style="flex:1; min-width:150px;">
+              <input type="checkbox" id="diSpEnabledToggle" checked />
+              <span>تفعيل الظهور التلقائي</span>
+            </label>
+            <select id="diSpIntervalSelect" style="flex:1; min-width:140px; padding:7px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-input); font-size:12.5px; font-weight:700;">
+              <option value="1">كل 1 دقيقة (تجربة)</option>
+              <option value="3">كل 3 دقائق</option>
+              <option value="5" selected>كل 5 دقائق</option>
+              <option value="10">كل 10 دقائق</option>
+              <option value="15">كل 15 دقيقة</option>
+              <option value="30">كل 30 دقيقة</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="toggle-label"><input type="checkbox" id="diSpCatQuran" checked /><span>📖 آيات قرآنية</span></label>
+            <label class="toggle-label"><input type="checkbox" id="diSpCatDua" checked /><span>🤲 أدعية</span></label>
+            <label class="toggle-label"><input type="checkbox" id="diSpCatZikr" checked /><span>📿 أذكار</span></label>
+          </div>
+
+          <button class="btn btn-sm btn-primary" id="diShowSpiritualNowBtn">✨ اعرض آية أو ذِكراً الآن</button>
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-primary" style="flex:1;" id="diLaunchPipStealthBtn">🪟 فصل الجزيرة فوق كل البرامج (كمبيوتر)</button>
           <button class="btn btn-sm btn-blue" style="flex:1;" id="diEnableOsNotifBtn">🔔 تفعيل إشعارات النظام</button>
+          <button class="btn btn-sm" style="flex:1;" id="diLaunchPipStealthBtn">🪟 نافذة فوق البرامج</button>
         </div>
 
         <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
@@ -993,16 +1048,12 @@
 
         <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:13.5px;">📥 سجل الإشعارات الواردة للجزيرة</strong>
+            <strong style="font-size:13.5px;">📥 سجل الإشعارات الواردة</strong>
             <button class="btn btn-sm btn-danger" id="diClearInboxBtn">مسح السجل</button>
           </div>
           <div class="di-inbox-list" id="diInboxList">
             <div class="empty-state" style="padding:16px;">لا توجد إشعارات مسجلة بعد.</div>
           </div>
-        </div>
-
-        <div style="font-size:11.5px; color:var(--text-secondary); background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:9px 11px; line-height:1.6;">
-          ℹ️ <strong>ملاحظة تقنية:</strong> تستقبل الجزيرة كل إشعارات يونس راديو (الصلاة، الأذان، المنبّه، تغيير المحطة، والتذكيرات). ولحماية الخصوصية لا تسمح المتصفحات بقراءة رسائل واتساب/تليجرام من داخل صفحة ويب؛ لكن بتفعيل <strong>إشعارات النظام</strong> أعلاه سيظهر مشغّل وإشعارات يونس راديو مع رسائل واتساب داخل الجزيرة العائمة لنظام الموبايل (مثل dynamicSpot).
         </div>
       </div>
     </div>
@@ -1011,9 +1062,9 @@
   <audio id="audioPlayer" preload="none"></audio>
   <audio id="adhanAudio" preload="none"></audio>
 
-  <script src="./stations.js?v=4.1"></script>
-  <script src="./app.js?v=4.1"></script>
-  <script src="./v4-features.js?v=4.1"></script>
-  <script src="./dynamic-island.js?v=4.1"></script>
+  <script src="./stations.js?v=4.2"></script>
+  <script src="./app.js?v=4.2"></script>
+  <script src="./v4-features.js?v=4.2"></script>
+  <script src="./dynamic-island.js?v=4.2"></script>
 </body>
 </html>
