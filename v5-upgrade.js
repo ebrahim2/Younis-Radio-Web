@@ -1,0 +1,373 @@
+// يونس راديو — وحدة التطويرات v5.0 (التسجيل السريع، المفضلة السريعة بالجزيرة، المطر والنوم، جسر سطح المكتب والأندرويد الشامل)
+'use strict';
+
+(function initV5Upgrades() {
+  const AMB_CYCLE = ['off', 'rain', 'ocean', 'warm'];
+  const AMB_LABELS = { off: '🌧️ خلفية', rain: '🌧️ مطر', ocean: '🌊 بحر', warm: '🔥 دافئ' };
+  const SLEEP_STEPS = [0, 15, 30, 45, 60];
+
+  const v5 = {
+    isRecording: false,
+    recStartMs: 0,
+    recTimerId: null,
+    recAbortCtrl: null,
+    recMediaRecorder: null,
+    recChunks: [],
+    recStationName: '',
+    pausedBySystem: false,
+    lastPrayerAlertSeq: 0
+  };
+
+  function getRecDurationText() {
+    if (!v5.isRecording) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - v5.recStartMs) / 1000));
+    return formatTimeMMSS(sec);
+  }
+
+  function updateRecordButtonsUI() {
+    const dur = getRecDurationText();
+    const pBtn = document.getElementById('playerRecBtn');
+    const diBtn = document.getElementById('diQuickRecBtn');
+    if (pBtn) {
+      pBtn.classList.toggle('rec-active-btn', v5.isRecording);
+      pBtn.textContent = v5.isRecording ? `⏹ ${dur}` : '🔴';
+      pBtn.title = v5.isRecording ? 'إيقاف التسجيل وحفظ المقطع الصوتي' : 'تسجيل مقطع من التلاوة أو الإذاعة';
+    }
+    if (diBtn) {
+      diBtn.classList.toggle('rec-active-btn', v5.isRecording);
+      diBtn.textContent = v5.isRecording ? `⏹ ${dur}` : '🔴 تسجيل';
+    }
+  }
+
+  function saveRecordedBlob(chunks, mimeType, ext) {
+    if (!chunks || !chunks.length) {
+      showToast('لم يتم التقاط بيانات صوتية كافية للحفظ');
+      return;
+    }
+    const blob = new Blob(chunks, { type: mimeType || 'audio/mpeg' });
+    if (blob.size < 1024) {
+      showToast('التسجيل قصير جداً أو البث يمنع الحفظ المباشر');
+      return;
+    }
+    const safeName = (v5.recStationName || 'younis-radio').replace(/[\\/:*?"<>|]+/g, '').slice(0, 36).trim() || 'younis-radio';
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${safeName}-${stamp}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+    showToast(`💾 تم حفظ التسجيل بنجاح (${(blob.size / 1024).toFixed(0)} KB)`, { icon: '🎙️', tag: 'التسجيل' });
+  }
+
+  function stopRecording(saveFile = true) {
+    if (!v5.isRecording) return;
+    v5.isRecording = false;
+    clearInterval(v5.recTimerId);
+    v5.recTimerId = null;
+
+    if (v5.recMediaRecorder && v5.recMediaRecorder.state !== 'inactive') {
+      try { v5.recMediaRecorder.stop(); } catch {}
+      v5.recMediaRecorder = null;
+      updateRecordButtonsUI();
+      pushFullV5State();
+      return;
+    }
+
+    if (v5.recAbortCtrl) {
+      try { v5.recAbortCtrl.abort(); } catch {}
+      v5.recAbortCtrl = null;
+    }
+    if (saveFile && v5.recChunks.length) {
+      saveRecordedBlob(v5.recChunks, 'audio/mpeg', 'mp3');
+    }
+    v5.recChunks = [];
+    updateRecordButtonsUI();
+    pushFullV5State();
+  }
+
+  async function startRecording() {
+    if (!state.currentStation || !state.isPlaying) {
+      showToast('شغّل أي قناة أو سورة أولاً لبدء التسجيل 🔴');
+      return;
+    }
+    const srcUrl = audio.currentSrc || state.currentStation.url || '';
+    v5.recStationName = playerName.textContent || state.currentStation.name || 'younis-radio';
+    v5.recChunks = [];
+    v5.isRecording = true;
+    v5.recStartMs = Date.now();
+    updateRecordButtonsUI();
+    v5.recTimerId = setInterval(() => {
+      updateRecordButtonsUI();
+      pushFullV5State();
+    }, 1000);
+    pushFullV5State();
+    showToast('🔴 بدأ التسجيل — اضغط مرة أخرى للإيقاف والحفظ', { icon: '🔴', tag: 'التسجيل' });
+
+    if (srcUrl && !srcUrl.toLowerCase().includes('.m3u8')) {
+      try {
+        const ctrl = new AbortController();
+        v5.recAbortCtrl = ctrl;
+        const res = await fetch(srcUrl, { signal: ctrl.signal });
+        if (res.ok && res.body) {
+          const reader = res.body.getReader();
+          let totalBytes = 0;
+          const MAX_BYTES = 28 * 1024 * 1024;
+          while (v5.isRecording) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (value) {
+              v5.recChunks.push(value);
+              totalBytes += value.byteLength;
+              if (totalBytes >= MAX_BYTES) {
+                stopRecording(true);
+                return;
+              }
+            }
+          }
+          return;
+        }
+      } catch {
+        if (!v5.isRecording) return;
+      }
+    }
+
+    try {
+      const stream = typeof audio.captureStream === 'function'
+        ? audio.captureStream()
+        : (typeof audio.mozCaptureStream === 'function' ? audio.mozCaptureStream() : null);
+      if (stream && typeof MediaRecorder !== 'undefined') {
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
+        const mr = new MediaRecorder(stream, { mimeType: mime });
+        v5.recMediaRecorder = mr;
+        const localChunks = [];
+        mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) localChunks.push(ev.data); };
+        mr.onstop = () => saveRecordedBlob(localChunks, mime, 'webm');
+        mr.start(1000);
+        return;
+      }
+    } catch {}
+
+    v5.isRecording = false;
+    clearInterval(v5.recTimerId);
+    updateRecordButtonsUI();
+    pushFullV5State();
+    showToast('هذه المحطة تمنع التسجيل المباشر من خادمها — جرّب محطة أخرى أو سورة قرآنية');
+  }
+
+  window.v5ToggleRecording = function v5ToggleRecording() {
+    if (v5.isRecording) stopRecording(true);
+    else startRecording();
+  };
+
+  function renderWebIslandFavs() {
+    const drawer = document.getElementById('diFavsDrawer');
+    if (!drawer) return;
+    const allMap = new Map(getAllLocalStations().map(s => [s.id, s]));
+    const favs = state.favorites.map(id => allMap.get(id)).filter(Boolean).slice(0, 12);
+    if (!favs.length) {
+      drawer.innerHTML = '<div style="font-size:11.5px; color:#94a3b8; text-align:center; padding:6px;">أضف قنوات للمفضلة ⭐ للوصول السريع هنا</div>';
+      return;
+    }
+    drawer.innerHTML = '';
+    favs.forEach(st => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCur = state.currentStation && state.currentStation.id === st.id;
+      btn.className = 'di-fav-item' + (isCur ? ' active' : '');
+      const meta = getStationVisualMeta(st);
+      btn.textContent = `${meta.emoji} ${st.name}`;
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        state.activeQueue = favs;
+        playStation(st);
+        drawer.classList.remove('open');
+      };
+      drawer.appendChild(btn);
+    });
+  }
+
+  function updateWebIslandFocusUI() {
+    const ambBtn = document.getElementById('diQuickAmbientBtn');
+    const slpBtn = document.getElementById('diQuickSleepBtn');
+    const mode = (typeof ambientEngine !== 'undefined' && ambientEngine.mode) ? ambientEngine.mode : 'off';
+    if (ambBtn) {
+      ambBtn.textContent = AMB_LABELS[mode] || '🌧️ خلفية';
+      ambBtn.classList.toggle('active', mode !== 'off');
+    }
+    const sleepActive = !!(state.sleepEndTime && state.sleepEndTime > Date.now());
+    if (slpBtn) {
+      if (sleepActive) {
+        const rem = Math.max(0, Math.ceil((state.sleepEndTime - Date.now()) / 1000));
+        slpBtn.textContent = `⏱️ ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
+        slpBtn.classList.add('active');
+      } else {
+        slpBtn.textContent = '⏱️ نوم';
+        slpBtn.classList.remove('active');
+      }
+    }
+  }
+
+  function cycleAmbientMode(specificMode = null) {
+    if (typeof startAmbientSound !== 'function' || typeof ambientEngine === 'undefined') return;
+    const next = specificMode && AMB_CYCLE.includes(specificMode)
+      ? specificMode
+      : AMB_CYCLE[(AMB_CYCLE.indexOf(ambientEngine.mode || 'off') + 1) % AMB_CYCLE.length];
+    startAmbientSound(next);
+    updateWebIslandFocusUI();
+    pushFullV5State();
+  }
+
+  function cycleSleepTimerQuick() {
+    const cur = Number(sleepTimerSelect.value || 0);
+    const next = SLEEP_STEPS[(SLEEP_STEPS.indexOf(cur) + 1) % SLEEP_STEPS.length];
+    sleepTimerSelect.value = String(next);
+    setSleepTimer(next);
+    updateWebIslandFocusUI();
+    pushFullV5State();
+  }
+
+  const favTrigger = document.getElementById('diFavToggleTrigger');
+  if (favTrigger) {
+    favTrigger.onclick = (e) => {
+      e.stopPropagation();
+      const drawer = document.getElementById('diFavsDrawer');
+      if (!drawer) return;
+      renderWebIslandFavs();
+      drawer.classList.toggle('open');
+    };
+  }
+
+  const ambQuickBtn = document.getElementById('diQuickAmbientBtn');
+  if (ambQuickBtn) ambQuickBtn.onclick = (e) => { e.stopPropagation(); cycleAmbientMode(); };
+
+  const sleepQuickBtn = document.getElementById('diQuickSleepBtn');
+  if (sleepQuickBtn) sleepQuickBtn.onclick = (e) => { e.stopPropagation(); cycleSleepTimerQuick(); };
+
+  const recQuickBtn = document.getElementById('diQuickRecBtn');
+  if (recQuickBtn) recQuickBtn.onclick = (e) => { e.stopPropagation(); window.v5ToggleRecording(); };
+
+  const playerRecBtn = document.getElementById('playerRecBtn');
+  if (playerRecBtn) playerRecBtn.onclick = () => window.v5ToggleRecording();
+
+  function buildV5Payload() {
+    const st = state.currentStation;
+    const meta = getStationVisualMeta(st);
+    const allMap = new Map(getAllLocalStations().map(s => [s.id, s]));
+    const favList = state.favorites
+      .map(id => allMap.get(id))
+      .filter(Boolean)
+      .slice(0, 14)
+      .map(s => ({ id: s.id, name: s.name, emoji: getStationVisualMeta(s).emoji }));
+
+    let sleepRem = '';
+    if (state.sleepEndTime && state.sleepEndTime > Date.now()) {
+      const rem = Math.max(0, Math.ceil((state.sleepEndTime - Date.now()) / 1000));
+      sleepRem = `${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}`;
+    }
+
+    return {
+      name: st ? playerName.textContent : 'اختر قناة لبدء الاستماع',
+      status: playerStatus.textContent || 'جاهز للتشغيل',
+      isPlaying: !!state.isPlaying,
+      muted: !!audio.muted,
+      volume: Math.round((state.targetVolume ?? 0.8) * 100),
+      emoji: state.currentSurah ? '📖' : (meta ? meta.emoji : '📻'),
+      tasbih: state.tasbih ? (state.tasbih.todayTotal || 0) : 0,
+      tasbihCount: state.tasbih ? (state.tasbih.count || 0) : 0,
+      tasbihTarget: state.tasbih ? (state.tasbih.target ?? 33) : 33,
+      tasbihPhrase: state.tasbih ? (state.tasbih.phrase || 'سبحان الله') : 'سبحان الله',
+      nextPrayerName: state.nextPrayerInfo ? state.nextPrayerInfo.arName : '',
+      nextPrayerShort: state.nextPrayerInfo ? state.nextPrayerInfo.shortText : '',
+      nextPrayerFull: state.nextPrayerInfo ? state.nextPrayerInfo.fullText : '',
+      favoritesList: favList,
+      ambientMode: (typeof ambientEngine !== 'undefined' && ambientEngine.mode) ? ambientEngine.mode : 'off',
+      sleepRemaining: sleepRem,
+      isRecording: !!v5.isRecording,
+      recordDuration: getRecDurationText(),
+      version: APP_VERSION
+    };
+  }
+
+  function pushFullV5State() {
+    updateWebIslandFocusUI();
+    if (window.chrome && window.chrome.webview) {
+      try {
+        window.chrome.webview.postMessage({ type: 'state', payload: buildV5Payload() });
+      } catch {}
+    }
+    if (window.AndroidBridge && typeof window.AndroidBridge.onStateUpdate === 'function') {
+      try { window.AndroidBridge.onStateUpdate(JSON.stringify(buildV5Payload())); } catch {}
+    }
+  }
+
+  window.v5NotifyPrayerEvent = function v5NotifyPrayerEvent(kind, prayerName, message) {
+    if (window.chrome && window.chrome.webview) {
+      try {
+        window.chrome.webview.postMessage({
+          type: 'prayerAlert',
+          payload: { kind, prayerName, message, seq: ++v5.lastPrayerAlertSeq }
+        });
+      } catch {}
+    }
+  };
+
+  function handleV5Command(cmd, value = null) {
+    if (cmd === 'playStationById' && value) {
+      const target = findStationById(String(value));
+      if (target) {
+        playStation(target);
+        pushFullV5State();
+      }
+      return true;
+    }
+    if (cmd === 'setAmbient') {
+      cycleAmbientMode(value ? String(value) : null);
+      return true;
+    }
+    if (cmd === 'cycleSleep') {
+      cycleSleepTimerQuick();
+      return true;
+    }
+    if (cmd === 'toggleRecord') {
+      window.v5ToggleRecording();
+      return true;
+    }
+    if (cmd === 'pauseForSystem') {
+      if (state.isPlaying) {
+        v5.pausedBySystem = true;
+        pauseAudio(value ? String(value) : 'متوقف مؤقتاً (قفل الشاشة / مكالمة)', true);
+        pushFullV5State();
+      }
+      return true;
+    }
+    if (cmd === 'resumeFromSystem') {
+      if (v5.pausedBySystem && !state.isPlaying && state.currentStation) {
+        v5.pausedBySystem = false;
+        togglePlayPause();
+        pushFullV5State();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  const prevExec = window.younisHostCommand;
+  window.younisHostCommand = function v5UnifiedCommand(cmd, value = null) {
+    if (!handleV5Command(cmd, value) && typeof prevExec === 'function') {
+      prevExec(cmd, value);
+    }
+    pushFullV5State();
+  };
+  window.younisGetLiveState = buildV5Payload;
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.cmd) {
+        handleV5Command(ev.data.cmd, ev.data.value);
+      }
+    });
+  }
+
+  setInterval(pushFullV5State, 1000);
+  setTimeout(pushFullV5State, 500);
+})();

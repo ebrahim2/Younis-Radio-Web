@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v4.5 — Fixed Podcasts + Embedded Logo + 105 Azkar)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v5.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v4.5';
+const APP_VERSION = 'v5.0';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -855,6 +855,11 @@ audio.addEventListener('timeupdate', () => {
   const npSeek = document.getElementById('npSurahSeek');
   if (npCur) npCur.textContent = formatTimeMMSS(cur);
   if (Number.isFinite(dur) && dur > 0) {
+    if ('mediaSession' in navigator && typeof navigator.mediaSession.setPositionState === 'function') {
+      try {
+        navigator.mediaSession.setPositionState({ duration: dur, playbackRate: audio.playbackRate || 1, position: Math.min(cur, dur) });
+      } catch {}
+    }
     surahDurationEl.textContent = formatTimeMMSS(dur);
     surahSeekSlider.max = Math.floor(dur);
     surahSeekSlider.value = Math.floor(cur);
@@ -936,6 +941,21 @@ function updateMediaSession(title, artist) {
     navigator.mediaSession.setActionHandler('pause', () => pauseAudio());
     navigator.mediaSession.setActionHandler('previoustrack', () => playAdjacent(-1));
     navigator.mediaSession.setActionHandler('nexttrack', () => playAdjacent(1));
+    try {
+      navigator.mediaSession.setActionHandler('seekbackward', (d) => {
+        if (state.currentSurah) audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 15));
+      });
+      navigator.mediaSession.setActionHandler('seekforward', (d) => {
+        if (state.currentSurah && Number.isFinite(audio.duration)) {
+          audio.currentTime = Math.min(audio.duration, audio.currentTime + (d.seekOffset || 15));
+        }
+      });
+      navigator.mediaSession.setActionHandler('seekto', (d) => {
+        if (state.currentSurah && typeof d.seekTime === 'number' && Number.isFinite(audio.duration)) {
+          audio.currentTime = Math.max(0, Math.min(audio.duration, d.seekTime));
+        }
+      });
+    } catch {}
   }
 }
 
@@ -1358,6 +1378,7 @@ function updatePrayerUI() {
     if (preSec > 580 && preSec <= 600 && state.lastPreReminderKey !== triggerId) {
       state.lastPreReminderKey = triggerId;
       showToast(`🕌 يتبقى 10 دقائق على أذان ${PRAYER_AR[k]}`);
+      if (window.v5NotifyPrayerEvent) window.v5NotifyPrayerEvent('pre', PRAYER_AR[k], `يتبقى 10 دقائق على أذان ${PRAYER_AR[k]}`);
     }
 
     // Exact prayer time trigger
@@ -1367,6 +1388,10 @@ function updatePrayerUI() {
       if (state.prayerCfg.pauseAtPrayer && wasPlaying) {
         pauseAudio(`🕌 توقف تلقائياً لدخول وقت صلاة ${PRAYER_AR[k]}`, true);
         showToast(`🕌 حان الآن موعد أذان ${PRAYER_AR[k]} — تم إيقاف الراديو تلقائياً`);
+        if (window.v5NotifyPrayerEvent) window.v5NotifyPrayerEvent('adhan', PRAYER_AR[k], `حان الآن موعد أذان ${PRAYER_AR[k]} — تم إيقاف الراديو تلقائياً`);
+      }
+      if (!state.prayerCfg.pauseAtPrayer || !wasPlaying) {
+        if (window.v5NotifyPrayerEvent) window.v5NotifyPrayerEvent('adhan', PRAYER_AR[k], `حان الآن موعد أذان ${PRAYER_AR[k]}`);
       }
       if (state.prayerCfg.playAdhanAudio) {
         triggerAdhanAudio();
@@ -1399,6 +1424,20 @@ function updatePrayerUI() {
   const mm = String(Math.floor((remSec % 3600) / 60)).padStart(2, '0');
   const ss = String(remSec % 60).padStart(2, '0');
   const pillText = `🕌 الصلاة القادمة: ${PRAYER_AR[nextKey]} بعد ${hh}:${mm}:${ss}`;
+
+  const remMinTotal = Math.ceil(remSec / 60);
+  const shortRem = remMinTotal >= 60 ? `${Math.floor(remMinTotal / 60)}س ${remMinTotal % 60}د` : `${remMinTotal}د`;
+  state.nextPrayerInfo = {
+    key: nextKey,
+    arName: PRAYER_AR[nextKey],
+    remSec,
+    shortText: `${PRAYER_AR[nextKey]} ${shortRem}`,
+    fullText: pillText
+  };
+  const diPrayerPill = document.getElementById('diCompactPrayer');
+  if (diPrayerPill) diPrayerPill.textContent = state.nextPrayerInfo.shortText;
+  const diExpPrayer = document.getElementById('diExpPrayerBadge');
+  if (diExpPrayer) diExpPrayer.textContent = `🕌 ${state.nextPrayerInfo.shortText}`;
 
   document.getElementById('nextPrayerPill').textContent = pillText;
   document.getElementById('zenPrayerPill').textContent = pillText;

@@ -1,4 +1,4 @@
-// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v4.5)
+// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v5.0)
 'use strict';
 
 (function initDynamicIslandV42() {
@@ -700,7 +700,7 @@
   detectAndHighlightDevice();
 
 
-  // ==================== v4.5 Bidirectional Bridge (Localhost Windows Island + Native WebView2 EXE!) ====================
+  // ==================== v4.6 Bidirectional Bridge (Volume + Tasbih + Instant WebView2 Sync!) ====================
   let desktopBridgeOnline = false;
 
   function buildBridgePayload() {
@@ -711,43 +711,86 @@
       status: playerStatus.textContent || 'جاهز للتشغيل',
       isPlaying: !!state.isPlaying,
       muted: !!audio.muted,
+      volume: Math.round((state.targetVolume ?? 0.8) * 100),
       emoji: state.currentSurah ? '📖' : (meta ? meta.emoji : '📻'),
       tasbih: state.tasbih ? (state.tasbih.todayTotal || 0) : 0,
+      tasbihCount: state.tasbih ? (state.tasbih.count || 0) : 0,
+      tasbihTarget: state.tasbih ? (state.tasbih.target ?? 33) : 33,
+      tasbihPhrase: state.tasbih ? (state.tasbih.phrase || 'سبحان الله') : 'سبحان الله',
       version: APP_VERSION
     };
   }
 
-  function executeRemoteCommand(cmd) {
-    if (cmd === 'toggle') togglePlayPause();
-    else if (cmd === 'next') playAdjacent(1);
-    else if (cmd === 'prev') playAdjacent(-1);
-    else if (cmd === 'mute') muteBtn.click();
-    else if (cmd === 'tasbih') document.getElementById('tasbihTapBtn').click();
-    else if (cmd === 'zikr') showSpiritualReminder(true);
+  function pushWebViewStateNow() {
+    if (window.chrome && window.chrome.webview) {
+      try {
+        window.chrome.webview.postMessage({ type: 'state', payload: buildBridgePayload() });
+      } catch {}
+    }
+  }
+
+  function executeRemoteCommand(cmd, value = null) {
+    if (cmd === 'toggle') {
+      togglePlayPause();
+    } else if (cmd === 'next') {
+      playAdjacent(1);
+    } else if (cmd === 'prev') {
+      playAdjacent(-1);
+    } else if (cmd === 'mute') {
+      muteBtn.click();
+    } else if (cmd === 'setVolume' && value !== null && value !== undefined) {
+      applyVolume(Number(value), false);
+    } else if (cmd === 'volUp') {
+      applyVolume(Number(volumeSlider.value) + 10, false);
+    } else if (cmd === 'volDown') {
+      applyVolume(Number(volumeSlider.value) - 10, false);
+    } else if (cmd === 'tasbih') {
+      const btn = document.getElementById('tasbihTapBtn');
+      if (btn) btn.click();
+    } else if (cmd === 'tasbihReset') {
+      state.tasbih.count = 0;
+      saveJSON(STORAGE_KEYS.TASBIH, state.tasbih);
+      renderTasbihUI();
+    } else if (cmd === 'tasbihPhrase' && value) {
+      state.tasbih.phrase = String(value);
+      state.tasbih.count = 0;
+      saveJSON(STORAGE_KEYS.TASBIH, state.tasbih);
+      renderTasbihUI();
+    } else if (cmd === 'zikr') {
+      showSpiritualReminder(true);
+    }
+    pushWebViewStateNow();
   }
 
   window.younisHostCommand = executeRemoteCommand;
   window.younisGetLiveState = buildBridgePayload;
 
   const _origSyncIsland = window.v41SyncIsland;
-  window.v41SyncIsland = function v45WrappedSync() {
+  window.v41SyncIsland = function v46WrappedSync() {
     if (typeof _origSyncIsland === 'function') _origSyncIsland();
-    if (window.chrome && window.chrome.webview) {
-      try {
-        window.chrome.webview.postMessage({ type: 'state', payload: buildBridgePayload() });
-      } catch {}
-    }
+    pushWebViewStateNow();
   };
 
   if (window.chrome && window.chrome.webview) {
+    // Running inside YounisRadioDesktop.exe: use the built-in OS-wide Edge Island & hide redundant web download buttons
     document.body.classList.remove('island-active');
     if (islandEl) islandEl.classList.add('hidden-mode');
-    window.chrome.webview.addEventListener('message', (ev) => {
-      if (ev.data && ev.data.cmd) executeRemoteCommand(ev.data.cmd);
+    document.querySelectorAll('a[href*="Younis-Island-Windows.zip"], #diLaunchPipStealthBtn').forEach(el => {
+      el.style.display = 'none';
     });
-    setInterval(() => {
-      try { window.chrome.webview.postMessage({ type: 'state', payload: buildBridgePayload() }); } catch {}
-    }, 900);
+
+    window.chrome.webview.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.cmd) {
+        executeRemoteCommand(ev.data.cmd, ev.data.value);
+      }
+    });
+
+    // Also push live volume immediately whenever user drags volume inside the main app
+    if (typeof volumeSlider !== 'undefined' && volumeSlider) {
+      volumeSlider.addEventListener('input', pushWebViewStateNow);
+    }
+    setInterval(pushWebViewStateNow, 750);
+    setTimeout(pushWebViewStateNow, 300);
   } else {
     async function pollLocalhostBridge() {
       const badge = document.getElementById('bridgeSyncBadge');
@@ -768,7 +811,10 @@
             if (badge) badge.textContent = '🏝️ جزيرة ويندوز: متصلة ومتزامنة 🟢';
           }
           if (Array.isArray(data.commands)) {
-            data.commands.forEach(executeRemoteCommand);
+            data.commands.forEach(c => {
+              if (typeof c === 'string') executeRemoteCommand(c);
+              else if (c && c.cmd) executeRemoteCommand(c.cmd, c.value);
+            });
           }
           setTimeout(pollLocalhostBridge, 650);
           return;

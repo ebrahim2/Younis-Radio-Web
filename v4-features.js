@@ -733,6 +733,15 @@
       const builtIds = state.favorites.filter(id => !id.startsWith('custom-')).slice(0, 30);
       url = `${base}?importFavs=${encodeURIComponent(builtIds.join(','))}`;
       caption = `نقل ${builtIds.length} قناة من مفضلتك للموبايل بمسحة واحدة ⭐`;
+    } else if (v4.qrMode === 'full') {
+      const compact = {
+        f: state.favorites.filter(id => !id.startsWith('custom-')).slice(0, 30),
+        k: [...v4.khatmahDone],
+        p: v4.playlists.slice(0, 6).map(pl => [pl.name, pl.stationIds.filter(id => !id.startsWith('custom-')).slice(0, 12)])
+      };
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(compact)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      url = `${base}?importFull=${b64}`;
+      caption = `مزامنة شاملة: ${compact.f.length} مفضلة + ${compact.k.length} سورة ختمة + ${compact.p.length} قوائم 📦`;
     }
 
     v4.qrCurrentUrl = url;
@@ -1272,6 +1281,40 @@
         renderStations();
         showToast(`📱 تم استيراد ${added} قناة إلى مفضلتك عبر كود QR ⭐`);
       }
+    }
+    const impFull = params.get('importFull');
+    if (impFull) {
+      try {
+        const pad = impFull.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonStr = decodeURIComponent(escape(atob(pad)));
+        const data = JSON.parse(jsonStr);
+        const validIds = new Set(getAllLocalStations().map(s => s.id));
+        if (Array.isArray(data.f)) {
+          data.f.forEach(id => { if (validIds.has(id) && !state.favorites.includes(id)) state.favorites.push(id); });
+          saveJSON(STORAGE_KEYS.FAVS, state.favorites);
+        }
+        if (Array.isArray(data.k)) {
+          data.k.forEach(n => { if (n >= 1 && n <= 114) v4.khatmahDone.add(Number(n)); });
+          saveJSON(V4_KEYS.KHATMAH, [...v4.khatmahDone]);
+        }
+        if (Array.isArray(data.p)) {
+          data.p.forEach(([nm, ids]) => {
+            if (!nm || !Array.isArray(ids)) return;
+            const existing = v4.playlists.find(x => x.name === nm);
+            const cleanIds = ids.filter(id => validIds.has(id));
+            if (existing) {
+              cleanIds.forEach(id => { if (!existing.stationIds.includes(id)) existing.stationIds.push(id); });
+            } else {
+              v4.playlists.push({ id: 'pl-qr-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), name: nm, stationIds: cleanIds });
+            }
+          });
+          saveJSON(V4_KEYS.PLAYLISTS, v4.playlists);
+        }
+        updateKhatmahUI();
+        renderNavAndTabs();
+        renderStations();
+        showToast('📦 تمت مزامنة المفضلة والختمة والقوائم بالكامل عبر كود QR ✨');
+      } catch {}
     }
     const tool = params.get('tool');
     if (tool === 'azkar') setTimeout(() => document.getElementById('openAzkarBtn').click(), 250);
