@@ -289,14 +289,17 @@
   }
 
   function pushFullV5State() {
+    if (document.hidden && !state.isPlaying) return;
     updateWebIslandFocusUI();
-    if (window.chrome && window.chrome.webview) {
-      try {
-        window.chrome.webview.postMessage({ type: 'state', payload: buildV5Payload() });
-      } catch {}
+    const hasWebView = !!(window.chrome && window.chrome.webview);
+    const hasAndroid = !!(window.AndroidBridge && typeof window.AndroidBridge.onStateUpdate === 'function');
+    if (!hasWebView && !hasAndroid) return;
+    const payload = buildV5Payload();
+    if (hasWebView) {
+      try { window.chrome.webview.postMessage({ type: 'state', payload }); } catch {}
     }
-    if (window.AndroidBridge && typeof window.AndroidBridge.onStateUpdate === 'function') {
-      try { window.AndroidBridge.onStateUpdate(JSON.stringify(buildV5Payload())); } catch {}
+    if (hasAndroid) {
+      try { window.AndroidBridge.onStateUpdate(JSON.stringify(payload)); } catch {}
     }
   }
 

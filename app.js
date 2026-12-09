@@ -1,7 +1,7 @@
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v8.1';
+const APP_VERSION = 'v8.3';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -2909,21 +2909,30 @@ function startVisualizerLoop() {
   };
 
   let phase = 0;
-  const tick = () => {
-    phase += 0.035;
+  let lastDrawTs = 0;
+  const sheetEl = document.getElementById('nowPlayingSheet');
+  const zenEl = document.getElementById('zenOverlay');
+  const tick = (nowTs) => {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
+    const sheetOpen = sheetEl && sheetEl.classList.contains('open');
+    const zenOpen = zenEl && zenEl.classList.contains('open');
+    const miniHidden = document.body.classList.contains('v8-player-hidden');
+    if (miniHidden && !sheetOpen && !zenOpen) return;
+
+    const minFrameMs = state.isPlaying ? 32 : 160;
+    if (nowTs - lastDrawTs < minFrameMs) return;
+    lastDrawTs = nowTs;
+
+    phase += state.isPlaying ? 0.06 : 0.035;
     const mood = document.documentElement.getAttribute('data-mood') || 'quran';
     const colors = MOOD_COLORS[mood] || MOOD_COLORS.quran;
     const active = state.isPlaying && !audio.muted;
     const volScale = state.targetVolume;
 
-    drawBars(miniCanvas, 10, phase, active, volScale, colors);
-    if (document.getElementById('nowPlayingSheet').classList.contains('open')) {
-      drawBars(sheetCanvas, 34, phase, active, volScale, colors);
-    }
-    if (document.getElementById('zenOverlay').classList.contains('open')) {
-      drawBars(zenCanvas, 28, phase, active, volScale, colors);
-    }
-    requestAnimationFrame(tick);
+    if (!miniHidden) drawBars(miniCanvas, 10, phase, active, volScale, colors);
+    if (sheetOpen) drawBars(sheetCanvas, 34, phase, active, volScale, colors);
+    if (zenOpen) drawBars(zenCanvas, 28, phase, active, volScale, colors);
   };
   requestAnimationFrame(tick);
 }
