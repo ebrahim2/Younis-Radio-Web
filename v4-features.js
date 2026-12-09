@@ -1339,8 +1339,5 @@
     updateKhatmahUI();
   };
 
-  // Launch the complete application now that ALL scripts (stations.js, app.js, v4-features.js) are 100% loaded!
-  if (typeof window.initYounisRadio === 'function') {
-    window.initYounisRadio();
-  }
+  // Boot is triggered cleanly once ALL v4..v8 modules finish loading (in v8-upgrade.js)
 })();
