@@ -335,19 +335,44 @@
       window.v5ToggleRecording();
       return true;
     }
+    if (cmd === 'duckForSystem') {
+      if (state.isPlaying && !audio.muted) {
+        v5.duckedBySystem = true;
+        fadeAudioTo(Math.max(0.12, state.targetVolume * 0.25), 200);
+      }
+      return true;
+    }
+    if (cmd === 'unduckFromSystem') {
+      if (v5.duckedBySystem) {
+        v5.duckedBySystem = false;
+        if (state.isPlaying && !audio.muted) fadeAudioTo(state.targetVolume, 350);
+      }
+      return true;
+    }
     if (cmd === 'pauseForSystem') {
-      if (state.isPlaying) {
+      if (state.isPlaying && !state.userPausedManually) {
         v5.pausedBySystem = true;
-        pauseAudio(value ? String(value) : 'متوقف مؤقتاً (قفل الشاشة / مكالمة)', true);
+        pauseAudio(value ? String(value) : 'متوقف مؤقتاً (مكالمة أو فيديو خارجي)', false);
         pushFullV5State();
       }
       return true;
     }
     if (cmd === 'resumeFromSystem') {
-      if (v5.pausedBySystem && !state.isPlaying && state.currentStation) {
+      if (v5.duckedBySystem) {
+        v5.duckedBySystem = false;
+        if (state.isPlaying && !audio.muted) fadeAudioTo(state.targetVolume, 350);
+      }
+      if (v5.pausedBySystem && !state.userPausedManually && state.currentStation) {
         v5.pausedBySystem = false;
-        togglePlayPause();
-        pushFullV5State();
+        setTimeout(() => {
+          if (state.userPausedManually || !state.currentStation) return;
+          if (window.v92FreshRecoverPlayback) {
+            window.v92FreshRecoverPlayback('🔄 عاد البث تلقائياً بعد انتهاء المكالمة / الفيديو');
+          } else if (!state.isPlaying) {
+            togglePlayPause();
+          }
+          pushFullV5State();
+        }, 900);
       }
       return true;
     }

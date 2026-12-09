@@ -70,7 +70,7 @@
     { key: 'isha_post', label: 'بعد العشاء (2)', rakah: 2 }
   ];
 
-  // Haramain Live Video & Audio Sources (Primary HLS + Official YouTube Live Embed + Audio Fallback)
+  // Haramain & Islamic Live TV Channels (v9.1 Hardened HLS + Verified Mobile YouTube + User-Editable URLs)
   const HARAMAIN_CHANNELS = {
     makkah: {
       id: 'makkah',
@@ -80,7 +80,7 @@
       icon: '🕋',
       hls: 'https://win.holol.com/live/quran/playlist.m3u8',
       ytChannelId: 'UCos52azQNBgW63_9uDJoPDA',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1&rel=0',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&playsinline=1&rel=0&modestbranding=1',
       ytWatch: 'https://www.youtube.com/channel/UCos52azQNBgW63_9uDJoPDA/live',
       audioUrl: 'https://stream.radiojar.com/0tpy1h0kxtzuv'
     },
@@ -92,33 +92,9 @@
       icon: '🕌',
       hls: 'https://win.holol.com/live/sunnah/playlist.m3u8',
       ytChannelId: 'UCROKYPep-UuODNwyipe6iiA',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCROKYPep-UuODNwyipe6iiA&autoplay=1&rel=0',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCROKYPep-UuODNwyipe6iiA&playsinline=1&rel=0&modestbranding=1',
       ytWatch: 'https://www.youtube.com/channel/UCROKYPep-UuODNwyipe6iiA/live',
       audioUrl: 'https://backup.qurango.net/radio/salma'
-    },
-    almajd_quran: {
-      id: 'almajd_quran',
-      cat: 'قرآن وحديث 24 ساعة',
-      name: 'المجد للقرآن الكريم',
-      sub: 'تلاوات مرئية مرتبة على مدار الساعة',
-      icon: '📖',
-      hls: 'https://shls-live-enc.edgenextcdn.net/out/v1/0044b6d8e1f047319b0a1715800e2df3/index.m3u8',
-      ytChannelId: 'UCX3F3_r8j5z-0iK4r2S9zVQ',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCX3F3_r8j5z-0iK4r2S9zVQ&autoplay=1&rel=0',
-      ytWatch: 'https://www.youtube.com/results?search_query=قناة+المجد+للقرآن+الكريم+بث+مباشر',
-      audioUrl: 'https://stream.radiojar.com/8s5u5tpdtwzuv'
-    },
-    almajd_hadith: {
-      id: 'almajd_hadith',
-      cat: 'قرآن وحديث 24 ساعة',
-      name: 'المجد للحديث النبوي',
-      sub: 'أحاديث نبوية وشروح موثّقة 24 ساعة',
-      icon: '📜',
-      hls: '',
-      ytChannelId: 'UCf_p8Y0vC3W6qN5uD2hP8nA',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCf_p8Y0vC3W6qN5uD2hP8nA&autoplay=1&rel=0',
-      ytWatch: 'https://www.youtube.com/results?search_query=قناة+المجد+للحديث+النبوي+بث+مباشر',
-      audioUrl: 'https://backup.qurango.net/radio/riyad'
     },
     zad_tv: {
       id: 'zad_tv',
@@ -128,19 +104,43 @@
       icon: '🎓',
       hls: '',
       ytChannelId: 'UCBoe29aQT-zMECFbO7H7sEg',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCBoe29aQT-zMECFbO7H7sEg&autoplay=1&rel=0',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCBoe29aQT-zMECFbO7H7sEg&playsinline=1&rel=0&modestbranding=1',
       ytWatch: 'https://www.youtube.com/channel/UCBoe29aQT-zMECFbO7H7sEg/live',
       audioUrl: 'https://backup.qurango.net/radio/fatwa'
+    },
+    almajd_quran: {
+      id: 'almajd_quran',
+      cat: 'قرآن وحديث 24 ساعة',
+      name: 'المجد للقرآن الكريم',
+      sub: 'بث صوتي مستقر + قابل لإضافة رابط فيديو',
+      icon: '📖',
+      hls: '',
+      ytChannelId: '',
+      ytEmbed: '',
+      ytWatch: 'https://www.youtube.com/results?search_query=قناة+المجد+للقرآن+الكريم+بث+مباشر',
+      audioUrl: 'https://stream.radiojar.com/8s5u5tpdtwzuv'
+    },
+    almajd_hadith: {
+      id: 'almajd_hadith',
+      cat: 'قرآن وحديث 24 ساعة',
+      name: 'المجد للحديث النبوي',
+      sub: 'بث صوتي مستقر + قابل لإضافة رابط فيديو',
+      icon: '📜',
+      hls: '',
+      ytChannelId: '',
+      ytEmbed: '',
+      ytWatch: 'https://www.youtube.com/results?search_query=قناة+المجد+للحديث+النبوي+بث+مباشر',
+      audioUrl: 'https://backup.qurango.net/radio/riyad'
     },
     resalah: {
       id: 'resalah',
       cat: 'برامج دعوية وأسرية',
       name: 'قناة الرسالة',
-      sub: 'برامج دعوية وفتاوى يومية',
+      sub: 'بث صوتي مستقر + قابل لإضافة رابط فيديو',
       icon: '✨',
       hls: '',
-      ytChannelId: 'UC5x0s4fR7_C3N5nS9F6q5-A',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UC5x0s4fR7_C3N5nS9F6q5-A&autoplay=1&rel=0',
+      ytChannelId: '',
+      ytEmbed: '',
       ytWatch: 'https://www.youtube.com/results?search_query=قناة+الرسالة+بث+مباشر',
       audioUrl: 'https://backup.qurango.net/radio/tafseer'
     },
@@ -148,20 +148,37 @@
       id: 'iqraa',
       cat: 'برامج دعوية وأسرية',
       name: 'قناة اقرأ الفضائية',
-      sub: 'برامج إسلامية وتلاوات ومنوعات هادفة',
+      sub: 'بث صوتي مستقر + قابل لإضافة رابط فيديو',
       icon: '🌙',
       hls: '',
-      ytChannelId: 'UCiC_h4i87B0w9g_1M2K5e_A',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCiC_h4i87B0w9g_1M2K5e_A&autoplay=1&rel=0',
+      ytChannelId: '',
+      ytEmbed: '',
       ytWatch: 'https://www.youtube.com/results?search_query=قناة+اقرأ+بث+مباشر',
       audioUrl: 'https://backup.qurango.net/radio/sakeenah'
     }
   };
 
+  function buildYoutubeEmbedFromInput(raw) {
+    const s = (raw || '').trim();
+    if (!s) return '';
+    if (s.includes('/embed/')) return s;
+    const vidMatch = s.match(/(?:v=|youtu\.be\/|\/live\/)([a-zA-Z0-9_-]{11})/);
+    if (vidMatch) return `https://www.youtube.com/embed/${vidMatch[1]}?playsinline=1&rel=0&modestbranding=1`;
+    const chMatch = s.match(/(UC[a-zA-Z0-9_-]{20,})/);
+    if (chMatch) return `https://www.youtube.com/embed/live_stream?channel=${chMatch[1]}&playsinline=1&rel=0&modestbranding=1`;
+    return s;
+  }
+
   function getResolvedLiveChannel(id) {
     const base = HARAMAIN_CHANNELS[id] || HARAMAIN_CHANNELS.makkah;
-    const ov = (window.v8LiveTvOverrides && window.v8LiveTvOverrides[id]) || null;
-    return ov ? { ...base, ...ov } : base;
+    const cloudOv = (window.v8LiveTvOverrides && window.v8LiveTvOverrides[id]) || {};
+    const localMap = loadJSON('younis_v91_livetv_custom', {});
+    const localOv = localMap[id] || {};
+    const merged = { ...base, ...cloudOv, ...localOv };
+    if (merged.ytEmbed && !merged.ytEmbed.includes('/embed/')) {
+      merged.ytEmbed = buildYoutubeEmbedFromInput(merged.ytEmbed);
+    }
+    return merged;
   }
 
   // Persistent v7 State (v9.0 604-Page Mushaf & Comprehensive Library)
@@ -197,6 +214,8 @@
   if (!v7.lastReadPage || v7.lastReadPage < 1 || v7.lastReadPage > 604) v7.lastReadPage = 1;
   if (!v7.mushafViewMode) v7.mushafViewMode = 'pages';
   if (!Array.isArray(v7.savedLibraryIds)) v7.savedLibraryIds = [];
+  if (!v7.mushafBgTheme) v7.mushafBgTheme = v7.warmPaper ? 'cream' : 'night';
+  if (!v7.mushafBrightness) v7.mushafBrightness = 100;
 
   // Transient UI state
   const ui = {
@@ -575,18 +594,26 @@
       const curSurahNum = v7.lastReadSurah || 1;
       const curSurahName = SURAH_NAMES[curSurahNum - 1] || 'الفاتحة';
       const isRainOn = (typeof ambientEngine !== 'undefined' && ambientEngine.mode === 'rain');
+      const pctMushaf = Math.max(1, Math.min(100, Math.round((p / 604) * 100)));
+      const bgCls = `mushaf-bg-${v7.mushafBgTheme || 'cream'}`;
+      const brightVal = Math.max(60, Math.min(100, Number(v7.mushafBrightness || 100)));
       sectionMeta.textContent = `صفحة ${p} من 604`;
 
       panel.innerHTML = `
         <div class="v7-card" style="padding:14px 16px; gap:10px;">
+          <div class="mushaf-top-progress" title="تقدّم القراءة في المصحف (${pctMushaf}%)">
+            <div class="mushaf-top-progress-fill" style="width:${pctMushaf}%;"></div>
+          </div>
+
           <div class="mushaf-compact-bar">
             <div style="display:flex; align-items:center; gap:7px;">
-              <button type="button" class="btn btn-sm" id="mushafToIndexBtn">📑 الفهرس (114)</button>
+              <button type="button" class="btn btn-sm" id="mushafToIndexBtn">📑 الفهرس</button>
               <span style="font-size:14px; font-weight:800;">📖 سورة ${escapeHtml(curSurahName)}</span>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
               <button type="button" class="btn btn-sm btn-primary" id="mushafListenBtn">▶ استماع</button>
-              <button type="button" class="btn btn-sm ${ui.mushafToolsOpen ? 'btn-gold' : ''}" id="mushafToggleToolsBtn">⚙️ أدوات</button>
+              <button type="button" class="btn btn-sm ${ui.mushafFullscreen ? 'btn-primary' : ''}" id="mushafFullScreenBtn" title="وضع ملء الشاشة للتركيز الكامل">⛶ ملء الشاشة</button>
+              <button type="button" class="btn btn-sm ${ui.mushafToolsOpen ? 'btn-gold' : ''}" id="mushafToggleToolsBtn">⚙️</button>
             </div>
           </div>
 
@@ -601,20 +628,33 @@
                 <button type="button" class="btn btn-sm btn-primary" id="mushafJumpPageBtn">انتقال</button>
               </div>
             </div>
+
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-sm ${v7.mushafBgTheme === 'cream' ? 'btn-gold' : ''}" data-mbg="cream">📜 كريمي دافئ</button>
+              <button type="button" class="btn btn-sm ${v7.mushafBgTheme === 'night' ? 'btn-primary' : ''}" data-mbg="night">🌙 ليلي مريح</button>
+              <button type="button" class="btn btn-sm ${v7.mushafBgTheme === 'white' ? 'btn-blue' : ''}" data-mbg="white">⬜ أبيض صافي</button>
               <button type="button" class="btn btn-sm" id="mushafFontMinus">A−</button>
               <button type="button" class="btn btn-sm" id="mushafFontPlus">A+</button>
-              <button type="button" class="btn btn-sm ${v7.warmPaper ? 'btn-gold' : ''}" id="mushafPaperBtn">📜 ورق المصحف</button>
-              <button type="button" class="btn btn-sm ${v7.calmReading ? 'btn-primary' : ''}" id="mushafCalmBtn">🧘 قراءة هادئة</button>
-              <button type="button" class="btn btn-sm ${isRainOn ? 'btn-blue' : ''}" id="mushafRainBtn">🌧️ مطر للقراءة</button>
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-sm ${ui.mushafAutoScrollId ? 'btn-primary' : ''}" id="mushafAutoScrollBtn">⏬ تمرير تلقائي</button>
+              <button type="button" class="btn btn-sm ${isRainOn ? 'btn-blue' : ''}" id="mushafRainBtn">🌧️ مطر</button>
               <button type="button" class="btn btn-sm ${v7.hifzMode ? 'btn-gold' : ''}" id="mushafHifzBtn">🧠 اختبار حفظ</button>
               <button type="button" class="btn btn-sm btn-gold" id="mushafBookmarkPageBtn">🔖 حفظ الفاصل</button>
             </div>
+
+            <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-secondary);">
+              <span>🔆 سطوع القراءة:</span>
+              <input type="range" id="mushafBrightSlider" min="60" max="100" value="${brightVal}" style="flex:1; accent-color:var(--accent);" />
+              <span id="mushafBrightPct">${brightVal}%</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">💡 اسحب أو المس يسار/يمين الصفحة للتقليب • اضغط مطوّلاً على أي آية للتفسير الميسّر</div>
           </div>
 
           <div class="mushaf-page-meta-strip" id="mushafPageMetaStrip">
             <span>📖 سورة ${escapeHtml(curSurahName)}</span>
-            <span>صفحة ${p} / 604</span>
+            <span>صفحة ${p} / 604 (${pctMushaf}%)</span>
           </div>
 
           <div class="tafsir-drawer" id="mushafTafsirDrawer">
@@ -629,24 +669,60 @@
             </div>
           </div>
 
-          <div class="mushaf-page-canvas ${v7.hifzMode ? 'hifz-mode' : ''} ${v7.warmPaper ? 'warm-paper' : ''}" id="mushafPageCanvas" style="font-size:${v7.mushafFontSize}px;"></div>
+          <div class="mushaf-page-canvas ${bgCls} ${v7.hifzMode ? 'hifz-mode' : ''}" id="mushafPageCanvas" style="font-size:${v7.mushafFontSize}px; filter:brightness(${brightVal}%);"></div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px;">
+          <div class="mushaf-page-nav-bar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px;">
             <button type="button" class="btn btn-sm" id="mushafPrevPageBtn" ${p <= 1 ? 'disabled' : ''}>⏮ السابقة</button>
-            <span style="font-size:12px; color:var(--text-muted); font-weight:700;">اسحب للتقليب • ص ${p}/604</span>
+            <span style="font-size:11.5px; color:var(--text-muted); font-weight:700;">المس الأطراف أو اسحب للتقليب • ص ${p}/604</span>
             <button type="button" class="btn btn-sm btn-primary" id="mushafNextPageBtn" ${p >= 604 ? 'disabled' : ''}>التالية ⏭</button>
           </div>
         </div>
       `;
 
-      document.body.classList.toggle('mushaf-calm-reading', !!v7.calmReading);
+      document.body.classList.toggle('mushaf-true-fullscreen', !!ui.mushafFullscreen);
+      if (!ui.mushafFullscreen) document.body.classList.remove('mushaf-fs-hud-hidden');
       if (typeof requestWakeLock === 'function') requestWakeLock(true);
 
+      const stopMushafAutoScroll = () => {
+        if (ui.mushafAutoScrollId) {
+          clearInterval(ui.mushafAutoScrollId);
+          ui.mushafAutoScrollId = null;
+        }
+      };
+
+      const setMushafFullscreen = (on) => {
+        ui.mushafFullscreen = !!on;
+        document.body.classList.toggle('mushaf-true-fullscreen', ui.mushafFullscreen);
+        document.body.classList.toggle('mushaf-fs-hud-hidden', ui.mushafFullscreen);
+        if (ui.mushafFullscreen) {
+          if (document.documentElement.requestFullscreen) {
+            try { document.documentElement.requestFullscreen().catch(() => {}); } catch {}
+          }
+          showToast('⛶ وضع ملء الشاشة — المس منتصف الصفحة لإظهار الأدوات، أو الأطراف للتقليب');
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            try { document.exitFullscreen().catch(() => {}); } catch {}
+          }
+        }
+      };
+      window.v92ExitMushafFullscreenIfActive = () => {
+        if (ui.mushafFullscreen) {
+          stopMushafAutoScroll();
+          setMushafFullscreen(false);
+          return true;
+        }
+        return false;
+      };
+
+      const fsExitFab = document.getElementById('mushafFsExitFab');
+      if (fsExitFab) fsExitFab.onclick = () => { stopMushafAutoScroll(); setMushafFullscreen(false); };
+
+      document.getElementById('mushafFullScreenBtn').onclick = () => setMushafFullscreen(!ui.mushafFullscreen);
       document.getElementById('mushafToIndexBtn').onclick = () => {
+        stopMushafAutoScroll();
+        setMushafFullscreen(false);
         v7.mushafViewMode = 'index';
         v7.hifzMode = false;
-        v7.calmReading = false;
-        document.body.classList.remove('mushaf-calm-reading');
         saveV7();
         window.v7RenderMushafView();
       };
@@ -663,19 +739,44 @@
       document.getElementById('mushafJumpPageBtn').onclick = () => {
         openMushafPage(Number(document.getElementById('mushafJumpPageInp').value || 1));
       };
-      document.getElementById('mushafPaperBtn').onclick = () => {
-        v7.warmPaper = !v7.warmPaper;
-        saveV7();
-        document.getElementById('mushafPageCanvas').classList.toggle('warm-paper', v7.warmPaper);
-        document.getElementById('mushafPaperBtn').classList.toggle('btn-gold', v7.warmPaper);
+
+      panel.querySelectorAll('[data-mbg]').forEach(btn => {
+        btn.onclick = () => {
+          v7.mushafBgTheme = btn.dataset.mbg;
+          v7.warmPaper = (v7.mushafBgTheme === 'cream');
+          saveV7();
+          const cv = document.getElementById('mushafPageCanvas');
+          cv.classList.remove('mushaf-bg-cream', 'mushaf-bg-night', 'mushaf-bg-white');
+          cv.classList.add('mushaf-bg-' + v7.mushafBgTheme);
+          panel.querySelectorAll('[data-mbg]').forEach(b => b.classList.remove('btn-gold', 'btn-primary', 'btn-blue'));
+          btn.classList.add(v7.mushafBgTheme === 'cream' ? 'btn-gold' : (v7.mushafBgTheme === 'night' ? 'btn-primary' : 'btn-blue'));
+        };
+      });
+
+      const brSlider = document.getElementById('mushafBrightSlider');
+      if (brSlider) {
+        brSlider.oninput = (e) => {
+          v7.mushafBrightness = Number(e.target.value);
+          saveV7();
+          document.getElementById('mushafPageCanvas').style.filter = `brightness(${v7.mushafBrightness}%)`;
+          document.getElementById('mushafBrightPct').textContent = v7.mushafBrightness + '%';
+        };
+      }
+
+      document.getElementById('mushafAutoScrollBtn').onclick = () => {
+        if (ui.mushafAutoScrollId) {
+          stopMushafAutoScroll();
+          document.getElementById('mushafAutoScrollBtn').classList.remove('btn-primary');
+          showToast('تم إيقاف التمرير التلقائي');
+        } else {
+          ui.mushafAutoScrollId = setInterval(() => {
+            window.scrollBy({ top: 1, behavior: 'auto' });
+          }, 45);
+          document.getElementById('mushafAutoScrollBtn').classList.add('btn-primary');
+          showToast('⏬ تم تشغيل التمرير البطيء للقراءة المريحة');
+        }
       };
-      document.getElementById('mushafCalmBtn').onclick = () => {
-        v7.calmReading = !v7.calmReading;
-        saveV7();
-        document.body.classList.toggle('mushaf-calm-reading', v7.calmReading);
-        document.getElementById('mushafCalmBtn').classList.toggle('btn-primary', v7.calmReading);
-        showToast(v7.calmReading ? '🧘 وضع القراءة الهادئة — الشاشة تبقى مضيئة' : 'تم العودة للعرض العادي');
-      };
+
       document.getElementById('mushafRainBtn').onclick = () => {
         if (typeof startAmbientSound !== 'function' || typeof ambientEngine === 'undefined') return;
         const next = ambientEngine.mode === 'rain' ? 'off' : 'rain';
@@ -687,7 +788,7 @@
         v7.hifzMode = !v7.hifzMode;
         document.getElementById('mushafPageCanvas').classList.toggle('hifz-mode', v7.hifzMode);
         document.getElementById('mushafHifzBtn').classList.toggle('btn-gold', v7.hifzMode);
-        showToast(v7.hifzMode ? '🧠 وضع اختبار الحفظ: اضغط على أي آية لكشفها' : 'تم العودة لوضع القراءة العادي');
+        showToast(v7.hifzMode ? '🧠 وضع اختبار الحفظ: اضغط على أي آية لكشفها' : 'تم العودة لوضع القراءة الصافية');
       };
       document.getElementById('mushafBookmarkPageBtn').onclick = () => {
         v7.lastReadPage = p;
@@ -704,33 +805,16 @@
         saveV7();
         document.getElementById('mushafPageCanvas').style.fontSize = v7.mushafFontSize + 'px';
       };
-      document.getElementById('mushafPrevPageBtn').onclick = () => { if (p > 1) openMushafPage(p - 1); };
-      document.getElementById('mushafNextPageBtn').onclick = () => { if (p < 604) openMushafPage(p + 1); };
 
-      const pageCanvas = document.getElementById('mushafPageCanvas');
-      let sx = 0, sy = 0;
-      pageCanvas.addEventListener('touchstart', (e) => {
-        sx = e.touches[0].clientX;
-        sy = e.touches[0].clientY;
-      }, { passive: true });
-      pageCanvas.addEventListener('touchend', (e) => {
-        if (!sx) return;
-        const dx = e.changedTouches[0].clientX - sx;
-        const dy = e.changedTouches[0].clientY - sy;
-        sx = 0; sy = 0;
-        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          if (dx > 0 && p < 604) openMushafPage(p + 1);
-          else if (dx < 0 && p > 1) openMushafPage(p - 1);
-        }
-      }, { passive: true });
+      const flipToPage = (targetPg, dir) => {
+        stopMushafAutoScroll();
+        ui.mushafFlipDir = dir;
+        openMushafPage(targetPg);
+      };
+      document.getElementById('mushafPrevPageBtn').onclick = () => { if (p > 1) flipToPage(p - 1, 'prev'); };
+      document.getElementById('mushafNextPageBtn').onclick = () => { if (p < 604) flipToPage(p + 1, 'next'); };
 
-      pageCanvas.onclick = async (e) => {
-        const span = e.target.closest('.ayah-clickable');
-        if (!span) return;
-        if (v7.hifzMode && !span.classList.contains('revealed')) {
-          span.classList.add('revealed');
-          return;
-        }
+      const openAyahTafsir = async (span) => {
         const sNum = Number(span.dataset.msurah);
         const sName = span.dataset.msname || SURAH_NAMES[sNum - 1] || '';
         const aNum = Number(span.dataset.mayah);
@@ -750,6 +834,65 @@
           document.getElementById('mushafTafsirBody').textContent = ui.mushafTafsirCache[sNum][aNum - 1] || 'غير متوفر حالياً.';
         } catch {
           document.getElementById('mushafTafsirBody').textContent = 'تعذر تحميل التفسير حالياً.';
+        }
+      };
+
+      const pageCanvas = document.getElementById('mushafPageCanvas');
+      if (ui.mushafFlipDir) {
+        pageCanvas.classList.add(ui.mushafFlipDir === 'next' ? 'flip-next' : 'flip-prev');
+        ui.mushafFlipDir = null;
+      }
+
+      let sx = 0, sy = 0, longPressTimer = null, didLongPress = false, didSwipe = false;
+      pageCanvas.addEventListener('pointerdown', (e) => {
+        sx = e.clientX;
+        sy = e.clientY;
+        didLongPress = false;
+        didSwipe = false;
+        const span = e.target.closest('.ayah-clickable');
+        if (span) {
+          longPressTimer = setTimeout(() => {
+            didLongPress = true;
+            openAyahTafsir(span);
+          }, 520);
+        }
+      });
+      pageCanvas.addEventListener('pointermove', (e) => {
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 14) {
+          clearTimeout(longPressTimer);
+        }
+      });
+      pageCanvas.addEventListener('pointerup', (e) => {
+        clearTimeout(longPressTimer);
+        if (!sx) return;
+        const dx = e.clientX - sx;
+        const dy = e.clientY - sy;
+        sx = 0; sy = 0;
+        if (didLongPress) return;
+
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          didSwipe = true;
+          if (dx > 0 && p < 604) flipToPage(p + 1, 'next');
+          else if (dx < 0 && p > 1) flipToPage(p - 1, 'prev');
+        }
+      });
+      pageCanvas.addEventListener('pointercancel', () => clearTimeout(longPressTimer));
+
+      pageCanvas.onclick = (e) => {
+        if (didLongPress || didSwipe) { didLongPress = false; didSwipe = false; return; }
+        const span = e.target.closest('.ayah-clickable');
+        if (v7.hifzMode && span && !span.classList.contains('revealed')) {
+          span.classList.add('revealed');
+          return;
+        }
+        const rect = pageCanvas.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        if (relX < 0.26) {
+          if (p < 604) flipToPage(p + 1, 'next');
+        } else if (relX > 0.74) {
+          if (p > 1) flipToPage(p - 1, 'prev');
+        } else if (ui.mushafFullscreen) {
+          document.body.classList.toggle('mushaf-fs-hud-hidden');
         }
       };
 
@@ -924,28 +1067,30 @@
     if (ytExtLink && ch.ytWatch) ytExtLink.href = ch.ytWatch;
     if (!stage) return;
 
-    // If HLS is selected but channel has no HLS URL, switch cleanly to YouTube
+    // Pick best available mode cleanly (never show a broken black iframe!)
     if (ui.haramainMode === 'hls' && !ch.hls) {
-      ui.haramainMode = 'youtube';
+      ui.haramainMode = ch.ytEmbed ? 'youtube' : 'audio';
+    } else if (ui.haramainMode === 'youtube' && !ch.ytEmbed) {
+      ui.haramainMode = ch.hls ? 'hls' : 'audio';
     }
     syncHaramainModeButtons();
 
     if (ui.haramainMode === 'audio') {
-      playStation({ id: 'haram-' + ch.id, name: ch.name + ' (صوت فقط)', url: ch.audioUrl, group: 'إذاعات القرآن الكريم' });
-      stage.innerHTML = `<div style="text-align:center; padding:26px; color:#f8fafc;"><div style="font-size:48px;">${ch.icon}</div><div style="font-weight:800; font-size:16px; margin-top:8px;">${escapeHtml(ch.name)}</div><div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">يعمل الآن صوتياً لتوفير الباقة والبطارية 🔊</div></div>`;
-      if (stLabel) stLabel.textContent = `🔊 وضع الصوت فقط مفعّل — ${ch.name}`;
+      playStation({ id: 'haram-' + ch.id, name: ch.name + ' (صوت مباشر)', url: ch.audioUrl, group: 'إذاعات القرآن الكريم' });
+      stage.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-primary);"><div style="font-size:44px;">${ch.icon}</div><div style="font-weight:800; font-size:16px; margin-top:8px;">${escapeHtml(ch.name)}</div><div style="font-size:12.5px; color:var(--text-secondary); margin-top:5px;">يعمل الآن بث صوتي مستقر بدون تقطيع 🔊<br/>يمكنك إضافة رابط فيديو HLS أو يوتيوب من زر «⚙️ تعديل الرابط» بالأسفل</div></div>`;
+      if (stLabel) stLabel.textContent = `🔊 بث صوتي مستقر — ${ch.name}`;
       return;
     }
 
     if (ui.haramainMode === 'youtube') {
       if (state.isPlaying) pauseAudio('توقف تلقائياً لتشغيل البث المرئي', false);
       if (window.v8ShowMiniPlayer) window.v8ShowMiniPlayer(false);
-      stage.innerHTML = `<iframe src="${ch.ytEmbed}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
-      if (stLabel) stLabel.textContent = `▶️ البث المباشر (YouTube Live) — ${ch.name}`;
+      stage.innerHTML = `<iframe src="${ch.ytEmbed}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen playsinline referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      if (stLabel) stLabel.textContent = `▶️ يوتيوب مباشر — ${ch.name} (اضغط ▶ داخل الفيديو إذا لم يبدأ تلقائياً)`;
       return;
     }
 
-    // Primary HLS Live Video with 4-second automatic fallback!
+    // Hardened HLS Live Video with 30s buffer, auto-recovery & 12s mobile patience
     if (state.isPlaying) pauseAudio('توقف تلقائياً لتشغيل البث المرئي', false);
     if (window.v8ShowMiniPlayer) window.v8ShowMiniPlayer(false);
     stage.innerHTML = `<video id="haramainVideoEl" controls playsinline autoplay style="width:100%; height:100%;"></video>`;
@@ -953,33 +1098,31 @@
     if (stLabel) stLabel.textContent = `⏳ جاري الاتصال بالبث المباشر (${ch.name})...`;
 
     let started = false;
-    const fallbackToYt = () => {
+    const fallbackSmart = () => {
       if (started) return;
       started = true;
       clearTimeout(ui.haramainFallbackTimer);
-      ui.haramainMode = 'youtube';
+      ui.haramainMode = ch.ytEmbed ? 'youtube' : 'audio';
       syncHaramainModeButtons();
       startHaramainPlayer();
     };
 
     ui.haramainFallbackTimer = setTimeout(() => {
-      if (!started) fallbackToYt();
-    }, 4500);
+      if (!started) fallbackSmart();
+    }, 12000);
 
-    if (window.Hls && Hls.isSupported()) {
-      const hls = new Hls({ enableWorker: true });
-      ui.haramainHls = hls;
-      hls.loadSource(ch.hls);
-      hls.attachMedia(vid);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        started = true;
-        clearTimeout(ui.haramainFallbackTimer);
-        vid.play().catch(() => {});
-        if (stLabel) stLabel.textContent = `🟢 بث مباشر شغال (HLS) — ${ch.name}`;
-      });
-      hls.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) fallbackToYt();
-      });
+    if (window.Hls && Hls.isSupported() && window.v91CreateHls) {
+      ui.haramainHls = window.v91CreateHls(
+        vid,
+        ch.hls,
+        () => {
+          started = true;
+          clearTimeout(ui.haramainFallbackTimer);
+          vid.play().catch(() => {});
+          if (stLabel) stLabel.textContent = `🟢 بث مباشر شغال ومستقر (HLS) — ${ch.name}`;
+        },
+        () => fallbackSmart()
+      );
     } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
       vid.src = ch.hls;
       vid.addEventListener('loadedmetadata', () => {
@@ -987,9 +1130,9 @@
         clearTimeout(ui.haramainFallbackTimer);
         if (stLabel) stLabel.textContent = `🟢 بث مباشر شغال — ${ch.name}`;
       }, { once: true });
-      vid.play().catch(fallbackToYt);
+      vid.play().catch(fallbackSmart);
     } else {
-      fallbackToYt();
+      fallbackSmart();
     }
   }
 
@@ -1030,22 +1173,53 @@
     }
   }
 
-  async function loadNearbyMosques() {
-    ui.mosquesLoading = true;
-    window.v7RenderWorshipView();
+  async function loadNearbyMosques(radiusM = 2500, forceRefresh = false) {
     let lat = 18.2164, lng = 42.5053;
     if (state.prayerCfg.cityVal === 'GPS' && state.prayerCfg.gpsCoords) {
       lat = state.prayerCfg.gpsCoords.lat; lng = state.prayerCfg.gpsCoords.lng;
     } else if (typeof CITY_COORDS !== 'undefined' && CITY_COORDS[state.prayerCfg.cityVal]) {
       lat = CITY_COORDS[state.prayerCfg.cityVal].lat; lng = CITY_COORDS[state.prayerCfg.cityVal].lng;
     }
+
+    const cacheKey = `younis_mosques_v92_${lat.toFixed(2)}_${lng.toFixed(2)}_${radiusM}`;
+    if (!forceRefresh) {
+      const cached = loadJSON(cacheKey, null);
+      if (cached && cached.list && cached.list.length && (Date.now() - cached.ts) < 14 * 86400000) {
+        ui.mosquesList = cached.list;
+        ui.mosquesRadius = radiusM;
+        ui.mosquesFromCache = true;
+        ui.mosquesLoading = false;
+        window.v7RenderWorshipView();
+        return;
+      }
+    }
+
+    ui.mosquesLoading = true;
+    ui.mosquesFromCache = false;
+    ui.mosquesRadius = radiusM;
+    window.v7RenderWorshipView();
+
+    const q = `[out:json][timeout:6];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radiusM},${lat},${lng});out center 18;`;
+    const mirrors = [
+      'https://overpass.kumi.systems/api/interpreter?data=' + encodeURIComponent(q),
+      'https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q),
+      'https://lz4.overpass-api.de/api/interpreter?data=' + encodeURIComponent(q)
+    ];
+
+    const fetchWithTimeout = (url) => new Promise((resolve, reject) => {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => { ctrl.abort(); reject(new Error('timeout')); }, 6500);
+      fetch(url, { signal: ctrl.signal })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(json => { clearTimeout(tid); resolve(json); })
+        .catch(err => { clearTimeout(tid); reject(err); });
+    });
+
     try {
-      const q = `[out:json][timeout:10];(node["amenity"="place_of_worship"]["religion"="muslim"](around:3500,${lat},${lng});way["amenity"="place_of_worship"]["religion"="muslim"](around:3500,${lat},${lng}););out center 12;`;
-      const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q));
-      const json = await res.json();
+      const json = await Promise.any(mirrors.map(fetchWithTimeout));
       const R = 6371000;
       const toRad = d => d * Math.PI / 180;
-      ui.mosquesList = (json.elements || []).map(el => {
+      const list = (json.elements || []).map(el => {
         const elLat = el.lat || (el.center && el.center.lat);
         const elLng = el.lon || (el.center && el.center.lon);
         const name = (el.tags && (el.tags['name:ar'] || el.tags.name)) || 'مسجد قريب';
@@ -1053,7 +1227,10 @@
         const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat)) * Math.cos(toRad(elLat)) * Math.sin(dLon / 2) ** 2;
         const distM = Math.round(2 * R * Math.asin(Math.sqrt(a)));
         return { name, lat: elLat, lng: elLng, distM };
-      }).filter(m => m.lat && m.lng).sort((a, b) => a.distM - b.distM).slice(0, 8);
+      }).filter(m => m.lat && m.lng).sort((a, b) => a.distM - b.distM).slice(0, 12);
+
+      ui.mosquesList = list;
+      if (list.length) saveJSON(cacheKey, { ts: Date.now(), list });
     } catch {
       ui.mosquesList = [];
     } finally {
@@ -1069,13 +1246,13 @@
     if (v7.worshipSubTab !== 'haramain') stopHaramainVideo();
 
     const pills = [
-      { id: 'awrad', label: '📋 الأوراد اليومية' },
-      { id: 'haramain', label: '📺 بث الحرمين' },
-      { id: 'fasting', label: '🌙 الصيام والقضاء' },
-      { id: 'zakat', label: '💰 حاسبة الزكاة' },
-      { id: 'duas', label: '💌 أدعيتي الخاصة' },
-      { id: 'mosques', label: '📍 المساجد القريبة' },
-      { id: 'qibla_shortcut', label: '🧭 بوصلة القبلة' }
+      { id: 'awrad', label: '📋 الأوراد' },
+      { id: 'haramain', label: '📺 البث المباشر' },
+      { id: 'fasting', label: '🌙 الصيام' },
+      { id: 'zakat', label: '💰 الزكاة' },
+      { id: 'duas', label: '💌 أدعيتي' },
+      { id: 'mosques', label: '📍 المساجد' },
+      { id: 'qibla_shortcut', label: '🧭 القبلة' }
     ];
 
     let bodyHtml = '';
@@ -1164,14 +1341,25 @@
 
           <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-primary" id="haramainStartBtn">▶ تشغيل</button>
+              <button type="button" class="btn btn-sm btn-primary" id="haramainStartBtn">🔄 تشغيل / إعادة اتصال</button>
               <button type="button" class="btn btn-sm btn-danger" id="haramainStopBtn">⏹ إيقاف</button>
-              <a class="btn btn-sm btn-blue" id="haramainOpenYtLink" href="${escapeHtml(activeCh.ytWatch || 'https://www.youtube.com')}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ فتح في يوتيوب</a>
+              <button type="button" class="btn btn-sm" id="haramainEditUrlBtn">⚙️ تعديل الرابط</button>
+              <a class="btn btn-sm btn-blue" id="haramainOpenYtLink" href="${escapeHtml(activeCh.ytWatch || 'https://www.youtube.com')}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ يوتيوب</a>
             </div>
             <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
               <button type="button" class="btn btn-sm ${ui.haramainRecType === 'video' ? 'btn-gold' : ''}" id="hRecTypeVid">فيديو</button>
               <button type="button" class="btn btn-sm ${ui.haramainRecType === 'audio' ? 'btn-gold' : ''}" id="hRecTypeAud">صوت</button>
               <button type="button" class="btn btn-sm btn-danger" id="haramainRecBtn">🔴 تسجيل</button>
+            </div>
+          </div>
+
+          <div class="livetv-editor-box" id="haramainUrlEditorBox">
+            <strong style="font-size:13px; color:var(--accent);">⚙️ تعديل روابط بث قناة: ${escapeHtml(activeCh.name)}</strong>
+            <input type="url" id="haramainCustomHlsInp" dir="ltr" value="${escapeHtml(activeCh.hls || '')}" placeholder="رابط بث مباشر HLS (.m3u8)..." style="padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); font-size:12.5px;" />
+            <input type="text" id="haramainCustomYtInp" dir="ltr" value="${escapeHtml(activeCh.ytEmbed || activeCh.ytChannelId || '')}" placeholder="رابط بث يوتيوب مباشر أو معرّف القناة (UC...)..." style="padding:8px 10px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); font-size:12.5px;" />
+            <div style="display:flex; gap:7px; justify-content:flex-end;">
+              <button type="button" class="btn btn-sm btn-danger" id="haramainResetUrlBtn">↺ افتراضي</button>
+              <button type="button" class="btn btn-sm btn-primary" id="haramainSaveUrlBtn">💾 حفظ وتشغيل</button>
             </div>
           </div>
         </div>
@@ -1260,8 +1448,9 @@
               <div style="font-size:12.5px; color:var(--text-secondary);">عرض أقرب المساجد حسب موقعك مع فتح الاتجاهات مباشرة على خرائط جوجل.</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-primary" id="v7FindMosquesBtn">🔍 بحث حول موقعي</button>
-              <a class="btn btn-sm btn-blue" href="https://www.google.com/maps/search/?api=1&query=mosque" target="_blank" rel="noopener" style="text-decoration:none;">🗺️ فتح خرائط جوجل</a>
+              <a class="btn btn-sm btn-primary" href="https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B3%D8%AC%D8%AF" target="_blank" rel="noopener" style="text-decoration:none;">🗺️ خرائط جوجل فوراً</a>
+              <button type="button" class="btn btn-sm btn-blue" id="v7FindMosquesBtn">⚡ بحث سريع (2.5 كم)</button>
+              <button type="button" class="btn btn-sm" id="v7FindMosquesWideBtn">🔭 توسيع (5 كم)</button>
             </div>
           </div>
           ${ui.mosquesLoading
@@ -1290,6 +1479,7 @@
       ${bodyHtml}
     `;
 
+    if (window.v91CenterActiveTab) window.v91CenterActiveTab('worshipSubPills');
     panel.querySelectorAll('#worshipSubPills [data-wtab]').forEach(btn => {
       btn.onclick = () => {
         if (btn.dataset.wtab === 'qibla_shortcut') {
@@ -1339,6 +1529,35 @@
       document.getElementById('hRecTypeVid').onclick = () => { ui.haramainRecType = 'video'; window.v7RenderWorshipView(); };
       document.getElementById('hRecTypeAud').onclick = () => { ui.haramainRecType = 'audio'; window.v7RenderWorshipView(); };
       document.getElementById('haramainRecBtn').onclick = toggleHaramainRecord;
+      const editBtn = document.getElementById('haramainEditUrlBtn');
+      const editBox = document.getElementById('haramainUrlEditorBox');
+      if (editBtn && editBox) editBtn.onclick = () => editBox.classList.toggle('open');
+      const saveUrlBtn = document.getElementById('haramainSaveUrlBtn');
+      if (saveUrlBtn) {
+        saveUrlBtn.onclick = () => {
+          const hlsVal = (document.getElementById('haramainCustomHlsInp').value || '').trim();
+          const ytRaw = (document.getElementById('haramainCustomYtInp').value || '').trim();
+          const map = loadJSON('younis_v91_livetv_custom', {});
+          map[ui.haramainActive] = { hls: hlsVal, ytEmbed: buildYoutubeEmbedFromInput(ytRaw) };
+          saveJSON('younis_v91_livetv_custom', map);
+          if (hlsVal) ui.haramainMode = 'hls';
+          else if (ytRaw) ui.haramainMode = 'youtube';
+          showToast('✅ تم حفظ رابط البث المخصص للقناة');
+          window.v7RenderWorshipView();
+          setTimeout(startHaramainPlayer, 100);
+        };
+      }
+      const resetUrlBtn = document.getElementById('haramainResetUrlBtn');
+      if (resetUrlBtn) {
+        resetUrlBtn.onclick = () => {
+          const map = loadJSON('younis_v91_livetv_custom', {});
+          delete map[ui.haramainActive];
+          saveJSON('younis_v91_livetv_custom', map);
+          showToast('↺ تمت استعادة الرابط الافتراضي');
+          window.v7RenderWorshipView();
+          setTimeout(startHaramainPlayer, 100);
+        };
+      }
     } else if (v7.worshipSubTab === 'fasting') {
       document.getElementById('qadaFastAddBtn').onclick = () => { v7.qadaFastRemaining++; saveV7(); window.v7RenderWorshipView(); };
       document.getElementById('qadaFastDoneBtn').onclick = () => {
@@ -1394,7 +1613,9 @@
         };
       });
     } else if (v7.worshipSubTab === 'mosques') {
-      document.getElementById('v7FindMosquesBtn').onclick = loadNearbyMosques;
+      document.getElementById('v7FindMosquesBtn').onclick = () => loadNearbyMosques(2500, true);
+      const wideBtn = document.getElementById('v7FindMosquesWideBtn');
+      if (wideBtn) wideBtn.onclick = () => loadNearbyMosques(5000, true);
     }
   };
 
@@ -1495,9 +1716,9 @@
 
     const subPills = [
       { id: 'raqaiq', label: `💎 كلام السلف (${RAQAIQ_QUOTES.length})` },
-      { id: 'sunnah', label: '📜 السنة والمتون (شامل)' },
+      { id: 'sunnah', label: '📜 السنة والمتون' },
       { id: 'saved', label: `⭐ فوائدي (${savedSet.size})` },
-      { id: 'stats', label: '📊 الإحصائيات والالتزام' }
+      { id: 'stats', label: '📊 الإحصائيات' }
     ];
 
     let bodyHtml = '';
@@ -1744,6 +1965,7 @@
       ${bodyHtml}
     `;
 
+    if (window.v91CenterActiveTab) window.v91CenterActiveTab('librarySubPills');
     panel.querySelectorAll('#librarySubPills [data-ltab]').forEach(btn => {
       btn.onclick = () => { v7.librarySubTab = btn.dataset.ltab; saveV7(); window.v7RenderLibraryView(); };
     });

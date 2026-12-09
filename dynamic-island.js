@@ -327,21 +327,57 @@
     if (muteBtnEl) muteBtnEl.textContent = audio.muted ? '🔇' : '🔊';
   };
 
-  // ==================== Drag-to-Snap to Screen Edges ====================
-  let dragStartX = 0, dragStartY = 0, didDrag = false;
+  // ==================== Drag-to-Snap + Swipe-to-Tuck (v9.2 Instant Finger Dismiss!) ====================
+  let dragStartX = 0, dragStartY = 0, didDrag = false, swipeDismissMode = false;
+
   islandEl.addEventListener('pointerdown', (e) => {
-    if (isExpanded || islandEl.classList.contains('is-spiritual') || e.target.closest('button')) return;
+    if (e.target.closest('button, input, a, select')) return;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
     didDrag = false;
-    wakeIsland();
+    swipeDismissMode = isExpanded || islandEl.classList.contains('is-alert') || islandEl.classList.contains('is-spiritual');
+    if (swipeDismissMode) {
+      islandEl.classList.add('v92-swiping');
+    } else {
+      wakeIsland();
+    }
   });
 
-  islandEl.addEventListener('pointerup', (e) => {
-    if (!dragStartX && !dragStartY) return;
+  islandEl.addEventListener('pointermove', (e) => {
+    if (!swipeDismissMode || (!dragStartX && !dragStartY)) return;
     const dx = e.clientX - dragStartX;
     const dy = e.clientY - dragStartY;
+    if (Math.abs(dx) > 10 || dy < -10) {
+      const tx = Math.max(-180, Math.min(180, dx));
+      const ty = dy < 0 ? Math.max(-90, dy) : 0;
+      islandEl.style.setProperty('transform', `translate(${tx}px, ${ty}px)`, 'important');
+      islandEl.style.opacity = String(Math.max(0.35, 1 - Math.hypot(tx, ty) / 190));
+    }
+  });
+
+  const finishIslandPointer = (e) => {
+    if (!dragStartX && !dragStartY) return;
+    const dx = (e.clientX || dragStartX) - dragStartX;
+    const dy = (e.clientY || dragStartY) - dragStartY;
     dragStartX = 0; dragStartY = 0;
+
+    if (swipeDismissMode) {
+      swipeDismissMode = false;
+      islandEl.classList.remove('v92-swiping');
+      islandEl.style.removeProperty('transform');
+      islandEl.style.removeProperty('opacity');
+      if (Math.abs(dx) > 45 || dy < -42) {
+        didDrag = true;
+        clearTimeout(alertTimer);
+        clearTimeout(spiritualHideTimer);
+        islandEl.classList.remove('is-alert', 'is-spiritual');
+        setExpanded(false);
+        clearTimeout(stealthTimer);
+        if (cfg.autoStealth) islandEl.classList.add('is-stealth');
+      }
+      return;
+    }
+
     if (Math.hypot(dx, dy) > 45) {
       didDrag = true;
       const vw = window.innerWidth;
@@ -352,7 +388,9 @@
       applyIslandAppearance();
       scheduleStealth(2200);
     }
-  });
+  };
+  islandEl.addEventListener('pointerup', finishIslandPointer);
+  islandEl.addEventListener('pointercancel', finishIslandPointer);
 
   document.getElementById('diCompactTrigger').onclick = () => {
     if (didDrag) { didDrag = false; return; }

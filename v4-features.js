@@ -67,7 +67,7 @@
     if (!bar) return;
     const items = getSpeedDialStations();
     if (!items.length) { bar.style.display = 'none'; return; }
-    bar.style.display = 'flex';
+    bar.style.display = (typeof state !== 'undefined' && state.activeCategory === 'HOME') ? 'none' : 'flex';
     bar.innerHTML = '<span class="sd-label">⚡ سريع (1–9):</span>';
     items.forEach((st, idx) => {
       const isActive = state.currentStation && state.currentStation.id === st.id && !state.currentSurah;
@@ -82,6 +82,7 @@
       };
       bar.appendChild(btn);
     });
+    if (window.v91CenterActiveTab) window.v91CenterActiveTab(bar);
   };
 
   window.v4PlaySpeedDialIndex = function v4PlaySpeedDialIndex(idx) {
@@ -846,6 +847,7 @@
       chips.appendChild(btn);
     });
     if (delBtn) delBtn.style.display = v4.playlists.length > 1 ? 'inline-flex' : 'none';
+    if (window.v91CenterActiveTab) window.v91CenterActiveTab(chips);
   };
 
   window.v4OpenPlaylistPicker = function v4OpenPlaylistPicker(station) {
@@ -1136,6 +1138,7 @@
       };
       chips.appendChild(btn);
     });
+    if (window.v91CenterActiveTab) window.v91CenterActiveTab(chips);
     const activePod = pods.find(p => p.id === v4.activePodcastId) || pods[0];
     if (activePod) fetchPodcastEpisodes(activePod);
   };

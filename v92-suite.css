@@ -1,0 +1,343 @@
+/* ==================== يونس راديو v9.2 — ملء الشاشة للمصحف، سحب الجزيرة، صوت السبحة، إيقاف الأذان، المفكرة الشيك، والتقويم ==================== */
+
+/* 1. Strictly hide Speed Dial on Calm Home Screen */
+body.v8-home-mode #speedDialBar {
+  display: none !important;
+}
+
+/* 2. Dynamic Island Swipe-to-Tuck smooth gesture */
+.dynamic-island.v92-swiping {
+  transition: none !important;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+/* 3. Tasbih Sound Mode Selector Bar */
+.tasbih-sound-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.tasbih-sound-row .btn {
+  flex: 1;
+  min-width: 82px;
+  justify-content: center;
+}
+
+/* 4. Floating Stop-Adhan & Post-Adhan Dua Banner */
+.v92-adhan-bar {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-130%);
+  width: min(94vw, 480px);
+  z-index: 1600;
+  background: var(--bg-sidebar);
+  border: 1.5px solid var(--accent);
+  border-radius: 18px;
+  padding: 12px 15px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), 0 0 24px var(--accent-soft);
+  backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+.v92-adhan-bar.open {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.v92-adhan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v92-adhan-title {
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.v92-adhan-dua {
+  font-family: 'Amiri', 'Cairo', serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--text-primary);
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+/* 5. Mushaf True Fullscreen Reading Mode + 3 Reading Themes + 2px Progress + Page Flip Animation */
+.mushaf-top-progress {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 2px;
+}
+.mushaf-top-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--gold));
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+.mushaf-page-canvas {
+  position: relative;
+  touch-action: pan-y;
+  transition: opacity 0.18s ease, transform 0.18s ease, filter 0.2s ease;
+}
+.mushaf-page-canvas.flip-next { animation: mushafFlipNext 0.22s ease; }
+.mushaf-page-canvas.flip-prev { animation: mushafFlipPrev 0.22s ease; }
+@keyframes mushafFlipNext {
+  from { opacity: 0.45; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes mushafFlipPrev {
+  from { opacity: 0.45; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.mushaf-page-canvas.mushaf-bg-cream {
+  background: #fbf4e4 !important;
+  color: #241a0d !important;
+  border-color: #d9c59e !important;
+}
+.mushaf-page-canvas.mushaf-bg-cream .ayah-num {
+  color: #8c5a2b !important;
+  border-color: rgba(140, 90, 43, 0.45) !important;
+  background: rgba(140, 90, 43, 0.1) !important;
+}
+.mushaf-page-canvas.mushaf-bg-cream .mushaf-surah-ornament {
+  border-color: rgba(140, 90, 43, 0.45) !important;
+  background: linear-gradient(90deg, transparent, rgba(140, 90, 43, 0.14), transparent) !important;
+  color: #6e4520 !important;
+}
+.mushaf-page-canvas.mushaf-bg-night {
+  background: #0b0f13 !important;
+  color: #e6e2d5 !important;
+  border-color: #1f2933 !important;
+}
+.mushaf-page-canvas.mushaf-bg-night .ayah-num {
+  color: #d4af37 !important;
+  border-color: rgba(212, 175, 55, 0.4) !important;
+  background: rgba(212, 175, 55, 0.1) !important;
+}
+.mushaf-page-canvas.mushaf-bg-night .mushaf-surah-ornament {
+  border-color: rgba(212, 175, 55, 0.35) !important;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.12), transparent) !important;
+  color: #e9c968 !important;
+}
+.mushaf-page-canvas.mushaf-bg-white {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #e5e7eb !important;
+}
+.mushaf-page-canvas.mushaf-bg-white .ayah-num {
+  color: #0f766e !important;
+  border-color: rgba(15, 118, 110, 0.35) !important;
+  background: rgba(15, 118, 110, 0.08) !important;
+}
+
+body.mushaf-true-fullscreen .topbar,
+body.mushaf-true-fullscreen .sidebar,
+body.mushaf-true-fullscreen .mobile-bottom-nav,
+body.mushaf-true-fullscreen .player-bar,
+body.mushaf-true-fullscreen .dynamic-island,
+body.mushaf-true-fullscreen .section-header,
+body.mushaf-true-fullscreen #speedDialBar,
+body.mushaf-true-fullscreen #quickTabs,
+body.mushaf-true-fullscreen .v8-search-drawer {
+  display: none !important;
+}
+body.mushaf-true-fullscreen .main {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+body.mushaf-true-fullscreen #mushafPanel {
+  padding: max(8px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom)) !important;
+  min-height: 100dvh;
+}
+body.mushaf-true-fullscreen #mushafPanel .v7-card {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 4px 2px !important;
+  min-height: calc(100dvh - 20px);
+}
+body.mushaf-true-fullscreen .mushaf-page-canvas {
+  min-height: calc(100dvh - 110px);
+  padding: 20px 16px !important;
+}
+body.mushaf-true-fullscreen.mushaf-fs-hud-hidden .mushaf-compact-bar,
+body.mushaf-true-fullscreen.mushaf-fs-hud-hidden .mushaf-tools-drawer,
+body.mushaf-true-fullscreen.mushaf-fs-hud-hidden .mushaf-page-nav-bar {
+  display: none !important;
+}
+.mushaf-fs-exit-fab {
+  display: none;
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+  z-index: 1500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-active);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+}
+body.mushaf-true-fullscreen .mushaf-fs-exit-fab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+body.mushaf-true-fullscreen.mushaf-fs-hud-hidden .mushaf-fs-exit-fab { opacity: 0.38; }
+
+/* 6. Sleek Mini Notebook (المفكرة الشيك) */
+.v92-note-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(150deg, var(--bg-card), var(--accent-soft));
+  border: 1.5px solid var(--border-active);
+}
+.v92-note-composer input,
+.v92-note-composer textarea,
+.v92-note-composer select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+.v92-note-composer input:focus,
+.v92-note-composer textarea:focus { border-color: var(--accent); }
+.v92-notes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.v92-note-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--accent);
+  border-radius: 16px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.v92-note-card.is-pinned {
+  border-color: var(--border-active);
+  box-shadow: 0 6px 20px var(--accent-soft);
+}
+.v92-note-card.tag-task { border-right-color: #10b981; }
+.v92-note-card.tag-benefit { border-right-color: #f59e0b; }
+.v92-note-card.tag-thought { border-right-color: #8b5cf6; }
+.v92-note-card.tag-reminder { border-right-color: #38bdf8; }
+.v92-note-card.is-done .v92-note-body,
+.v92-note-card.is-done .v92-note-title {
+  text-decoration: line-through;
+  opacity: 0.58;
+}
+.v92-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.v92-note-title { font-size: 14.5px; font-weight: 800; color: var(--text-primary); }
+.v92-note-body { font-size: 13.5px; line-height: 1.65; color: var(--text-secondary); white-space: pre-wrap; word-break: break-word; }
+.v92-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* 7. Dual Hijri & Gregorian Calendar */
+.v92-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--bg-card), var(--accent-soft));
+  border: 1px solid var(--border-active);
+}
+.v92-cal-month-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+.v92-cal-month-sub { font-size: 12px; font-weight: 700; color: var(--accent); }
+.v92-cal-weekdays,
+.v92-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.v92-cal-wday { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--text-secondary); padding: 4px 0; }
+.v92-cal-cell {
+  position: relative;
+  min-height: 58px;
+  padding: 6px 4px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.v92-cal-cell:hover { border-color: var(--accent); background: var(--accent-soft); }
+.v92-cal-cell.is-empty { background: transparent; border-color: transparent; cursor: default; }
+.v92-cal-cell.is-today {
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover)) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px var(--accent-soft);
+}
+.v92-cal-cell.is-today .v92-cal-g,
+.v92-cal-cell.is-today .v92-cal-h { color: #ffffff !important; }
+.v92-cal-cell.is-selected { border: 2px solid var(--gold) !important; }
+.v92-cal-cell.is-white-day { border-color: rgba(245, 158, 11, 0.55); background: var(--gold-soft); }
+.v92-cal-h { font-size: 15px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
+.v92-cal-g { font-size: 10.5px; font-weight: 700; color: var(--text-muted); line-height: 1; }
+.v92-cal-dots { display: flex; gap: 3px; margin-top: 2px; }
+.v92-cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+.v92-cal-dot.white { background: #f59e0b; }
+.v92-cal-dot.sunnah { background: var(--accent); }
+.v92-cal-dot.note { background: #a855f7; }
+.v92-cal-detail-card {
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-active);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

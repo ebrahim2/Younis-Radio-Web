@@ -126,8 +126,7 @@
           <div class="v8-hero-prayer">
             <div class="v8-hero-brand-row">
               <img src="./icons/icon-192.png" alt="يونس راديو" />
-              <span class="v9-calligraphy-title" style="font-size:21px !important;">يونس راديو</span>
-              <span class="version-pill">v9.0</span>
+              <span class="v9-calligraphy-title" style="font-size:22px !important;">يونس راديو</span>
             </div>
             <div class="v8-hero-dates-line">
               <span>${escapeHtml(weekday)}</span>
@@ -220,6 +219,8 @@
             <button type="button" class="v8-calm-pill" id="v8PillMyDay">${window.v9SvgIcon ? window.v9SvgIcon('myday', 16) : '🌙'} <span>يومي الإيماني</span></button>
             <button type="button" class="v8-calm-pill" id="v8PillQibla">${window.v9SvgIcon ? window.v9SvgIcon('qibla', 16) : '🧭'} <span>القبلة</span></button>
             <button type="button" class="v8-calm-pill" id="v8PillLibrary">${window.v9SvgIcon ? window.v9SvgIcon('library', 16) : '📜'} <span>المكتبة الشاملة</span></button>
+            <button type="button" class="v8-calm-pill" id="v8PillNotebook">📝 <span>المفكرة</span></button>
+            <button type="button" class="v8-calm-pill" id="v8PillCalendar">📅 <span>التقويم</span></button>
           </div>
         </div>
       </div>
@@ -254,6 +255,8 @@
     document.getElementById('v8PillMyDay').onclick = () => switchCategory('MY_DAY');
     document.getElementById('v8PillQibla').onclick = () => document.getElementById('openQiblaBtn').click();
     document.getElementById('v8PillLibrary').onclick = () => switchCategory('LIBRARY');
+    document.getElementById('v8PillNotebook').onclick = () => { if (window.v92OpenNotebook) window.v92OpenNotebook(); };
+    document.getElementById('v8PillCalendar').onclick = () => { if (window.v92OpenCalendar) window.v92OpenCalendar(); };
 
     document.getElementById('v8GemCopyBtn').onclick = async () => {
       try { await navigator.clipboard.writeText(`«${gem.text}»\n— ${gem.src}\n📻 يونس راديو`); } catch {}
@@ -559,6 +562,7 @@
       setMenuOpen(false);
       return true;
     }
+    if (window.v92ExitMushafFullscreenIfActive && window.v92ExitMushafFullscreenIfActive()) { return true; }
     if (window.v8ExitMushafCalmIfActive && window.v8ExitMushafCalmIfActive()) {
       return true;
     }
