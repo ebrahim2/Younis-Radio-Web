@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v7.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v7.0';
+const APP_VERSION = 'v8.0';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -31,11 +31,12 @@ const ADHAN_AUDIO_URLS = [
 ];
 
 const CATEGORY_META = [
+  { id: 'HOME', label: 'الرئيسية', short: 'الرئيسية', icon: '🏠', styleClass: '' },
   { id: 'ALL', label: 'الراديو والبث المباشر', short: 'الراديو', icon: '📻', styleClass: '' },
-  { id: 'MUSHAF', label: 'المصحف الشريف (قراءة وحفظ وتفسير)', short: 'المصحف', icon: '📖', styleClass: 'cat-quran' },
-  { id: 'MY_DAY', label: 'يومي الإيماني (الخطة والمناسبات)', short: 'يومي', icon: '🌙', styleClass: 'cat-azkar' },
-  { id: 'WORSHIP', label: 'العبادة وبث الحرمين والأدوات', short: 'العبادة', icon: '🕌', styleClass: 'cat-quran' },
-  { id: 'LIBRARY', label: 'المكتبة (الرقائق والسنة والإحصائيات)', short: 'المكتبة', icon: '📚', styleClass: 'cat-azkar' },
+  { id: 'MUSHAF', label: 'المصحف الشريف', short: 'المصحف', icon: '📖', styleClass: 'cat-quran' },
+  { id: 'MY_DAY', label: 'يومي الإيماني', short: 'يومي', icon: '🌙', styleClass: 'cat-azkar' },
+  { id: 'WORSHIP', label: 'العبادة والبث المباشر', short: 'العبادة', icon: '🕌', styleClass: 'cat-quran' },
+  { id: 'LIBRARY', label: 'المكتبة والإحصائيات', short: 'المكتبة', icon: '📚', styleClass: 'cat-azkar' },
   { id: 'FAVS', label: 'المفضلة', short: 'المفضلة', icon: '⭐', styleClass: '' },
   { id: 'PLAYLISTS', label: 'قوائمي المخصصة', short: 'قوائمي', icon: '📂', styleClass: '' },
   { id: 'PODCASTS', label: 'البودكاست العربي', short: 'بودكاست', icon: '🎧', styleClass: 'cat-music' },
@@ -130,7 +131,7 @@ function formatTimeMMSS(sec) {
 }
 
 const state = {
-  activeCategory: 'ALL',
+  activeCategory: 'HOME',
   searchQuery: '',
   favorites: loadJSON(STORAGE_KEYS.FAVS, ['cairo', 'saudi', 'nogoum-fm', 'radio-9090', 'radio-masr']),
   customStations: loadJSON(STORAGE_KEYS.CUSTOM, []),
@@ -248,6 +249,11 @@ const THEME_META_COLORS = {
   'diriyah-najd': '#a16207',
   'andalus-zellige': '#1d4ed8',
   'sham-jasmine': '#be185d',
+  'ottoman-iznik': '#0e7490',
+  'samarkand-lapis': '#1e40af',
+  'mughal-jade': '#047857',
+  'malay-teak': '#92400e',
+  'shinqit-terra': '#b45309',
   'fajr-mist': '#38bdf8',
   parchment: '#8c5a2b',
   oled: '#000000',
@@ -320,7 +326,8 @@ function renderNavAndTabs() {
 
   CATEGORY_META.forEach(cat => {
     let count = '';
-    if (cat.id === 'ALL') count = all.length;
+    if (cat.id === 'HOME') count = '✨';
+    else if (cat.id === 'ALL') count = all.length;
     else if (cat.id === 'MUSHAF') count = '114';
     else if (cat.id === 'MY_DAY') count = (window.v6GetMyDayBadge ? window.v6GetMyDayBadge() : '✨');
     else if (cat.id === 'WORSHIP') count = (window.v7GetWorshipBadge ? window.v7GetWorshipBadge() : '🕌');
@@ -342,11 +349,13 @@ function renderNavAndTabs() {
     btn.onclick = () => switchCategory(cat.id);
     navList.appendChild(btn);
 
-    const qbtn = document.createElement('button');
-    qbtn.className = 'qtab' + (state.activeCategory === cat.id ? ' active' : '');
-    qbtn.innerHTML = `<span>${cat.icon}</span><span>${cat.short}</span>`;
-    qbtn.onclick = () => switchCategory(cat.id);
-    quickTabs.appendChild(qbtn);
+    if (!['HOME', 'MUSHAF', 'MY_DAY', 'WORSHIP', 'LIBRARY'].includes(cat.id)) {
+      const qbtn = document.createElement('button');
+      qbtn.className = 'qtab' + (state.activeCategory === cat.id ? ' active' : '');
+      qbtn.innerHTML = `<span>${cat.icon}</span><span>${cat.short}</span>`;
+      qbtn.onclick = () => switchCategory(cat.id);
+      quickTabs.appendChild(qbtn);
+    }
   });
 }
 
@@ -516,24 +525,42 @@ function renderStations() {
   directoryPanel.style.display = state.activeCategory === 'DIRECTORY' ? 'block' : 'none';
   const plPanel = document.getElementById('playlistsPanel');
   const podPanel = document.getElementById('podcastsPanel');
+  const homePanel = document.getElementById('homePanel');
   const myDayPanel = document.getElementById('myDayPanel');
   const mushafPanel = document.getElementById('mushafPanel');
   const worshipPanel = document.getElementById('worshipPanel');
   const libraryPanel = document.getElementById('libraryPanel');
-  const isCustomHub = ['MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY'].includes(state.activeCategory);
+  const isCustomHub = ['HOME', 'MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY'].includes(state.activeCategory);
+  const isRadioView = !isCustomHub;
 
+  if (homePanel) homePanel.classList.toggle('visible', state.activeCategory === 'HOME');
   if (plPanel) plPanel.classList.toggle('visible', state.activeCategory === 'PLAYLISTS');
   if (podPanel) podPanel.classList.toggle('visible', state.activeCategory === 'PODCASTS');
   if (myDayPanel) myDayPanel.classList.toggle('visible', state.activeCategory === 'MY_DAY');
   if (mushafPanel) mushafPanel.classList.toggle('visible', state.activeCategory === 'MUSHAF');
   if (worshipPanel) worshipPanel.classList.toggle('visible', state.activeCategory === 'WORSHIP');
   if (libraryPanel) libraryPanel.classList.toggle('visible', state.activeCategory === 'LIBRARY');
+
   stationsContainer.style.display = isCustomHub ? 'none' : '';
   const sdBar = document.getElementById('speedDialBar');
   if (sdBar && isCustomHub) sdBar.style.display = 'none';
+  if (quickTabs) quickTabs.style.display = isRadioView ? 'flex' : 'none';
+  const secHead = document.querySelector('.section-header');
+  if (secHead) secHead.style.display = state.activeCategory === 'HOME' ? 'none' : 'flex';
+  const pBar = document.getElementById('prayerBar');
+  if (pBar) {
+    if (state.activeCategory === 'HOME') {
+      pBar.style.display = 'none';
+    } else {
+      pBar.style.display = state.prayerCfg.barVisible === false ? 'none' : 'flex';
+    }
+  }
+  const sBanner = document.getElementById('smartBanner');
+  if (sBanner && state.activeCategory === 'HOME') sBanner.style.display = 'none';
 
   if (isCustomHub) {
     healthCheckBtn.style.display = 'none';
+    if (state.activeCategory === 'HOME' && window.v8RenderHomeView) window.v8RenderHomeView();
     if (state.activeCategory === 'MY_DAY' && window.v6RenderMyDayView) window.v6RenderMyDayView();
     if (state.activeCategory === 'MUSHAF' && window.v7RenderMushafView) window.v7RenderMushafView();
     if (state.activeCategory === 'WORSHIP' && window.v7RenderWorshipView) window.v7RenderWorshipView();
@@ -728,6 +755,7 @@ function playStation(station) {
   updateMediaSession(station.name, g || 'بث مباشر');
   playStreamUrl(station.url);
   applyStationMood(station);
+  if (window.v8ShowMiniPlayer) window.v8ShowMiniPlayer(true);
   updateChannelIndexBadge();
   syncPlayingCardUI();
   renderNavAndTabs();
@@ -762,6 +790,7 @@ function playSurah(station, surahNum) {
   }
   renderSurahGrid(document.getElementById('surahSearchInput').value);
   applyStationMood(station);
+  if (window.v8ShowMiniPlayer) window.v8ShowMiniPlayer(true);
   updateChannelIndexBadge();
   syncPlayingCardUI();
 }
@@ -1360,8 +1389,11 @@ async function loadPrayerTimes() {
     };
     const hijri = json.data.date.hijri;
     const hijriText = `${hijri.day} ${hijri.month.ar} ${hijri.year} هـ`;
+    let gregToday = '';
+    try { gregToday = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch {}
     document.getElementById('prayerDateText').textContent = hijriText;
-    document.getElementById('zenDate').textContent = hijriText;
+    document.getElementById('zenDate').textContent = gregToday ? `${hijriText}  •  ${gregToday}` : hijriText;
+    if (window.v8RenderHomeView && state.activeCategory === 'HOME') window.v8RenderHomeView();
     updatePrayerUI();
   } catch {
     pill.textContent = '🕌 تعذر جلب المواقيت حالياً';
@@ -1469,13 +1501,27 @@ function updatePrayerUI() {
 
   const remMinTotal = Math.ceil(remSec / 60);
   const shortRem = remMinTotal >= 60 ? `${Math.floor(remMinTotal / 60)}س ${remMinTotal % 60}د` : `${remMinTotal}د`;
+  const nextTime12 = format12Hour(state.prayerTimings[nextKey]);
+  const cityLabel = (typeof window.v8GetActiveCityName === 'function') ? window.v8GetActiveCityName() : 'أبها';
+  const hijriStr = document.getElementById('prayerDateText')?.textContent?.trim() || '';
+  let gregStr = '';
+  try {
+    gregStr = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+  } catch { gregStr = now.toLocaleDateString('ar'); }
   state.nextPrayerInfo = {
     key: nextKey,
     arName: PRAYER_AR[nextKey],
+    nextTime12,
+    nextEpochMs: nextDate.getTime(),
+    countdown: `${hh}:${mm}:${ss}`,
     remSec,
+    cityLabel,
+    hijriStr,
+    gregStr,
     shortText: `${PRAYER_AR[nextKey]} ${shortRem}`,
     fullText: pillText
   };
+  if (window.v8SyncPrayerDisplays) window.v8SyncPrayerDisplays(state.nextPrayerInfo);
   const diPrayerPill = document.getElementById('diCompactPrayer');
   if (diPrayerPill) diPrayerPill.textContent = state.nextPrayerInfo.shortText;
   const diExpPrayer = document.getElementById('diExpPrayerBadge');
@@ -1799,11 +1845,13 @@ if ('ResizeObserver' in window) new ResizeObserver(syncPlayerHeight).observe(pla
 syncPlayerHeight();
 
 // Topbar & Prayer controls
-document.getElementById('togglePrayerBarBtn').onclick = () => {
-  state.prayerCfg.barVisible = !state.prayerCfg.barVisible;
-  document.getElementById('prayerBar').style.display = state.prayerCfg.barVisible ? 'flex' : 'none';
-  saveJSON(STORAGE_KEYS.PRAYER_CFG, state.prayerCfg);
-};
+const _tpBtn = document.getElementById('togglePrayerBarBtn');
+if (_tpBtn) {
+  _tpBtn.onclick = () => {
+    const pm = document.getElementById('prayerSettingsModal');
+    if (pm) pm.classList.add('open');
+  };
+}
 
 const citySelect = document.getElementById('citySelect');
 const gpsOptGroup = document.getElementById('gpsOptGroup');
@@ -2054,14 +2102,18 @@ document.getElementById('importFile').onchange = (e) => {
   reader.readAsText(file);
 };
 
-// Generic modal close handlers
-document.querySelectorAll('[data-close]').forEach(btn => {
-  btn.onclick = () => closeModal(btn.dataset.close);
-});
-document.querySelectorAll('.modal-backdrop').forEach(el => {
-  el.addEventListener('click', (e) => {
-    if (e.target === el) el.classList.remove('open');
-  });
+// Delegated modal close handlers (guaranteed to work on ALL modals including Theme Studio!)
+document.addEventListener('click', (e) => {
+  const closeBtn = e.target.closest('[data-close]');
+  if (closeBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+    closeModal(closeBtn.dataset.close);
+    return;
+  }
+  if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+    e.target.classList.remove('open');
+  }
 });
 
 // Keyboard shortcuts
@@ -3077,8 +3129,8 @@ function closeNowPlayingSheet() {
 function syncBottomNavActive(catId) {
   document.querySelectorAll('#mobileBottomNav .bnav-btn').forEach(btn => {
     const target = btn.dataset.bnav;
-    const isRadioSub = !['MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY'].includes(catId);
-    const match = (target === catId) || (target === 'ALL' && isRadioSub);
+    const isRadioSub = !['HOME', 'MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY'].includes(catId);
+    const match = (target === catId) || (target === 'ALL' && isRadioSub) || (target === 'WORSHIP' && catId === 'MY_DAY');
     btn.classList.toggle('active', match);
   });
 }

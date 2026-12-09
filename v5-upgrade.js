@@ -372,7 +372,7 @@
   setTimeout(pushFullV5State, 500);
 })();
 
-// ==================== v7.0 Cloud Sync Stations + Khatmah Streak + Spotlight Search API + Android APK Bridge ====================
+// ==================== v8.0 Cloud Sync Stations + Khatmah Streak + Spotlight Search API + Android APK Bridge ====================
 (function initV51Extensions() {
   const V51_KEYS = {
     STREAK: 'younis_v51_streak',
@@ -444,6 +444,9 @@
   function applyCloudStationsData(data) {
     if (!data || typeof data !== 'object') return 0;
     let changed = 0;
+    if (data.liveTvOverrides && typeof data.liveTvOverrides === 'object') {
+      window.v8LiveTvOverrides = data.liveTvOverrides;
+    }
     if (data.urlFixes && typeof data.urlFixes === 'object') {
       Object.entries(data.urlFixes).forEach(([id, newUrl]) => {
         if (typeof newUrl === 'string' && newUrl.startsWith('https://') && state.urlOverrides[id] !== newUrl) {

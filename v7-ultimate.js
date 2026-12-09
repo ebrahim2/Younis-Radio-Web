@@ -1,4 +1,4 @@
-// يونس راديو v7.0 — المصحف الشريف الكامل، استوديو الـ 17 ثيم (مصري/عربي/روحاني)، بث الحرمين، العبادة، الرقائق، السنة النبوية، والإحصائيات الحرارية
+// يونس راديو v8.0 — المصحف الشريف الكامل، استوديو الـ 17 ثيم (مصري/عربي/روحاني)، بث الحرمين، العبادة، الرقائق، السنة النبوية، والإحصائيات الحرارية
 'use strict';
 
 (function initV7UltimateModule() {
@@ -41,6 +41,13 @@
       { id: 'diriyah-najd', name: 'تراث الدرعية', sub: 'رمال نجدية وذهب', swatch: 'linear-gradient(135deg,#c88a36,#21180f)' },
       { id: 'andalus-zellige', name: 'زليج الأندلس', sub: 'فسيفساء فاسية', swatch: 'linear-gradient(135deg,#3b82f6,#0a1936)' },
       { id: 'sham-jasmine', name: 'ياسمين الشام', sub: 'ورد دمشقي وأرز', swatch: 'linear-gradient(135deg,#ec4899,#220f1c)' }
+    ]},
+    { group: '🌐 ثيمات إسلامية عالمية (تراث الأمم)', items: [
+      { id: 'ottoman-iznik', name: 'إزنيق العثماني', sub: 'أزرق إزنيق وقرمزي', swatch: 'linear-gradient(135deg,#06b6d4,#881337)' },
+      { id: 'samarkand-lapis', name: 'لازورد سمرقند', sub: 'قباب لازوردية وفيروز', swatch: 'linear-gradient(135deg,#2dd4bf,#1e3a8a)' },
+      { id: 'mughal-jade', name: 'يشم المغول', sub: 'رخام عاجي ويشم هندي', swatch: 'linear-gradient(135deg,#047857,#f3f7f4)' },
+      { id: 'malay-teak', name: 'خشب الملايو', sub: 'خشب دافئ واستوائي', swatch: 'linear-gradient(135deg,#65a30d,#1c1610)' },
+      { id: 'shinqit-terra', name: 'طين شنقيط', sub: 'صحراء وتراث أفريقي', swatch: 'linear-gradient(135deg,#d97706,#2b170e)' }
     ]},
     { group: '🎨 الطبيعة والقراءة وتوفير البطارية', items: [
       { id: 'fajr-mist', name: 'نسيم الفجر', sub: 'سماوي فجري', swatch: 'linear-gradient(135deg,#38bdf8,#1e293b)' },
@@ -120,23 +127,95 @@
   const HARAMAIN_CHANNELS = {
     makkah: {
       id: 'makkah',
+      cat: 'الحرمين الشريفين',
       name: 'قناة القرآن الكريم',
       sub: 'المسجد الحرام • مكة المكرمة',
       icon: '🕋',
       hls: 'https://win.holol.com/live/quran/playlist.m3u8',
+      ytChannelId: 'UCos52azQNBgW63_9uDJoPDA',
       ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&autoplay=1&rel=0',
+      ytWatch: 'https://www.youtube.com/channel/UCos52azQNBgW63_9uDJoPDA/live',
       audioUrl: 'https://stream.radiojar.com/0tpy1h0kxtzuv'
     },
     madinah: {
       id: 'madinah',
+      cat: 'الحرمين الشريفين',
       name: 'قناة السنة النبوية',
       sub: 'المسجد النبوي • المدينة المنورة',
       icon: '🕌',
       hls: 'https://win.holol.com/live/sunnah/playlist.m3u8',
+      ytChannelId: 'UCROKYPep-UuODNwyipe6iiA',
       ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCROKYPep-UuODNwyipe6iiA&autoplay=1&rel=0',
+      ytWatch: 'https://www.youtube.com/channel/UCROKYPep-UuODNwyipe6iiA/live',
       audioUrl: 'https://backup.qurango.net/radio/salma'
+    },
+    almajd_quran: {
+      id: 'almajd_quran',
+      cat: 'قرآن وحديث 24 ساعة',
+      name: 'المجد للقرآن الكريم',
+      sub: 'تلاوات مرئية مرتبة على مدار الساعة',
+      icon: '📖',
+      hls: 'https://shls-live-enc.edgenextcdn.net/out/v1/0044b6d8e1f047319b0a1715800e2df3/index.m3u8',
+      ytChannelId: 'UCX3F3_r8j5z-0iK4r2S9zVQ',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCX3F3_r8j5z-0iK4r2S9zVQ&autoplay=1&rel=0',
+      ytWatch: 'https://www.youtube.com/results?search_query=قناة+المجد+للقرآن+الكريم+بث+مباشر',
+      audioUrl: 'https://stream.radiojar.com/8s5u5tpdtwzuv'
+    },
+    almajd_hadith: {
+      id: 'almajd_hadith',
+      cat: 'قرآن وحديث 24 ساعة',
+      name: 'المجد للحديث النبوي',
+      sub: 'أحاديث نبوية وشروح موثّقة 24 ساعة',
+      icon: '📜',
+      hls: '',
+      ytChannelId: 'UCf_p8Y0vC3W6qN5uD2hP8nA',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCf_p8Y0vC3W6qN5uD2hP8nA&autoplay=1&rel=0',
+      ytWatch: 'https://www.youtube.com/results?search_query=قناة+المجد+للحديث+النبوي+بث+مباشر',
+      audioUrl: 'https://backup.qurango.net/radio/riyad'
+    },
+    zad_tv: {
+      id: 'zad_tv',
+      cat: 'علم شرعي ودروس',
+      name: 'قناة زاد العلمية',
+      sub: 'دروس علمية منظمة وبرامج شرعية',
+      icon: '🎓',
+      hls: '',
+      ytChannelId: 'UCBoe29aQT-zMECFbO7H7sEg',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCBoe29aQT-zMECFbO7H7sEg&autoplay=1&rel=0',
+      ytWatch: 'https://www.youtube.com/channel/UCBoe29aQT-zMECFbO7H7sEg/live',
+      audioUrl: 'https://backup.qurango.net/radio/fatwa'
+    },
+    resalah: {
+      id: 'resalah',
+      cat: 'برامج دعوية وأسرية',
+      name: 'قناة الرسالة',
+      sub: 'برامج دعوية وفتاوى يومية',
+      icon: '✨',
+      hls: '',
+      ytChannelId: 'UC5x0s4fR7_C3N5nS9F6q5-A',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UC5x0s4fR7_C3N5nS9F6q5-A&autoplay=1&rel=0',
+      ytWatch: 'https://www.youtube.com/results?search_query=قناة+الرسالة+بث+مباشر',
+      audioUrl: 'https://backup.qurango.net/radio/tafseer'
+    },
+    iqraa: {
+      id: 'iqraa',
+      cat: 'برامج دعوية وأسرية',
+      name: 'قناة اقرأ الفضائية',
+      sub: 'برامج إسلامية وتلاوات ومنوعات هادفة',
+      icon: '🌙',
+      hls: '',
+      ytChannelId: 'UCiC_h4i87B0w9g_1M2K5e_A',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCiC_h4i87B0w9g_1M2K5e_A&autoplay=1&rel=0',
+      ytWatch: 'https://www.youtube.com/results?search_query=قناة+اقرأ+بث+مباشر',
+      audioUrl: 'https://backup.qurango.net/radio/sakeenah'
     }
   };
+
+  function getResolvedLiveChannel(id) {
+    const base = HARAMAIN_CHANNELS[id] || HARAMAIN_CHANNELS.makkah;
+    const ov = (window.v8LiveTvOverrides && window.v8LiveTvOverrides[id]) || null;
+    return ov ? { ...base, ...ov } : base;
+  }
 
   // Persistent v7 State
   const v7 = loadJSON(V7_KEY, {
@@ -145,6 +224,8 @@
     lastReadSurah: 1,
     mushafFontSize: 25,
     hifzMode: false,
+    warmPaper: true,
+    calmReading: false,
     mushafReciterId: 'maher',
     mushafCachedSurahs: [],
     worshipSubTab: 'awrad', // awrad | haramain | fasting | zakat | duas | mosques
@@ -516,7 +597,9 @@
                 ${reciters.map(r => `<option value="${escapeHtml(r.id)}" ${r.id === v7.mushafReciterId ? 'selected' : ''}>🎙️ ${escapeHtml(r.name)}</option>`).join('')}
               </select>
               <button type="button" class="btn btn-sm btn-primary" id="mushafListenBtn">▶ استماع</button>
-              <button type="button" class="btn btn-sm ${v7.hifzMode ? 'btn-gold' : ''}" id="mushafHifzBtn" title="إخفاء الآيات وكشفها باللمس لاختبار حفظك">🧠 اختبر حفظي</button>
+              <button type="button" class="btn btn-sm ${v7.warmPaper ? 'btn-gold' : ''}" id="mushafPaperBtn" title="ورق المصحف الكريمي المريح للعين">📜 ورق</button>
+              <button type="button" class="btn btn-sm ${v7.calmReading ? 'btn-primary' : ''}" id="mushafCalmBtn" title="وضع القراءة الهادئة بملء الشاشة بدون تشتيت">🧘 قراءة هادئة</button>
+              <button type="button" class="btn btn-sm ${v7.hifzMode ? 'btn-gold' : ''}" id="mushafHifzBtn" title="إخفاء الآيات وكشفها باللمس لاختبار حفظك">🧠 حفظ</button>
               <button type="button" class="btn btn-sm" id="mushafFontMinus">A−</button>
               <button type="button" class="btn btn-sm" id="mushafFontPlus">A+</button>
               <button type="button" class="btn btn-sm ${isDone ? 'btn-primary' : ''}" id="mushafMarkKhatmahBtn">${isDone ? '✓ في الختمة' : '○ تسجيل في الختمة'}</button>
@@ -537,11 +620,11 @@
             <div class="tafsir-body" id="mushafTafsirBody"></div>
             <div class="tafsir-actions">
               <button type="button" class="btn btn-sm" id="mushafCopyAyahBtn">📋 نسخ الآية</button>
-              <button type="button" class="btn btn-sm btn-primary" id="mushafPngAyahBtn">🖼️ بطاقة مشاركة PNG</button>
+              <button type="button" class="btn btn-sm btn-primary" id="mushafPngAyahBtn">📤 مشاركة الآية</button>
             </div>
           </div>
 
-          <div class="mushaf-page-canvas ${v7.hifzMode ? 'hifz-mode' : ''}" id="mushafPageCanvas" style="font-size:${v7.mushafFontSize}px;"></div>
+          <div class="mushaf-page-canvas ${v7.hifzMode ? 'hifz-mode' : ''} ${v7.warmPaper ? 'warm-paper' : ''}" id="mushafPageCanvas" style="font-size:${v7.mushafFontSize}px;"></div>
 
           <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:8px;">
             <button type="button" class="btn btn-sm" id="mushafPrevSurahBtn" ${sNum <= 1 ? 'disabled' : ''}>⏮ السورة السابقة</button>
@@ -550,7 +633,28 @@
         </div>
       `;
 
-      document.getElementById('mushafBackBtn').onclick = () => { ui.mushafOpenSurah = null; window.v7RenderMushafView(); };
+      document.body.classList.toggle('mushaf-calm-reading', !!v7.calmReading);
+      if (typeof requestWakeLock === 'function') requestWakeLock(true);
+      document.getElementById('mushafBackBtn').onclick = () => {
+        ui.mushafOpenSurah = null;
+        v7.calmReading = false;
+        document.body.classList.remove('mushaf-calm-reading');
+        if (typeof releaseWakeLockIfAuto === 'function') releaseWakeLockIfAuto();
+        window.v7RenderMushafView();
+      };
+      document.getElementById('mushafPaperBtn').onclick = () => {
+        v7.warmPaper = !v7.warmPaper;
+        saveV7();
+        document.getElementById('mushafPageCanvas').classList.toggle('warm-paper', v7.warmPaper);
+        document.getElementById('mushafPaperBtn').classList.toggle('btn-gold', v7.warmPaper);
+      };
+      document.getElementById('mushafCalmBtn').onclick = () => {
+        v7.calmReading = !v7.calmReading;
+        saveV7();
+        document.body.classList.toggle('mushaf-calm-reading', v7.calmReading);
+        document.getElementById('mushafCalmBtn').classList.toggle('btn-primary', v7.calmReading);
+        showToast(v7.calmReading ? '🧘 وضع القراءة الهادئة — الشاشة تبقى مضيئة' : 'تم العودة للعرض العادي');
+      };
       document.getElementById('mushafReciterSel').onchange = (e) => { v7.mushafReciterId = e.target.value; saveV7(); };
       document.getElementById('mushafListenBtn').onclick = () => {
         const rec = findStationById(v7.mushafReciterId) || reciters[0];
@@ -619,7 +723,17 @@
       document.getElementById('mushafPngAyahBtn').onclick = () => {
         if (!ui.mushafSelectedAyah) return;
         const { sName: sn, aNum, aTxt } = ui.mushafSelectedAyah;
-        downloadStylizedCardPNG(`﴿ سورة ${sn} • الآية ${aNum} ﴾`, aTxt, '📖 المصحف الشريف — يونس راديو', `ayah-${sn}-${aNum}.png`);
+        if (window.v8OpenShareSheet) {
+          window.v8OpenShareSheet({
+            header: `﴿ سورة ${sn} • الآية ${aNum} ﴾`,
+            body: aTxt,
+            footer: '📖 المصحف الشريف — يونس راديو',
+            plainText: `﴿ ${aTxt} ﴾\n[سورة ${sn}: ${aNum}] — يونس راديو`,
+            filename: `ayah-${sn}-${aNum}.png`
+          });
+        } else {
+          downloadStylizedCardPNG(`﴿ سورة ${sn} • الآية ${aNum} ﴾`, aTxt, '📖 المصحف الشريف — يونس راديو', `ayah-${sn}-${aNum}.png`);
+        }
       };
 
       // If cached in memory, populate right away
@@ -711,37 +825,65 @@
     if (vid) { try { vid.pause(); vid.src = ''; } catch {} }
   }
 
+  function syncHaramainModeButtons() {
+    document.querySelectorAll('[data-hmode]').forEach(btn => {
+      const m = btn.dataset.hmode;
+      btn.classList.toggle('btn-primary', m === ui.haramainMode && m !== 'audio');
+      btn.classList.toggle('btn-gold', m === ui.haramainMode && m === 'audio');
+    });
+  }
+
   function startHaramainPlayer() {
     stopHaramainVideo();
-    const ch = HARAMAIN_CHANNELS[ui.haramainActive] || HARAMAIN_CHANNELS.makkah;
+    clearTimeout(ui.haramainFallbackTimer);
+    const ch = getResolvedLiveChannel(ui.haramainActive);
     const stage = document.getElementById('haramainVideoStage');
     const stLabel = document.getElementById('haramainStatusTxt');
+    const ytExtLink = document.getElementById('haramainOpenYtLink');
+    if (ytExtLink && ch.ytWatch) ytExtLink.href = ch.ytWatch;
     if (!stage) return;
+
+    // If HLS is selected but channel has no HLS URL, switch cleanly to YouTube
+    if (ui.haramainMode === 'hls' && !ch.hls) {
+      ui.haramainMode = 'youtube';
+    }
+    syncHaramainModeButtons();
 
     if (ui.haramainMode === 'audio') {
       playStation({ id: 'haram-' + ch.id, name: ch.name + ' (صوت فقط)', url: ch.audioUrl, group: 'إذاعات القرآن الكريم' });
-      stage.innerHTML = `<div style="text-align:center; padding:24px;"><div style="font-size:44px;">${ch.icon}</div><div style="font-weight:800; margin-top:8px;">يعمل الآن صوتياً لتوفير الباقة والبطارية</div></div>`;
-      if (stLabel) stLabel.textContent = '🔊 وضع الصوت فقط مفعّل (موفّر للبيانات)';
+      stage.innerHTML = `<div style="text-align:center; padding:26px; color:#f8fafc;"><div style="font-size:48px;">${ch.icon}</div><div style="font-weight:800; font-size:16px; margin-top:8px;">${escapeHtml(ch.name)}</div><div style="font-size:12.5px; color:#94a3b8; margin-top:4px;">يعمل الآن صوتياً لتوفير الباقة والبطارية 🔊</div></div>`;
+      if (stLabel) stLabel.textContent = `🔊 وضع الصوت فقط مفعّل — ${ch.name}`;
       return;
     }
 
     if (ui.haramainMode === 'youtube') {
       if (state.isPlaying) pauseAudio('توقف تلقائياً لتشغيل البث المرئي', false);
-      stage.innerHTML = `<iframe src="${ch.ytEmbed}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-      if (stLabel) stLabel.textContent = '📺 البث المرئي الرسمي (YouTube Live)';
+      if (window.v8ShowMiniPlayer) window.v8ShowMiniPlayer(false);
+      stage.innerHTML = `<iframe src="${ch.ytEmbed}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      if (stLabel) stLabel.textContent = `▶️ البث المباشر (YouTube Live) — ${ch.name}`;
       return;
     }
 
-    // Primary HLS Live Video (supports local recording!)
+    // Primary HLS Live Video with 4-second automatic fallback!
     if (state.isPlaying) pauseAudio('توقف تلقائياً لتشغيل البث المرئي', false);
+    if (window.v8ShowMiniPlayer) window.v8ShowMiniPlayer(false);
     stage.innerHTML = `<video id="haramainVideoEl" controls playsinline autoplay style="width:100%; height:100%;"></video>`;
     const vid = document.getElementById('haramainVideoEl');
-    if (stLabel) stLabel.textContent = '⏳ جاري تشغيل البث المرئي المباشر...';
+    if (stLabel) stLabel.textContent = `⏳ جاري الاتصال بالبث المباشر (${ch.name})...`;
 
+    let started = false;
     const fallbackToYt = () => {
+      if (started) return;
+      started = true;
+      clearTimeout(ui.haramainFallbackTimer);
       ui.haramainMode = 'youtube';
+      syncHaramainModeButtons();
       startHaramainPlayer();
     };
+
+    ui.haramainFallbackTimer = setTimeout(() => {
+      if (!started) fallbackToYt();
+    }, 4500);
 
     if (window.Hls && Hls.isSupported()) {
       const hls = new Hls({ enableWorker: true });
@@ -749,14 +891,21 @@
       hls.loadSource(ch.hls);
       hls.attachMedia(vid);
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        started = true;
+        clearTimeout(ui.haramainFallbackTimer);
         vid.play().catch(() => {});
-        if (stLabel) stLabel.textContent = `🟢 البث يعمل الآن — ${ch.name}`;
+        if (stLabel) stLabel.textContent = `🟢 بث مباشر شغال (HLS) — ${ch.name}`;
       });
       hls.on(Hls.Events.ERROR, (_, data) => {
         if (data.fatal) fallbackToYt();
       });
     } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
       vid.src = ch.hls;
+      vid.addEventListener('loadedmetadata', () => {
+        started = true;
+        clearTimeout(ui.haramainFallbackTimer);
+        if (stLabel) stLabel.textContent = `🟢 بث مباشر شغال — ${ch.name}`;
+      }, { once: true });
       vid.play().catch(fallbackToYt);
     } else {
       fallbackToYt();
@@ -900,29 +1049,31 @@
         </div>
       `;
     } else if (v7.worshipSubTab === 'haramain') {
-      sectionMeta.textContent = 'البث المرئي من الحرمين الشريفين';
+      const activeCh = getResolvedLiveChannel(ui.haramainActive);
+      sectionMeta.textContent = 'الحرمين الشريفين والقنوات الإسلامية المباشرة (7 قنوات)';
       bodyHtml = `
         <div class="v7-card">
           <div class="myday-card-head">
             <div>
-              <div class="myday-card-title">📺 البث المرئي من الحرمين الشريفين</div>
-              <div style="font-size:12.5px; color:var(--text-secondary);">يعمل مشغّل واحد فقط لتقليل استهلاك الإنترنت والبطارية.</div>
+              <div class="myday-card-title">📺 البث المباشر — الحرمين والقنوات الإسلامية</div>
+              <div style="font-size:12px; color:var(--text-secondary);">تبديل تلقائي ذكي إذا توقف رابط • اضغط على أي قناة للتشغيل الفوري</div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm ${ui.haramainMode === 'hls' ? 'btn-primary' : ''}" data-hmode="hls">📺 مباشر (HLS)</button>
-              <button type="button" class="btn btn-sm ${ui.haramainMode === 'youtube' ? 'btn-primary' : ''}" data-hmode="youtube">▶️ بديل (YouTube)</button>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm ${ui.haramainMode === 'hls' ? 'btn-primary' : ''}" data-hmode="hls">📺 مباشر</button>
+              <button type="button" class="btn btn-sm ${ui.haramainMode === 'youtube' ? 'btn-primary' : ''}" data-hmode="youtube">▶️ يوتيوب</button>
               <button type="button" class="btn btn-sm ${ui.haramainMode === 'audio' ? 'btn-gold' : ''}" data-hmode="audio">🔊 صوت فقط</button>
             </div>
           </div>
 
-          <div class="haramain-switcher">
+          <div class="live-tv-grid">
             ${Object.values(HARAMAIN_CHANNELS).map(ch => `
-              <div class="haramain-ch-card ${ui.haramainActive === ch.id ? 'active' : ''}" data-hch="${ch.id}">
-                <div>
-                  <div style="font-weight:800; font-size:15px;">${ch.name}</div>
-                  <div style="font-size:12px; color:var(--text-secondary);">${ch.sub}</div>
+              <div class="live-tv-card ${ui.haramainActive === ch.id ? 'active' : ''}" data-hch="${ch.id}">
+                <div style="min-width:0;">
+                  <div class="live-tv-cat-badge">${escapeHtml(ch.cat)}</div>
+                  <div style="font-weight:800; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ch.name)}</div>
+                  <div style="font-size:11.5px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(ch.sub)}</div>
                 </div>
-                <span style="font-size:28px;">${ch.icon}</span>
+                <span style="font-size:26px; flex-shrink:0;">${ch.icon}</span>
               </div>
             `).join('')}
           </div>
@@ -930,15 +1081,16 @@
           <div style="font-size:12.5px; font-weight:700; color:var(--accent);" id="haramainStatusTxt">اختر القناة للتشغيل المباشر</div>
           <div class="haramain-video-stage" id="haramainVideoStage"></div>
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-primary" id="haramainStartBtn">▶ تشغيل البث</button>
+              <button type="button" class="btn btn-sm btn-primary" id="haramainStartBtn">▶ تشغيل</button>
               <button type="button" class="btn btn-sm btn-danger" id="haramainStopBtn">⏹ إيقاف</button>
+              <a class="btn btn-sm btn-blue" id="haramainOpenYtLink" href="${escapeHtml(activeCh.ytWatch || 'https://www.youtube.com')}" target="_blank" rel="noopener" style="text-decoration:none;">↗️ فتح في يوتيوب</a>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
               <button type="button" class="btn btn-sm ${ui.haramainRecType === 'video' ? 'btn-gold' : ''}" id="hRecTypeVid">فيديو</button>
-              <button type="button" class="btn btn-sm ${ui.haramainRecType === 'audio' ? 'btn-gold' : ''}" id="hRecTypeAud">صوت فقط</button>
-              <button type="button" class="btn btn-sm btn-danger" id="haramainRecBtn">🔴 ابدأ التسجيل</button>
+              <button type="button" class="btn btn-sm ${ui.haramainRecType === 'audio' ? 'btn-gold' : ''}" id="hRecTypeAud">صوت</button>
+              <button type="button" class="btn btn-sm btn-danger" id="haramainRecBtn">🔴 تسجيل</button>
             </div>
           </div>
         </div>
@@ -1090,7 +1242,13 @@
       });
     } else if (v7.worshipSubTab === 'haramain') {
       panel.querySelectorAll('[data-hch]').forEach(el => {
-        el.onclick = () => { ui.haramainActive = el.dataset.hch; window.v7RenderWorshipView(); setTimeout(startHaramainPlayer, 80); };
+        el.onclick = () => {
+          ui.haramainActive = el.dataset.hch;
+          const nextCh = getResolvedLiveChannel(ui.haramainActive);
+          if (ui.haramainMode !== 'audio') ui.haramainMode = nextCh.hls ? 'hls' : 'youtube';
+          window.v7RenderWorshipView();
+          setTimeout(startHaramainPlayer, 80);
+        };
       });
       panel.querySelectorAll('[data-hmode]').forEach(el => {
         el.onclick = () => { ui.haramainMode = el.dataset.hmode; window.v7RenderWorshipView(); setTimeout(startHaramainPlayer, 80); };
@@ -1272,7 +1430,7 @@
                 <div class="quote-source">المصدر: ${escapeHtml(r.src)}</div>
                 <div style="display:flex; gap:7px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-sm v7-rq-copy" data-rqid="${r.id}">📋 نسخ</button>
-                  <button type="button" class="btn btn-sm btn-primary v7-rq-png" data-rqid="${r.id}">🖼️ بطاقة مشاركة</button>
+                  <button type="button" class="btn btn-sm btn-primary v7-rq-png" data-rqid="${r.id}">📤 مشاركة</button>
                 </div>
               </div>
             `).join('')}
@@ -1338,8 +1496,9 @@
                 </div>
                 <div class="quote-text" style="font-size:18.5px;">«${escapeHtml(h.text)}»</div>
                 <div class="quote-source">الراوي / المصدر: ${escapeHtml(h.narrator)}</div>
-                <div style="display:flex; gap:7px;">
-                  <button type="button" class="btn btn-sm v7-hd-copy" data-hdtxt="${escapeHtml(h.text + ' — [' + h.bookAr + ']')}">📋 نسخ الحديث</button>
+                <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-primary v7-hd-share" data-hdid="${escapeHtml(h.id)}">📤 مشاركة الحديث</button>
+                  <button type="button" class="btn btn-sm v7-hd-copy" data-hdtxt="${escapeHtml(h.text + ' — [' + h.bookAr + ']')}">📋 نسخ</button>
                 </div>
               </div>
             `).join('')}
@@ -1425,7 +1584,18 @@
       panel.querySelectorAll('.v7-rq-png').forEach(btn => {
         btn.onclick = () => {
           const item = RAQAIQ_QUOTES.find(x => x.id === btn.dataset.rqid);
-          if (item) downloadStylizedCardPNG(`💎 ${item.author}`, `«${item.text}»`, `مكتبة الرقائق (${item.src}) — يونس راديو`, `raqaiq-${item.id}.png`);
+          if (!item) return;
+          if (window.v8OpenShareSheet) {
+            window.v8OpenShareSheet({
+              header: `💎 ${item.author}`,
+              body: `«${item.text}»`,
+              footer: `مكتبة الرقائق (${item.src}) — يونس راديو`,
+              plainText: `«${item.text}»\n— ${item.author} (${item.src})\n📻 يونس راديو`,
+              filename: `raqaiq-${item.id}.png`
+            });
+          } else {
+            downloadStylizedCardPNG(`💎 ${item.author}`, `«${item.text}»`, `مكتبة الرقائق (${item.src}) — يونس راديو`, `raqaiq-${item.id}.png`);
+          }
         };
       });
     } else if (v7.librarySubTab === 'sunnah') {
@@ -1454,6 +1624,22 @@
         btn.onclick = async () => {
           try { await navigator.clipboard.writeText(btn.dataset.hdtxt); } catch {}
           showToast('تم نسخ الحديث الشريف 📋');
+        };
+      });
+      panel.querySelectorAll('.v7-hd-share').forEach(btn => {
+        btn.onclick = () => {
+          const allH = [...BUILTIN_HADITHS, ...Object.values(ui.hadithLoadedBooks).flat()];
+          const h = allH.find(x => x.id === btn.dataset.hdid);
+          if (!h) return;
+          if (window.v8OpenShareSheet) {
+            window.v8OpenShareSheet({
+              header: `📜 ${h.bookAr} • حديث #${h.num} (${h.grade})`,
+              body: `«${h.text}»`,
+              footer: `الراوي: ${h.narrator} — يونس راديو`,
+              plainText: `«${h.text}»\n— ${h.narrator} [${h.bookAr} • ${h.grade}]\n📻 يونس راديو`,
+              filename: `hadith-${h.id}.png`
+            });
+          }
         };
       });
     }
@@ -1512,4 +1698,48 @@
   (v7.downloadedBooks || []).forEach(bId => ensureBookLoadedFromCache(bId));
   applyAutoTimeThemeIfEnabled();
   updateTodayHeatmapScore();
+
+  // v8.0 Exports for Calm Home Screen & Navigation
+  window.v8GetLastMushafInfo = function v8GetLastMushafInfo() {
+    const num = v7.lastReadSurah || 1;
+    return { num, name: SURAH_NAMES[num - 1] || 'الفاتحة' };
+  };
+  window.v8OpenLastMushaf = function v8OpenLastMushaf() {
+    switchCategory('MUSHAF');
+    openMushafSurah(v7.lastReadSurah || 1);
+  };
+  window.v8OpenLiveTvHub = function v8OpenLiveTvHub() {
+    v7.worshipSubTab = 'haramain';
+    saveV7();
+    switchCategory('WORSHIP');
+    setTimeout(startHaramainPlayer, 140);
+  };
+  window.v8GetDailyGem = function v8GetDailyGem() {
+    const doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+    const pool = [...BUILTIN_HADITHS.map(h => ({
+      tag: `📜 ${h.bookAr} (${h.grade})`,
+      text: h.text,
+      src: h.narrator,
+      header: `📜 ${h.bookAr} • #${h.num}`,
+      footer: `الراوي: ${h.narrator} — يونس راديو`
+    })), ...RAQAIQ_QUOTES.map(r => ({
+      tag: `💎 ${r.cat}`,
+      text: r.text,
+      src: `${r.author} • ${r.src}`,
+      header: `💎 ${r.author}`,
+      footer: `${r.src} — يونس راديو`
+    }))];
+    return pool[doy % pool.length];
+  };
+  window.v8ExitMushafCalmIfActive = function v8ExitMushafCalmIfActive() {
+    if (v7.calmReading) {
+      v7.calmReading = false;
+      saveV7();
+      document.body.classList.remove('mushaf-calm-reading');
+      const btn = document.getElementById('mushafCalmBtn');
+      if (btn) btn.classList.remove('btn-primary');
+      return true;
+    }
+    return false;
+  };
 })();

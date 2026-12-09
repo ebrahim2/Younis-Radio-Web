@@ -258,7 +258,20 @@
     const full = `﴿ ${v4.selectedAyah.text} ﴾ [سورة ${v4.selectedAyah.sName}: ${v4.selectedAyah.ayahNum}]`;
     try { await navigator.clipboard.writeText(full); showToast('تم نسخ الآية الكريمة 📋'); } catch { showToast(full); }
   };
-  document.getElementById('shareAyahCardBtn').onclick = downloadAyahShareCard;
+  document.getElementById('shareAyahCardBtn').onclick = () => {
+    if (v4.selectedAyah && window.v8OpenShareSheet) {
+      const { sName, ayahNum, text } = v4.selectedAyah;
+      window.v8OpenShareSheet({
+        header: `﴿ سورة ${sName} • الآية ${ayahNum} ﴾`,
+        body: text,
+        footer: '📖 المصحف الشريف — يونس راديو',
+        plainText: `﴿ ${text} ﴾\n[سورة ${sName}: ${ayahNum}] — يونس راديو`,
+        filename: `ayah-${sName}-${ayahNum}.png`
+      });
+    } else {
+      downloadAyahShareCard();
+    }
+  };
 
   // ==================== 3. Khatmah Tracker, Surah Loop, Bookmarks & Offline Cache ====================
   function updateKhatmahUI() {

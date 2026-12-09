@@ -591,3 +591,122 @@
   .heatmap-grid { grid-template-columns: repeat(15, 1fr); }
   .theme-swatches-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+
+/* ---------- 4. ثيمات إسلامية عالمية (v8.0 — 5 ثيمات جديدة = 22 ثيماً) ---------- */
+[data-theme="ottoman-iznik"] {
+  --bg-main: #071920;
+  --bg-sidebar: rgba(10, 32, 40, 0.90);
+  --bg-card: rgba(13, 44, 54, 0.72);
+  --bg-card-hover: rgba(18, 58, 72, 0.86);
+  --bg-input: rgba(8, 25, 32, 0.82);
+  --bg-player: rgba(9, 28, 36, 0.95);
+  --border: rgba(34, 211, 238, 0.24);
+  --border-active: rgba(244, 63, 94, 0.70);
+  --text-primary: #f0fdfa;
+  --text-secondary: #a5f3fc;
+  --text-muted: #67e8f9;
+  --accent: #06b6d4;
+  --accent-hover: #0891b2;
+  --accent-soft: rgba(6, 182, 212, 0.18);
+  --gold: #fb7185;
+  --gold-soft: rgba(244, 63, 94, 0.16);
+  --mood-1: rgba(6, 182, 212, 0.24);
+  --mood-2: rgba(190, 18, 60, 0.16);
+}
+
+[data-theme="samarkand-lapis"] {
+  --bg-main: #060f26;
+  --bg-sidebar: rgba(10, 22, 54, 0.90);
+  --bg-card: rgba(15, 32, 76, 0.72);
+  --bg-card-hover: rgba(22, 46, 104, 0.86);
+  --bg-input: rgba(8, 17, 42, 0.82);
+  --bg-player: rgba(9, 20, 48, 0.95);
+  --border: rgba(56, 189, 248, 0.26);
+  --border-active: rgba(45, 212, 191, 0.78);
+  --text-primary: #eff6ff;
+  --text-secondary: #bae6fd;
+  --text-muted: #7dd3fc;
+  --accent: #2dd4bf;
+  --accent-hover: #14b8a6;
+  --accent-soft: rgba(45, 212, 191, 0.18);
+  --gold: #fbbf24;
+  --mood-1: rgba(37, 99, 235, 0.28);
+  --mood-2: rgba(45, 212, 191, 0.22);
+}
+
+[data-theme="mughal-jade"] {
+  --bg-main: #f3f7f4;
+  --bg-sidebar: rgba(248, 252, 249, 0.96);
+  --bg-card: rgba(255, 255, 255, 0.92);
+  --bg-card-hover: #ffffff;
+  --bg-input: #e8f1eb;
+  --bg-player: rgba(248, 252, 249, 0.97);
+  --border: rgba(4, 120, 87, 0.18);
+  --border-active: rgba(4, 120, 87, 0.65);
+  --text-primary: #0f261e;
+  --text-secondary: #3b5e51;
+  --text-muted: #688a7d;
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: rgba(4, 120, 87, 0.12);
+  --gold: #b45309;
+  --gold-soft: rgba(180, 83, 9, 0.14);
+  --shadow: 0 8px 24px rgba(4, 78, 56, 0.08);
+  --mood-1: rgba(4, 120, 87, 0.10);
+  --mood-2: rgba(180, 83, 9, 0.08);
+}
+
+[data-theme="malay-teak"] {
+  --bg-main: #120e0a;
+  --bg-sidebar: rgba(24, 19, 13, 0.91);
+  --bg-card: rgba(36, 28, 19, 0.74);
+  --bg-card-hover: rgba(48, 38, 26, 0.88);
+  --bg-input: rgba(18, 14, 10, 0.84);
+  --bg-player: rgba(22, 17, 12, 0.95);
+  --border: rgba(163, 184, 108, 0.24);
+  --border-active: rgba(132, 204, 22, 0.68);
+  --text-primary: #fafaf9;
+  --text-secondary: #d6d3c4;
+  --text-muted: #a8a290;
+  --accent: #65a30d;
+  --accent-hover: #4d7c0f;
+  --accent-soft: rgba(101, 163, 13, 0.18);
+  --gold: #eab308;
+  --mood-1: rgba(101, 163, 13, 0.20);
+  --mood-2: rgba(180, 83, 9, 0.16);
+}
+
+[data-theme="shinqit-terra"] {
+  --bg-main: #1d110c;
+  --bg-sidebar: rgba(34, 20, 14, 0.92);
+  --bg-card: rgba(48, 29, 20, 0.74);
+  --bg-card-hover: rgba(64, 39, 27, 0.88);
+  --bg-input: rgba(26, 15, 10, 0.84);
+  --bg-player: rgba(30, 18, 12, 0.95);
+  --border: rgba(217, 119, 6, 0.28);
+  --border-active: rgba(245, 158, 11, 0.78);
+  --text-primary: #fff7ed;
+  --text-secondary: #fed7aa;
+  --text-muted: #c89b74;
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-soft: rgba(217, 119, 6, 0.20);
+  --gold: #fbbf24;
+  --mood-1: rgba(217, 119, 6, 0.24);
+  --mood-2: rgba(154, 52, 18, 0.20);
+}
+
+[data-theme="ottoman-iznik"] body::before,
+[data-theme="samarkand-lapis"] body::before,
+[data-theme="malay-teak"] body::before,
+[data-theme="shinqit-terra"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpolygon points='42,4 54,30 80,42 54,54 42,80 30,54 4,42 30,30'/%3E%3Ccircle cx='42' cy='42' r='14'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
