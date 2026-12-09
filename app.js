@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v6.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v7.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v6.0';
+const APP_VERSION = 'v7.0';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -31,8 +31,11 @@ const ADHAN_AUDIO_URLS = [
 ];
 
 const CATEGORY_META = [
-  { id: 'ALL', label: 'الكل (مقسّم حسب النوع)', short: 'الكل', icon: '📻', styleClass: '' },
+  { id: 'ALL', label: 'الراديو والبث المباشر', short: 'الراديو', icon: '📻', styleClass: '' },
+  { id: 'MUSHAF', label: 'المصحف الشريف (قراءة وحفظ وتفسير)', short: 'المصحف', icon: '📖', styleClass: 'cat-quran' },
   { id: 'MY_DAY', label: 'يومي الإيماني (الخطة والمناسبات)', short: 'يومي', icon: '🌙', styleClass: 'cat-azkar' },
+  { id: 'WORSHIP', label: 'العبادة وبث الحرمين والأدوات', short: 'العبادة', icon: '🕌', styleClass: 'cat-quran' },
+  { id: 'LIBRARY', label: 'المكتبة (الرقائق والسنة والإحصائيات)', short: 'المكتبة', icon: '📚', styleClass: 'cat-azkar' },
   { id: 'FAVS', label: 'المفضلة', short: 'المفضلة', icon: '⭐', styleClass: '' },
   { id: 'PLAYLISTS', label: 'قوائمي المخصصة', short: 'قوائمي', icon: '📂', styleClass: '' },
   { id: 'PODCASTS', label: 'البودكاست العربي', short: 'بودكاست', icon: '🎧', styleClass: 'cat-music' },
@@ -234,10 +237,21 @@ function findStationById(id) {
 
 const THEME_META_COLORS = {
   nabawi: '#0f766e',
-  dark: '#10b981',
-  oled: '#000000',
+  makkah: '#c89b3c',
+  rawdah: '#047857',
   ramadan: '#f59e0b',
+  'cairo-gold': '#d97706',
+  'azhar-marble': '#8b2635',
+  'alex-sea': '#0284c7',
+  'nile-dusk': '#b45309',
+  'asir-mist': '#15803d',
+  'diriyah-najd': '#a16207',
+  'andalus-zellige': '#1d4ed8',
+  'sham-jasmine': '#be185d',
+  'fajr-mist': '#38bdf8',
   parchment: '#8c5a2b',
+  oled: '#000000',
+  dark: '#10b981',
   light: '#059669'
 };
 
@@ -307,7 +321,10 @@ function renderNavAndTabs() {
   CATEGORY_META.forEach(cat => {
     let count = '';
     if (cat.id === 'ALL') count = all.length;
+    else if (cat.id === 'MUSHAF') count = '114';
     else if (cat.id === 'MY_DAY') count = (window.v6GetMyDayBadge ? window.v6GetMyDayBadge() : '✨');
+    else if (cat.id === 'WORSHIP') count = (window.v7GetWorshipBadge ? window.v7GetWorshipBadge() : '🕌');
+    else if (cat.id === 'LIBRARY') count = 'جديد';
     else if (cat.id === 'FAVS') count = state.favorites.length;
     else if (cat.id === 'RECENT') count = state.recentIds.length;
     else if (cat.id === 'CUSTOM') count = state.customStations.length;
@@ -500,13 +517,27 @@ function renderStations() {
   const plPanel = document.getElementById('playlistsPanel');
   const podPanel = document.getElementById('podcastsPanel');
   const myDayPanel = document.getElementById('myDayPanel');
+  const mushafPanel = document.getElementById('mushafPanel');
+  const worshipPanel = document.getElementById('worshipPanel');
+  const libraryPanel = document.getElementById('libraryPanel');
+  const isCustomHub = ['MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY'].includes(state.activeCategory);
+
   if (plPanel) plPanel.classList.toggle('visible', state.activeCategory === 'PLAYLISTS');
   if (podPanel) podPanel.classList.toggle('visible', state.activeCategory === 'PODCASTS');
   if (myDayPanel) myDayPanel.classList.toggle('visible', state.activeCategory === 'MY_DAY');
-  stationsContainer.style.display = state.activeCategory === 'MY_DAY' ? 'none' : '';
-  if (state.activeCategory === 'MY_DAY') {
+  if (mushafPanel) mushafPanel.classList.toggle('visible', state.activeCategory === 'MUSHAF');
+  if (worshipPanel) worshipPanel.classList.toggle('visible', state.activeCategory === 'WORSHIP');
+  if (libraryPanel) libraryPanel.classList.toggle('visible', state.activeCategory === 'LIBRARY');
+  stationsContainer.style.display = isCustomHub ? 'none' : '';
+  const sdBar = document.getElementById('speedDialBar');
+  if (sdBar && isCustomHub) sdBar.style.display = 'none';
+
+  if (isCustomHub) {
     healthCheckBtn.style.display = 'none';
-    if (window.v6RenderMyDayView) window.v6RenderMyDayView();
+    if (state.activeCategory === 'MY_DAY' && window.v6RenderMyDayView) window.v6RenderMyDayView();
+    if (state.activeCategory === 'MUSHAF' && window.v7RenderMushafView) window.v7RenderMushafView();
+    if (state.activeCategory === 'WORSHIP' && window.v7RenderWorshipView) window.v7RenderWorshipView();
+    if (state.activeCategory === 'LIBRARY' && window.v7RenderLibraryView) window.v7RenderLibraryView();
     return;
   }
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
@@ -1748,9 +1779,8 @@ document.getElementById('smartBannerCloseBtn').onclick = () => {
 };
 
 // Theme & Sidebar
-document.getElementById('themeSelect').onchange = (e) => {
-  setTheme(e.target.value);
-};
+const _thSel = document.getElementById('themeSelect');
+if (_thSel) _thSel.onchange = (e) => setTheme(e.target.value);
 document.getElementById('menuToggleBtn').onclick = () => {
   setMenuOpen(!document.getElementById('sidebar').classList.contains('open'));
 };
@@ -3047,7 +3077,8 @@ function closeNowPlayingSheet() {
 function syncBottomNavActive(catId) {
   document.querySelectorAll('#mobileBottomNav .bnav-btn').forEach(btn => {
     const target = btn.dataset.bnav;
-    const match = (target === catId) || (target === 'القرّاء' && catId === 'إذاعات القرآن الكريم');
+    const isRadioSub = !['MY_DAY', 'MUSHAF', 'WORSHIP', 'LIBRARY'].includes(catId);
+    const match = (target === catId) || (target === 'ALL' && isRadioSub);
     btn.classList.toggle('active', match);
   });
 }

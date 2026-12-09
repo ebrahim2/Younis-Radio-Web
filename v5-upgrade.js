@@ -372,7 +372,7 @@
   setTimeout(pushFullV5State, 500);
 })();
 
-// ==================== v6.0 Cloud Sync Stations + Khatmah Streak + Spotlight Search API + Android APK Bridge ====================
+// ==================== v7.0 Cloud Sync Stations + Khatmah Streak + Spotlight Search API + Android APK Bridge ====================
 (function initV51Extensions() {
   const V51_KEYS = {
     STREAK: 'younis_v51_streak',

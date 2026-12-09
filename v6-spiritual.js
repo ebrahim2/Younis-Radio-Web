@@ -1,4 +1,4 @@
-// يونس راديو v6.0 — وحدة "يومي الإيماني" (خطة اليوم المرنة، رسالة اليوم، أسماء الله الحسنى 99، تحديات الاستمرارية، المناسبات الإسلامية)
+// يونس راديو v7.0 — وحدة "يومي الإيماني" (خطة اليوم المرنة، رسالة اليوم، أسماء الله الحسنى 99، تحديات الاستمرارية، المناسبات الإسلامية)
 'use strict';
 
 (function initV6SpiritualModule() {
@@ -693,10 +693,7 @@
     };
 
     document.getElementById('v6OpenQuranWirdBtn').onclick = () => {
-      const reciter = (state.currentStation && state.currentStation.surahs)
-        ? state.currentStation
-        : (findStationById('maher') || getAllLocalStations().find(s => s.surahs));
-      if (reciter) openSurahModal(reciter);
+      switchCategory('MUSHAF');
     };
     document.getElementById('v6AddQuranPageBtn').onclick = () => {
       v6.quranDoneToday = (v6.quranDoneToday || 0) + 1;

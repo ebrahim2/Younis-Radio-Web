@@ -1,4 +1,4 @@
-// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v6.0)
+// يونس راديو — الجزيرة الجانبية المختفية + نظام "ذِكرٌ وثواب" الدوري (v7.0)
 'use strict';
 
 (function initDynamicIslandV42() {
@@ -191,13 +191,18 @@
 
   // ==================== Periodic Spiritual Reminders Engine (ذِكرٌ وثواب) ====================
   function getEligibleSpiritualItems() {
-    if (typeof SPIRITUAL_REMINDERS === 'undefined' || !Array.isArray(SPIRITUAL_REMINDERS)) return [];
-    return SPIRITUAL_REMINDERS.filter(item => {
-      if (item.type === 'quran') return cfg.spQuran;
-      if (item.type === 'dua') return cfg.spDua;
-      if (item.type === 'zikr') return cfg.spZikr;
-      return true;
-    });
+    const base = (typeof SPIRITUAL_REMINDERS !== 'undefined' && Array.isArray(SPIRITUAL_REMINDERS))
+      ? SPIRITUAL_REMINDERS.filter(item => {
+          if (item.type === 'quran') return cfg.spQuran;
+          if (item.type === 'dua') return cfg.spDua;
+          if (item.type === 'zikr') return cfg.spZikr;
+          return true;
+        })
+      : [];
+    const personalDuas = (typeof window.v7GetIslandPersonalDuas === 'function')
+      ? window.v7GetIslandPersonalDuas()
+      : [];
+    return [...personalDuas, ...base];
   }
 
   function pickNextSpiritualItem() {

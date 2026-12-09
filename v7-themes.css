@@ -1,0 +1,593 @@
+/* ==================== يونس راديو v7.0 — استوديو الـ 17 ثيم (مصري، عربي، روحاني) + واجهة المصحف والعبادة والمكتبة ==================== */
+
+/* ---------- 1. ثيمات روحانية ---------- */
+[data-theme="makkah"] {
+  --bg-main: #090806;
+  --bg-sidebar: rgba(16, 14, 10, 0.90);
+  --bg-card: rgba(24, 20, 14, 0.72);
+  --bg-card-hover: rgba(36, 30, 20, 0.86);
+  --bg-input: rgba(12, 10, 7, 0.82);
+  --bg-player: rgba(14, 12, 8, 0.94);
+  --border: rgba(212, 175, 55, 0.28);
+  --border-active: rgba(234, 179, 8, 0.78);
+  --text-primary: #fefce8;
+  --text-secondary: #d6c59a;
+  --text-muted: #9a875e;
+  --accent: #eab308;
+  --accent-hover: #ca8a04;
+  --accent-soft: rgba(234, 179, 8, 0.16);
+  --mood-1: rgba(234, 179, 8, 0.20);
+  --mood-2: rgba(161, 98, 7, 0.15);
+  --gold: #fde047;
+  --gold-soft: rgba(253, 224, 71, 0.16);
+}
+
+[data-theme="rawdah"] {
+  --bg-main: #041510;
+  --bg-sidebar: rgba(6, 28, 21, 0.88);
+  --bg-card: rgba(9, 39, 30, 0.68);
+  --bg-card-hover: rgba(14, 54, 42, 0.82);
+  --bg-input: rgba(5, 22, 17, 0.78);
+  --bg-player: rgba(5, 24, 18, 0.92);
+  --border: rgba(52, 211, 153, 0.24);
+  --border-active: rgba(52, 211, 153, 0.75);
+  --text-primary: #ecfdf5;
+  --text-secondary: #a7f3d0;
+  --text-muted: #6ee7b7;
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-soft: rgba(16, 185, 129, 0.18);
+  --mood-1: rgba(16, 185, 129, 0.26);
+  --mood-2: rgba(4, 120, 87, 0.22);
+}
+
+/* ---------- 2. ثيمات مصرية أصيلة ---------- */
+[data-theme="cairo-gold"] {
+  --bg-main: #0b1020;
+  --bg-sidebar: rgba(16, 22, 42, 0.88);
+  --bg-card: rgba(22, 30, 56, 0.72);
+  --bg-card-hover: rgba(32, 42, 74, 0.86);
+  --bg-input: rgba(12, 17, 34, 0.80);
+  --bg-player: rgba(14, 19, 38, 0.94);
+  --border: rgba(245, 158, 11, 0.28);
+  --border-active: rgba(251, 191, 36, 0.78);
+  --text-primary: #fffbeb;
+  --text-secondary: #fcd34d;
+  --text-muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.18);
+  --mood-1: rgba(245, 158, 11, 0.22);
+  --mood-2: rgba(30, 64, 175, 0.24);
+  --gold: #fbbf24;
+}
+
+[data-theme="azhar-marble"] {
+  --bg-main: #f6f1e8;
+  --bg-sidebar: rgba(252, 248, 241, 0.96);
+  --bg-card: rgba(255, 253, 248, 0.92);
+  --bg-card-hover: #ffffff;
+  --bg-input: #efe7da;
+  --bg-player: rgba(252, 248, 241, 0.97);
+  --border: rgba(139, 38, 53, 0.18);
+  --border-active: rgba(139, 38, 53, 0.65);
+  --text-primary: #27171a;
+  --text-secondary: #68494e;
+  --text-muted: #96777c;
+  --accent: #8b2635;
+  --accent-hover: #6e1c28;
+  --accent-soft: rgba(139, 38, 53, 0.12);
+  --blue: #1e5f74;
+  --blue-soft: rgba(30, 95, 116, 0.12);
+  --gold: #b45309;
+  --gold-soft: rgba(180, 83, 9, 0.14);
+  --shadow: 0 8px 24px rgba(59, 25, 31, 0.08);
+  --mood-1: rgba(139, 38, 53, 0.10);
+  --mood-2: rgba(180, 83, 9, 0.10);
+}
+
+[data-theme="alex-sea"] {
+  --bg-main: #061826;
+  --bg-sidebar: rgba(8, 29, 46, 0.88);
+  --bg-card: rgba(11, 41, 64, 0.68);
+  --bg-card-hover: rgba(16, 56, 86, 0.84);
+  --bg-input: rgba(6, 24, 38, 0.78);
+  --bg-player: rgba(7, 26, 42, 0.94);
+  --border: rgba(56, 189, 248, 0.25);
+  --border-active: rgba(56, 189, 248, 0.75);
+  --text-primary: #f0f9ff;
+  --text-secondary: #bae6fd;
+  --text-muted: #7dd3fc;
+  --accent: #0ea5e9;
+  --accent-hover: #0284c7;
+  --accent-soft: rgba(14, 165, 233, 0.18);
+  --mood-1: rgba(14, 165, 233, 0.26);
+  --mood-2: rgba(20, 184, 166, 0.20);
+}
+
+[data-theme="nile-dusk"] {
+  --bg-main: #180f0a;
+  --bg-sidebar: rgba(30, 19, 12, 0.90);
+  --bg-card: rgba(44, 28, 18, 0.72);
+  --bg-card-hover: rgba(58, 37, 24, 0.86);
+  --bg-input: rgba(24, 15, 9, 0.82);
+  --bg-player: rgba(26, 16, 10, 0.94);
+  --border: rgba(251, 146, 60, 0.26);
+  --border-active: rgba(251, 146, 60, 0.76);
+  --text-primary: #fff7ed;
+  --text-secondary: #fed7aa;
+  --text-muted: #c29b7a;
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-soft: rgba(234, 88, 12, 0.18);
+  --mood-1: rgba(234, 88, 12, 0.24);
+  --mood-2: rgba(245, 158, 11, 0.18);
+}
+
+/* ---------- 3. ثيمات عربية وخليجية ومغاربية وشامية ---------- */
+[data-theme="asir-mist"] {
+  --bg-main: #0a1714;
+  --bg-sidebar: rgba(13, 30, 26, 0.88);
+  --bg-card: rgba(18, 42, 36, 0.68);
+  --bg-card-hover: rgba(25, 56, 48, 0.82);
+  --bg-input: rgba(9, 22, 19, 0.78);
+  --bg-player: rgba(10, 24, 21, 0.93);
+  --border: rgba(74, 222, 128, 0.24);
+  --border-active: rgba(74, 222, 128, 0.72);
+  --text-primary: #f0fdf4;
+  --text-secondary: #bbf7d0;
+  --text-muted: #86efac;
+  --accent: #22c55e;
+  --accent-hover: #16a34a;
+  --accent-soft: rgba(34, 197, 94, 0.18);
+  --mood-1: rgba(34, 197, 94, 0.22);
+  --mood-2: rgba(234, 179, 8, 0.16);
+  --gold: #facc15;
+}
+
+[data-theme="diriyah-najd"] {
+  --bg-main: #1a140d;
+  --bg-sidebar: rgba(32, 24, 16, 0.90);
+  --bg-card: rgba(46, 36, 24, 0.74);
+  --bg-card-hover: rgba(62, 48, 32, 0.88);
+  --bg-input: rgba(24, 18, 11, 0.82);
+  --bg-player: rgba(28, 21, 13, 0.95);
+  --border: rgba(217, 167, 96, 0.28);
+  --border-active: rgba(217, 167, 96, 0.78);
+  --text-primary: #fef9ef;
+  --text-secondary: #e7cfa8;
+  --text-muted: #b89f79;
+  --accent: #c88a36;
+  --accent-hover: #a16b22;
+  --accent-soft: rgba(200, 138, 54, 0.20);
+  --mood-1: rgba(200, 138, 54, 0.22);
+  --mood-2: rgba(21, 128, 61, 0.18);
+}
+
+[data-theme="andalus-zellige"] {
+  --bg-main: #071226;
+  --bg-sidebar: rgba(11, 24, 52, 0.88);
+  --bg-card: rgba(16, 35, 72, 0.70);
+  --bg-card-hover: rgba(23, 49, 98, 0.84);
+  --bg-input: rgba(8, 18, 40, 0.80);
+  --bg-player: rgba(10, 21, 46, 0.94);
+  --border: rgba(96, 165, 250, 0.26);
+  --border-active: rgba(96, 165, 250, 0.76);
+  --text-primary: #eff6ff;
+  --text-secondary: #bfdbfe;
+  --text-muted: #93c5fd;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.20);
+  --mood-1: rgba(59, 130, 246, 0.24);
+  --mood-2: rgba(16, 185, 129, 0.18);
+}
+
+[data-theme="sham-jasmine"] {
+  --bg-main: #180c14;
+  --bg-sidebar: rgba(31, 15, 26, 0.90);
+  --bg-card: rgba(46, 22, 38, 0.72);
+  --bg-card-hover: rgba(62, 30, 51, 0.86);
+  --bg-input: rgba(24, 11, 20, 0.82);
+  --bg-player: rgba(27, 13, 22, 0.94);
+  --border: rgba(244, 114, 182, 0.26);
+  --border-active: rgba(244, 114, 182, 0.74);
+  --text-primary: #fdf2f8;
+  --text-secondary: #fbcfe8;
+  --text-muted: #d1a3bc;
+  --accent: #ec4899;
+  --accent-hover: #db2777;
+  --accent-soft: rgba(236, 72, 153, 0.18);
+  --mood-1: rgba(236, 72, 153, 0.20);
+  --mood-2: rgba(16, 185, 129, 0.16);
+}
+
+[data-theme="fajr-mist"] {
+  --bg-main: #0b172a;
+  --bg-sidebar: rgba(15, 30, 54, 0.88);
+  --bg-card: rgba(22, 42, 74, 0.68);
+  --bg-card-hover: rgba(30, 56, 96, 0.82);
+  --bg-input: rgba(10, 22, 42, 0.80);
+  --bg-player: rgba(12, 26, 48, 0.94);
+  --border: rgba(125, 211, 252, 0.25);
+  --border-active: rgba(125, 211, 252, 0.74);
+  --text-primary: #f0f9ff;
+  --text-secondary: #e0f2fe;
+  --text-muted: #93c5fd;
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.18);
+  --mood-1: rgba(56, 189, 248, 0.24);
+  --mood-2: rgba(244, 114, 182, 0.18);
+}
+
+/* Subtle Islamic Geometric Pattern Overlay for Egyptian & Arab Cultural Themes */
+[data-theme="cairo-gold"] body::before,
+[data-theme="diriyah-najd"] body::before,
+[data-theme="andalus-zellige"] body::before,
+[data-theme="asir-mist"] body::before,
+[data-theme="makkah"] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpolygon points='40,4 50,30 76,40 50,50 40,76 30,50 4,40 30,30'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 76px 76px;
+}
+
+/* Glassmorphism Depth Across All Dark/Cultural Themes */
+[data-theme="makkah"] .myday-card,
+[data-theme="rawdah"] .myday-card,
+[data-theme="cairo-gold"] .myday-card,
+[data-theme="alex-sea"] .myday-card,
+[data-theme="nile-dusk"] .myday-card,
+[data-theme="asir-mist"] .myday-card,
+[data-theme="diriyah-najd"] .myday-card,
+[data-theme="andalus-zellige"] .myday-card,
+[data-theme="sham-jasmine"] .myday-card,
+[data-theme="fajr-mist"] .myday-card,
+.v7-card {
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Theme Studio Modal ---------- */
+.v7-auto-theme-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-active);
+}
+.theme-cat-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  margin: 12px 0 8px;
+}
+.theme-swatches-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 9px;
+}
+.theme-swatch-card {
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 10px 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: right;
+  transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+.theme-swatch-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.theme-swatch-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.theme-swatch-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+}
+.theme-swatch-name { font-size: 12.5px; font-weight: 800; line-height: 1.3; }
+.theme-swatch-sub { font-size: 10.5px; color: var(--text-muted); }
+
+/* ---------- Shared v7 Hub Layout (Calm, Spacious, Uncluttered) ---------- */
+.v7-hub-panel {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 940px;
+  margin: 0 auto 28px;
+  animation: fadeSlideIn 0.25s ease;
+}
+.v7-hub-panel.visible { display: flex; }
+
+.v7-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.v7-sub-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+}
+.v7-pill-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.v7-pill-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.v7-pill-btn.active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 14px var(--accent-soft);
+}
+
+/* ---------- Full Readable Mushaf UI ---------- */
+.mushaf-continue-card {
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-card));
+  border: 1px solid var(--border-active);
+  border-radius: 18px;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mushaf-surah-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 10px;
+}
+.mushaf-surah-tile {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.mushaf-surah-tile:hover { border-color: var(--accent); background: var(--bg-card-hover); transform: translateY(-2px); }
+.mushaf-surah-tile.read-done { border-color: var(--border-active); }
+.mushaf-num-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.mushaf-reader-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.mushaf-page-canvas {
+  background: var(--bg-input);
+  border: 1px solid var(--border-active);
+  border-radius: 18px;
+  padding: 24px 22px;
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  line-height: 2.35;
+  text-align: justify;
+  color: var(--text-primary);
+}
+.mushaf-page-canvas.hifz-mode .ayah-clickable {
+  color: transparent;
+  text-shadow: 0 0 12px var(--text-secondary);
+  background: rgba(148, 163, 184, 0.08);
+  transition: all 0.25s ease;
+}
+.mushaf-page-canvas.hifz-mode .ayah-clickable.revealed {
+  color: var(--text-primary);
+  text-shadow: none;
+  background: var(--accent-soft);
+}
+
+/* ---------- Haramain Live Video Player ---------- */
+.haramain-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.haramain-ch-card {
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.haramain-ch-card.active {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, var(--bg-input), var(--gold-soft));
+}
+.haramain-video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #030712;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+.haramain-video-stage video,
+.haramain-video-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: contain;
+}
+
+/* ---------- Worship Progress Cards (Stacked Clean Style) ---------- */
+.worship-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.worship-prog-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.16s;
+}
+.worship-prog-card:hover { border-color: var(--accent); }
+.worship-prog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.worship-ratio-badge {
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  direction: ltr;
+}
+
+/* ---------- Raqaiq & Hadith Cards ---------- */
+.quote-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quote-author-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.quote-author { font-size: 13.5px; font-weight: 800; color: var(--accent); }
+.quote-text {
+  font-family: 'Amiri', 'Cairo', serif;
+  font-size: 20px;
+  line-height: 1.9;
+  color: var(--text-primary);
+}
+.quote-source { font-size: 11.5px; color: var(--text-muted); }
+
+/* Hadith Grade Pills */
+.grade-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+}
+.grade-sahih { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+.grade-hasan { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+.grade-muttafaq { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+/* ---------- 90-Day Consistency Heatmap & Stages ---------- */
+.stage-hero-box {
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-input));
+  border: 1px solid var(--border-active);
+  border-radius: 18px;
+  padding: 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.stage-points-big { font-size: 34px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 4px;
+}
+.hm-cell {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+.hm-cell.lv1 { background: rgba(20, 184, 166, 0.25); border-color: rgba(20, 184, 166, 0.4); }
+.hm-cell.lv2 { background: rgba(20, 184, 166, 0.52); border-color: rgba(20, 184, 166, 0.65); }
+.hm-cell.lv3 { background: rgba(20, 184, 166, 0.88); border-color: #2dd4bf; }
+
+/* Smart Friday Card */
+.friday-special-card {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.16));
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  border-radius: 20px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+@media (max-width: 680px) {
+  .haramain-switcher { grid-template-columns: 1fr; }
+  .heatmap-grid { grid-template-columns: repeat(15, 1fr); }
+  .theme-swatches-grid { grid-template-columns: repeat(2, 1fr); }
+}
