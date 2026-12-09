@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v9.5';
+const APP_VERSION = 'v9.6';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -2983,10 +2983,15 @@ document.getElementById('carNextBtn').onclick = () => playAdjacent(1);
 document.getElementById('exportBtn').onclick = () => {
   const payload = {
     version: APP_VERSION,
+    exportedAt: new Date().toISOString(),
     favorites: state.favorites,
     customStations: state.customStations,
     prayerCfg: state.prayerCfg,
-    surahPositions: state.surahPositions
+    surahPositions: state.surahPositions,
+    tasbih: state.tasbih,
+    v7Data: loadJSON('younis_v7_data', null),
+    v92Notes: loadJSON('younis_v92_notes', null),
+    ramadanJuz: loadJSON('younis_v96_ramadan_juz', null)
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
@@ -3008,6 +3013,10 @@ document.getElementById('importFile').onchange = (e) => {
       if (Array.isArray(parsed.customStations)) state.customStations = parsed.customStations;
       if (parsed.prayerCfg) state.prayerCfg = { ...state.prayerCfg, ...parsed.prayerCfg };
       if (parsed.surahPositions) state.surahPositions = { ...state.surahPositions, ...parsed.surahPositions };
+      if (parsed.tasbih) { state.tasbih = { ...state.tasbih, ...parsed.tasbih }; saveJSON(STORAGE_KEYS.TASBIH, state.tasbih); }
+      if (parsed.v7Data) saveJSON('younis_v7_data', parsed.v7Data);
+      if (parsed.v92Notes) saveJSON('younis_v92_notes', parsed.v92Notes);
+      if (parsed.ramadanJuz) saveJSON('younis_v96_ramadan_juz', parsed.ramadanJuz);
       saveJSON(STORAGE_KEYS.FAVS, state.favorites);
       saveJSON(STORAGE_KEYS.CUSTOM, state.customStations);
       saveJSON(STORAGE_KEYS.PRAYER_CFG, state.prayerCfg);
@@ -3149,7 +3158,10 @@ function handleStartupSelection() {
         playerName.textContent = st.name;
       }
       setPlayerStatus('', 'آخر استماع — اضغط ▶ للاستكمال', false);
+      const pb = document.querySelector('.player-bar');
+      if (pb) pb.style.display = 'flex';
       syncOverlayUI();
+      if (window.v91SyncProModes) window.v91SyncProModes();
     }
   }
 }
@@ -4837,16 +4849,33 @@ window.initYounisRadio = function initYounisRadio() {
     document.getElementById('qiblaNeedleGroup').setAttribute('transform', `rotate(${bearing} 120 120)`);
   }
 
+  let qiblaSensorReceived = false;
   function handleCompassOrientation(ev) {
     let heading = null;
-    if (typeof ev.webkitCompassHeading === 'number') {
+    if (typeof ev.webkitCompassHeading === 'number' && !Number.isNaN(ev.webkitCompassHeading)) {
       heading = ev.webkitCompassHeading;
-    } else if (typeof ev.alpha === 'number') {
-      heading = 360 - ev.alpha;
+    } else if (typeof ev.alpha === 'number' && !Number.isNaN(ev.alpha)) {
+      heading = (360 - ev.alpha + 360) % 360;
     }
-    if (heading === null || Number.isNaN(heading)) return;
+    if (heading === null) return;
+    qiblaSensorReceived = true;
     const svg = document.getElementById('qiblaCompassSvg');
-    if (svg) svg.style.transform = `rotate(${-heading}deg)`;
+    if (svg) {
+      svg.style.transition = 'transform 0.12s linear';
+      svg.style.transform = `rotate(${-heading}deg)`;
+    }
+    const diff = Math.abs(((heading - v4.qiblaBearing + 540) % 360) - 180);
+    const noteEl = document.getElementById('qiblaLocationNote');
+    if (noteEl) {
+      if (diff <= 8) {
+        noteEl.textContent = `✅ أنت الآن باتجاه القبلة تماماً (${Math.round(heading)}°) 🕋`;
+        noteEl.style.color = 'var(--accent)';
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch {}
+      } else {
+        noteEl.textContent = `اتجاه هاتفك: ${Math.round(heading)}° • وجّه السهم الذهبي للأعلى (${v4.qiblaBearing}°)`;
+        noteEl.style.color = '';
+      }
+    }
   }
 
   document.getElementById('openQiblaBtn').onclick = () => {
@@ -4861,10 +4890,18 @@ window.initYounisRadio = function initYounisRadio() {
         const perm = await DeviceOrientationEvent.requestPermission();
         if (perm !== 'granted') { showToast('لم يتم منح صلاحية حساس البوصلة'); return; }
       }
+      qiblaSensorReceived = false;
+      window.removeEventListener('deviceorientationabsolute', handleCompassOrientation, true);
+      window.removeEventListener('deviceorientation', handleCompassOrientation, true);
       window.addEventListener('deviceorientationabsolute', handleCompassOrientation, true);
       window.addEventListener('deviceorientation', handleCompassOrientation, true);
       v4.compassActive = true;
-      showToast('تم تفعيل حساس البوصلة الحية — وجّه هاتفك نحو السهم الذهبي 🧭');
+      showToast('تم تفعيل حساس البوصلة الحية — حرّك هاتفك بشكل رقم 8 للمعايرة 🧭');
+      setTimeout(() => {
+        if (!qiblaSensorReceived) {
+          showToast('المتصفح لم يرسل قراءة الحساس — يمكنك الاعتماد على زاوية القبلة الثابتة بالدرجات (' + v4.qiblaBearing + '°)');
+        }
+      }, 2200);
     } catch {
       showToast('جهازك لا يدعم حساس البوصلة (تعمل الزاوية الثابتة بدقة)');
     }
@@ -8022,6 +8059,54 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       ytChannelId: 'UCBoe29aQT-zMECFbO7H7sEg',
       ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCBoe29aQT-zMECFbO7H7sEg&playsinline=1&rel=0&modestbranding=1',
       ytWatch: 'https://www.youtube.com/channel/UCBoe29aQT-zMECFbO7H7sEg/live',
+      audioUrl: 'https://backup.qurango.net/radio/tafseer'
+    },
+    aljazeera_tv: {
+      id: 'aljazeera_tv',
+      cat: 'أخبار مباشرة',
+      name: 'قناة الجزيرة الإخبارية',
+      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
+      icon: '📰',
+      hls: '',
+      ytChannelId: 'UCfiwzLy-8yKzIbsmZTzxDgw',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCfiwzLy-8yKzIbsmZTzxDgw&playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/channel/UCfiwzLy-8yKzIbsmZTzxDgw/live',
+      audioUrl: 'https://live-hls-audio-web-aja.getaj.net/VOICE-AJA/index.m3u8'
+    },
+    alarabiya_tv: {
+      id: 'alarabiya_tv',
+      cat: 'أخبار مباشرة',
+      name: 'قناة العربية',
+      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
+      icon: '🌐',
+      hls: '',
+      ytChannelId: 'UCahpxixMCwoPOceDNqYHnkQ',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCahpxixMCwoPOceDNqYHnkQ&playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/channel/UCahpxixMCwoPOceDNqYHnkQ/live',
+      audioUrl: 'https://fm.alarabiya.net/fm/alarabiya_fm_128k.mp3'
+    },
+    skynews_tv: {
+      id: 'skynews_tv',
+      cat: 'أخبار مباشرة',
+      name: 'سكاي نيوز عربية',
+      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
+      icon: '📡',
+      hls: '',
+      ytChannelId: 'UCIJXOvggjKtCagMfxvcCzAA',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCIJXOvggjKtCagMfxvcCzAA&playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/channel/UCIJXOvggjKtCagMfxvcCzAA/live',
+      audioUrl: 'https://radio.skynewsarabia.com/stream/radio/skynewsarabia'
+    },
+    extranews_tv: {
+      id: 'extranews_tv',
+      cat: 'أخبار مباشرة',
+      name: 'إكسترا نيوز (eXtra News)',
+      sub: 'أخبار مصر والعالم (يوتيوب رسمي)',
+      icon: '🇪🇬',
+      hls: '',
+      ytChannelId: 'UCF24g68h3i5q5h8j5l5l5lA',
+      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UC9gT5L6k9N5g5l5l5l5l5lA&playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/@eXtranewstv/live',
       audioUrl: 'https://backup.qurango.net/radio/fatwa'
     },
     almajd_quran: {
@@ -8991,7 +9076,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           </div>
         ` : ''}
 
-        <div class="mushaf-surah-list">
+        <div class="mushaf-surah-list" id="mushafSurahListBox">
           ${filtered.map(s => `
             <div class="mushaf-surah-tile ${khatmahSet.has(s.num) ? 'read-done' : ''}" data-open-surah="${s.num}">
               <div style="display:flex; align-items:center; gap:10px; min-width:0;">
@@ -9012,7 +9097,31 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     document.getElementById('mushafDownloadAllBtn').onclick = downloadFullMushafOffline;
     document.getElementById('mushafIndexSearch').oninput = (e) => {
       ui.mushafSearch = e.target.value;
-      window.v7RenderMushafView();
+      const listBox = document.getElementById('mushafSurahListBox');
+      if (!listBox) return;
+      const q = ui.mushafSearch.trim().toLowerCase();
+      const kSet = new Set(loadJSON('younis_v4_khatmah', []));
+      const allS = SURAH_NAMES.map((name, i) => ({
+        num: i + 1, name,
+        startPg: SURAH_START_PAGES[i] || 1,
+        ayahCount: (typeof SURAH_AYAH_COUNTS !== 'undefined' && SURAH_AYAH_COUNTS[i]) || 0,
+        sType: (typeof MADANI_SURAHS !== 'undefined' && MADANI_SURAHS.has(i + 1)) ? 'مدنية' : 'مكية'
+      })).filter(s => !q || s.name.includes(q) || String(s.num) === q || String(s.startPg) === q);
+      listBox.innerHTML = allS.map(s => `
+        <div class="mushaf-surah-tile ${kSet.has(s.num) ? 'read-done' : ''}" data-open-surah="${s.num}">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <span class="mushaf-num-badge">${s.num}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:14.5px;">سورة ${escapeHtml(s.name)}</div>
+              <div style="font-size:11.5px; color:var(--text-secondary);">${s.sType} • ${s.ayahCount} آية • ص ${s.startPg}</div>
+            </div>
+          </div>
+          <span style="font-size:13px; font-weight:800; color:var(--accent);">${kSet.has(s.num) ? '✅' : 'ص ' + s.startPg}</span>
+        </div>
+      `).join('') || '<div style="text-align:center; padding:18px; color:var(--text-secondary);">لا توجد سورة مطابقة — اضغط "🔍 بحث في الآيات" للبحث داخل نص القرآن</div>';
+      listBox.querySelectorAll('[data-open-surah]').forEach(el => {
+        el.onclick = () => openMushafSurah(Number(el.dataset.openSurah));
+      });
     };
     document.getElementById('mushafIndexSearch').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
@@ -9642,9 +9751,25 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       const cache = await caches.open(HADITH_CACHE);
       let res = await cache.match(bookMeta.url);
       if (!res) {
-        res = await fetch(bookMeta.url);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        await cache.put(bookMeta.url, res.clone());
+        const mirrors = [
+          bookMeta.url,
+          bookMeta.url.replace('.min.json', '.json'),
+          bookMeta.url.replace('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/', 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/')
+        ];
+        for (const mUrl of mirrors) {
+          try {
+            const ctrl = new AbortController();
+            const tid = setTimeout(() => ctrl.abort(), 14000);
+            const r = await fetch(mUrl, { signal: ctrl.signal });
+            clearTimeout(tid);
+            if (r && r.ok) {
+              res = r;
+              await cache.put(bookMeta.url, res.clone());
+              break;
+            }
+          } catch {}
+        }
+        if (!res) throw new Error('All mirrors failed');
       }
       const json = await res.json();
       const raw = json.hadiths || [];
@@ -10509,7 +10634,9 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     if (carMute) carMute.innerHTML = window.v91MediaSvg(muted || vol === 0 ? 'mute' : 'vol', 20);
     const carTasbVal = document.getElementById('carTasbihVal');
     const carTasbPhr = document.getElementById('carTasbihPhrase');
-    if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.todayTotal || 0);
+    if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.count || 0);
+    const carTasbToday = document.getElementById('carTasbihToday');
+    if (carTasbToday && state.tasbih) carTasbToday.textContent = 'اليوم: ' + (state.tasbih.todayTotal || 0);
     if (carTasbPhr && state.tasbih) carTasbPhr.textContent = state.tasbih.phrase || 'سبحان الله';
 
     // Desk / Zen Mode Controls + Volume + Ambient Pills + Favorites
@@ -11745,15 +11872,46 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
     if (isLight) {
-      grad.addColorStop(0, bgMain);
-      grad.addColorStop(1, '#ffffff');
+      grad.addColorStop(0, '#fdfbf7');
+      grad.addColorStop(0.5, '#f0fdfa');
+      grad.addColorStop(1, '#fef3c7');
     } else {
-      grad.addColorStop(0, bgMain);
-      grad.addColorStop(0.55, '#0b2b2c');
-      grad.addColorStop(1, bgMain);
+      grad.addColorStop(0, '#042f2e');
+      grad.addColorStop(0.45, '#0f172a');
+      grad.addColorStop(1, '#1e1b4b');
     }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1080);
+
+    // Modern joyful glowing orbs
+    const orb1 = ctx.createRadialGradient(180, 180, 20, 180, 180, 360);
+    orb1.addColorStop(0, isLight ? 'rgba(20, 184, 166, 0.22)' : 'rgba(45, 212, 191, 0.28)');
+    orb1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orb1; ctx.fillRect(0, 0, 1080, 1080);
+
+    const orb2 = ctx.createRadialGradient(900, 900, 20, 900, 900, 380);
+    orb2.addColorStop(0, isLight ? 'rgba(245, 158, 11, 0.24)' : 'rgba(251, 191, 36, 0.24)');
+    orb2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = orb2; ctx.fillRect(0, 0, 1080, 1080);
+
+    // Draw Younis Radio Branded Logo Badge at top-center
+    try {
+      const logoImg = document.querySelector('img[src*="icon-192.png"]');
+      if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(540, 118, 44, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(logoImg, 496, 74, 88, 88);
+        ctx.restore();
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(540, 118, 46, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } catch {}
 
     // Subtle decorative corner glow
     const rad = ctx.createRadialGradient(540, 480, 40, 540, 480, 500);
@@ -11774,7 +11932,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     ctx.textAlign = 'center';
     ctx.fillStyle = isLight ? accent : gold;
     ctx.font = 'bold 34px Cairo, Tahoma, sans-serif';
-    ctx.fillText(headerText, 540, 162);
+    ctx.fillText(headerText, 540, 206);
 
     const fontSize = bodyText.length > 260 ? 33 : (bodyText.length > 140 ? 41 : 48);
     ctx.fillStyle = textPrim;
@@ -11797,7 +11955,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
 
     ctx.fillStyle = accent;
     ctx.font = 'bold 26px Cairo, Tahoma, sans-serif';
-    ctx.fillText(footerText || '📻 يونس راديو', 540, 962);
+    ctx.fillText((footerText ? footerText + '  •  ' : '') + '📻 تطبيق يونس راديو', 540, 968);
 
     return canvas;
   }
@@ -11947,12 +12105,12 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
   function wireV9Modes() {
     const carTasbBtn = document.getElementById('carTasbihBtn');
     const carTasbVal = document.getElementById('carTasbihVal');
-    if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.todayTotal || 0);
+    if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.count || 0);
     if (carTasbBtn) {
       carTasbBtn.onclick = () => {
         const tap = document.getElementById('tasbihTapBtn');
         if (tap) tap.click();
-        if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.todayTotal || 0);
+        if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.count || 0);
       };
     }
 
@@ -12113,5 +12271,336 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     document.addEventListener('DOMContentLoaded', () => setTimeout(wireAll, 150), { once: true });
   } else {
     setTimeout(wireAll, 150);
+  }
+})();
+
+/* ===== MODULE: v96-ultimate-suite.js ===== */
+(function initV96UltimateSuite() {
+  // 1. Universal Swipe-Down to Close for ALL Modals (.modal-backdrop) + Sleep Overlay
+  function wireUniversalModalSwipe() {
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      const modal = backdrop.querySelector('.modal');
+      if (!modal || modal.dataset.v96SwipeWired) return;
+      modal.dataset.v96SwipeWired = '1';
+
+      // Insert subtle top drag handle inside modal
+      if (!modal.querySelector('.v96-modal-handle')) {
+        const handle = document.createElement('div');
+        handle.className = 'v96-modal-handle';
+        modal.insertBefore(handle, modal.firstChild);
+      }
+
+      let sy = 0, sx = 0, dy = 0, active = false;
+      const bodyEl = modal.querySelector('.modal-body') || modal;
+      const reset = () => {
+        modal.classList.remove('v94-dragging');
+        modal.style.removeProperty('transform');
+        modal.style.removeProperty('opacity');
+      };
+
+      modal.addEventListener('touchstart', (e) => {
+        if (!backdrop.classList.contains('open') || e.touches.length !== 1) return;
+        const t = e.target;
+        if (t && t.closest('input, textarea, select')) return;
+        const fromHeader = !!(t && t.closest('.modal-header, .v96-modal-handle'));
+        if (!fromHeader && bodyEl.scrollTop > 4) return;
+        sy = e.touches[0].clientY;
+        sx = e.touches[0].clientX;
+        dy = 0;
+        active = true;
+      }, { passive: true });
+
+      modal.addEventListener('touchmove', (e) => {
+        if (!active || e.touches.length !== 1) return;
+        const curDy = e.touches[0].clientY - sy;
+        const curDx = e.touches[0].clientX - sx;
+        if (curDy <= 0 || Math.abs(curDx) > Math.abs(curDy) * 1.2) {
+          if (dy > 0) reset();
+          if (curDy < -8) active = false;
+          dy = 0;
+          return;
+        }
+        if (curDy > 12) {
+          dy = curDy;
+          modal.classList.add('v94-dragging');
+          modal.style.transform = `translate3d(0, ${Math.round(curDy)}px, 0)`;
+          modal.style.opacity = String(Math.max(0.45, 1 - curDy / 400));
+          if (e.cancelable) e.preventDefault();
+        }
+      }, { passive: false });
+
+      modal.addEventListener('touchend', () => {
+        if (!active) return;
+        active = false;
+        if (dy >= 80) {
+          backdrop.classList.remove('open');
+          if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+        }
+        dy = 0;
+        reset();
+      }, { passive: true });
+    });
+  }
+
+  // 2. Car Mode Tasbih Reset Button
+  function wireCarTasbihReset() {
+    const resetBtn = document.getElementById('carTasbihResetBtn');
+    if (resetBtn) {
+      resetBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (state.tasbih) {
+          state.tasbih.count = 0;
+          saveJSON(STORAGE_KEYS.TASBIH, state.tasbih);
+          const v = document.getElementById('carTasbihVal');
+          if (v) v.textContent = '0';
+          if (typeof renderTasbihUI === 'function') renderTasbihUI();
+          if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
+          showToast('تم تصفير عداد السبحة ↺');
+        }
+      };
+    }
+  }
+
+  // 3. Simple 4-Preset Audio Equalizer (Web Audio BiquadFilter with graceful fallback)
+  let eqCtx = null, eqLow = null, eqMid = null, eqHigh = null, eqWired = false;
+  const EQ_PRESETS = {
+    flat:  { label: 'عادي',         low: 0,  mid: 0,  high: 0 },
+    quran: { label: 'تلاوة واضحة',  low: -2, mid: 4,  high: 3 },
+    bass:  { label: 'باس هادئ',     low: 5,  mid: 0,  high: -1 },
+    night: { label: 'ليلي ناعم',    low: -4, mid: 1,  high: -5 }
+  };
+
+  function applyEqPreset(key) {
+    const p = EQ_PRESETS[key] || EQ_PRESETS.flat;
+    try {
+      if (!eqWired && typeof audio !== 'undefined' && audio) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) {
+          eqCtx = new AC();
+          const src = eqCtx.createMediaElementSource(audio);
+          eqLow = eqCtx.createBiquadFilter(); eqLow.type = 'lowshelf'; eqLow.frequency.value = 180;
+          eqMid = eqCtx.createBiquadFilter(); eqMid.type = 'peaking'; eqMid.frequency.value = 1400; eqMid.Q.value = 1;
+          eqHigh = eqCtx.createBiquadFilter(); eqHigh.type = 'highshelf'; eqHigh.frequency.value = 4500;
+          src.connect(eqLow); eqLow.connect(eqMid); eqMid.connect(eqHigh); eqHigh.connect(eqCtx.destination);
+          eqWired = true;
+        }
+      }
+      if (eqCtx && eqCtx.state === 'suspended') eqCtx.resume();
+      if (eqLow && eqMid && eqHigh) {
+        eqLow.gain.value = p.low;
+        eqMid.gain.value = p.mid;
+        eqHigh.gain.value = p.high;
+      }
+    } catch {}
+    const lbl = document.getElementById('v96EqActiveLabel');
+    if (lbl) lbl.textContent = p.label;
+    document.querySelectorAll('#v96EqGrid [data-eq]').forEach(b => {
+      b.classList.toggle('btn-primary', b.dataset.eq === key);
+    });
+    localStorage.setItem('younis_v96_eq', key);
+  }
+
+  function wireEqualizer() {
+    const grid = document.getElementById('v96EqGrid');
+    if (!grid) return;
+    grid.querySelectorAll('[data-eq]').forEach(btn => {
+      btn.onclick = () => {
+        applyEqPreset(btn.dataset.eq);
+        showToast(`🎚️ معادل الصوت: ${EQ_PRESETS[btn.dataset.eq].label}`);
+      };
+    });
+    const saved = localStorage.getItem('younis_v96_eq');
+    if (saved && EQ_PRESETS[saved]) {
+      const lbl = document.getElementById('v96EqActiveLabel');
+      if (lbl) lbl.textContent = EQ_PRESETS[saved].label;
+      grid.querySelectorAll('[data-eq]').forEach(b => b.classList.toggle('btn-primary', b.dataset.eq === saved));
+    }
+  }
+
+  // 4. OLED Sleep Mode with Gentle 60s Fade-Out
+  let sleepEndTs = 0, sleepTickId = null, sleepOrigVol = 0.8;
+  function updateSleepClockAndTimer() {
+    const ov = document.getElementById('sleepOverlay');
+    const now = new Date();
+    const hh = String(now.getHours() % 12 || 12).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const clk = document.getElementById('sleepClock');
+    if (clk && ov && ov.classList.contains('open')) clk.textContent = `${hh}:${mm}`;
+
+    if (sleepEndTs > 0) {
+      const remSec = Math.max(0, Math.round((sleepEndTs - Date.now()) / 1000));
+      const stEl = document.getElementById('sleepTimerStatus');
+      if (remSec <= 0) {
+        sleepEndTs = 0;
+        if (typeof audio !== 'undefined' && audio) {
+          audio.pause();
+          audio.volume = sleepOrigVol;
+        }
+        if (typeof startAmbientSound === 'function') startAmbientSound('off');
+        if (stEl) stEl.textContent = '✅ تم إيقاف الصوت بهدوء — نوماً هنيئاً';
+        document.querySelectorAll('#sleepTimerBtns .v96-sleep-pill').forEach(b => b.classList.remove('active'));
+      } else {
+        const m = Math.floor(remSec / 60), s = remSec % 60;
+        if (stEl) stEl.textContent = `⏳ الإيقاف التدريجي بعد ${m}:${String(s).padStart(2, '0')}`;
+        // Smooth Fade-Out during final 60 seconds
+        if (remSec <= 60 && typeof audio !== 'undefined' && audio && !audio.paused) {
+          audio.volume = Math.max(0.02, sleepOrigVol * (remSec / 60));
+        }
+      }
+    }
+  }
+
+  function wireSleepMode() {
+    const openBtn = document.getElementById('npSleepBtn');
+    const closeBtn = document.getElementById('closeSleepBtn');
+    const ov = document.getElementById('sleepOverlay');
+    if (!ov) return;
+
+    if (openBtn) {
+      openBtn.onclick = () => {
+        if (typeof closeNowPlayingSheet === 'function') closeNowPlayingSheet();
+        ov.classList.add('open');
+        updateSleepClockAndTimer();
+      };
+    }
+    if (closeBtn) closeBtn.onclick = () => ov.classList.remove('open');
+
+    const pull = document.getElementById('sleepPullZone');
+    if (pull) pull.onclick = () => ov.classList.remove('open');
+
+    document.querySelectorAll('#sleepTimerBtns [data-smin]').forEach(btn => {
+      btn.onclick = () => {
+        const mins = Number(btn.dataset.smin);
+        document.querySelectorAll('#sleepTimerBtns .v96-sleep-pill').forEach(b => b.classList.toggle('active', b === btn && mins > 0));
+        if (mins > 0) {
+          sleepOrigVol = (typeof audio !== 'undefined' && audio) ? audio.volume : 0.8;
+          sleepEndTs = Date.now() + mins * 60000;
+          showToast(`😴 مؤقت النوم: ${mins} دقيقة مع خفض تدريجي للصوت`);
+        } else {
+          sleepEndTs = 0;
+          if (typeof audio !== 'undefined' && audio) audio.volume = sleepOrigVol;
+          const stEl = document.getElementById('sleepTimerStatus');
+          if (stEl) stEl.textContent = 'تم إيقاف مؤقت النوم';
+        }
+        updateSleepClockAndTimer();
+      };
+    });
+
+    const mulkBtn = document.getElementById('sleepPlayMulkBtn');
+    if (mulkBtn) {
+      mulkBtn.onclick = () => {
+        const st = typeof findStationById === 'function' ? findStationById('surah-al-mulk') : null;
+        if (st && typeof playStation === 'function') playStation(st);
+        else showToast('جاري تشغيل سورة الملك...');
+      };
+    }
+    const azkarBtn = document.getElementById('sleepOpenAzkarBtn');
+    if (azkarBtn) {
+      azkarBtn.onclick = () => {
+        ov.classList.remove('open');
+        const btn = document.getElementById('openAzkarBtn');
+        if (btn) btn.click();
+      };
+    }
+    const rainBtn = document.getElementById('sleepRainBtn');
+    if (rainBtn) rainBtn.onclick = () => { if (typeof startAmbientSound === 'function') startAmbientSound('rain'); showToast('🌧️ صوت المطر الهادئ'); };
+    const oceanBtn = document.getElementById('sleepOceanBtn');
+    if (oceanBtn) oceanBtn.onclick = () => { if (typeof startAmbientSound === 'function') startAmbientSound('ocean'); showToast('🌊 صوت البحر الهادئ'); };
+    const playBtn = document.getElementById('sleepPlayPauseBtn');
+    if (playBtn) playBtn.onclick = () => { if (typeof togglePlayPause === 'function') togglePlayPause(); };
+
+    if (!sleepTickId) sleepTickId = setInterval(updateSleepClockAndTimer, 1000);
+  }
+
+  // 5. Seasonal Ramadan Mode + 30-Juz Khatmah Checklist
+  function renderRamadanModal() {
+    const grid = document.getElementById('ramadanJuzGrid');
+    if (!grid) return;
+    const doneSet = new Set(loadJSON('younis_v96_ramadan_juz', []));
+    const badge = document.getElementById('ramadanKhatmahBadge');
+    const bar = document.getElementById('ramadanKhatmahBar');
+    if (badge) badge.textContent = `${doneSet.size} / 30`;
+    if (bar) bar.style.width = Math.round((doneSet.size / 30) * 100) + '%';
+
+    grid.innerHTML = Array.from({ length: 30 }, (_, i) => {
+      const n = i + 1;
+      const done = doneSet.has(n);
+      return `<button type="button" class="v96-juz-btn ${done ? 'done' : ''}" data-rjuz="${n}">${done ? '✓ ' : ''}ج ${n}</button>`;
+    }).join('');
+
+    grid.querySelectorAll('[data-rjuz]').forEach(btn => {
+      btn.onclick = () => {
+        const n = Number(btn.dataset.rjuz);
+        if (doneSet.has(n)) doneSet.delete(n);
+        else doneSet.add(n);
+        saveJSON('younis_v96_ramadan_juz', Array.from(doneSet));
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+        renderRamadanModal();
+      };
+    });
+
+    // Update Suhoor / Iftar times from loaded prayer timings
+    const timesLine = document.getElementById('ramadanTimesLine');
+    const cdEl = document.getElementById('ramadanCountdown');
+    if (state.prayerTimings && timesLine) {
+      const fajr = (state.prayerTimings.Fajr || '--').split(' ')[0];
+      const maghrib = (state.prayerTimings.Maghrib || '--').split(' ')[0];
+      timesLine.textContent = `السحور (الفجر): ${fajr}  •  الإفطار (المغرب): ${maghrib}`;
+    }
+    if (state.nextPrayerInfo && cdEl) {
+      const s = Math.max(0, state.nextPrayerInfo.remSec || 0);
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0');
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      cdEl.textContent = `${hh}:${mm}:${ss}`;
+      const lbl = document.getElementById('ramadanNextLabel');
+      if (lbl) lbl.textContent = `⏳ المتبقي على ${state.nextPrayerInfo.name || 'الصلاة القادمة'}`;
+    }
+  }
+
+  function wireRamadanMode() {
+    const btn = document.getElementById('npRamadanBtn');
+    const modal = document.getElementById('ramadanModal');
+    if (btn && modal) {
+      btn.onclick = () => {
+        if (typeof closeNowPlayingSheet === 'function') closeNowPlayingSheet();
+        renderRamadanModal();
+        modal.classList.add('open');
+      };
+    }
+  }
+
+  // 6. Auto-Compact Bottom Player on Scroll + Subtle Haptics
+  function wireScrollAndHaptics() {
+    let lastY = 0;
+    window.addEventListener('scroll', () => {
+      const pb = document.querySelector('.player-bar');
+      if (!pb) return;
+      const curY = window.scrollY || 0;
+      if (curY > 120 && curY > lastY + 12) pb.classList.add('v96-compact');
+      else if (curY < lastY - 12 || curY < 60) pb.classList.remove('v96-compact');
+      lastY = curY;
+    }, { passive: true });
+
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest('.mob-nav-btn, .play-main, .car-big-btn')) {
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+      }
+    }, { passive: true });
+  }
+
+  function bootV96() {
+    wireUniversalModalSwipe();
+    wireCarTasbihReset();
+    wireEqualizer();
+    wireSleepMode();
+    wireRamadanMode();
+    wireScrollAndHaptics();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootV96, 200), { once: true });
+  } else {
+    setTimeout(bootV96, 200);
   }
 })();
