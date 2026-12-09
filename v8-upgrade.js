@@ -124,10 +124,6 @@
         <div class="v8-home-col">
           <!-- Hero Prayer & Dual-Date Card -->
           <div class="v8-hero-prayer">
-            <div class="v8-hero-brand-row">
-              <img src="./icons/icon-192.png" alt="يونس راديو" />
-              <span>يونس راديو</span>
-            </div>
             <div class="v8-hero-dates-line">
               <span>${escapeHtml(weekday)}</span>
               ${hijri ? `<span class="v8-hero-dates-sep">•</span><span>${escapeHtml(hijri)}</span>` : ''}
@@ -577,24 +573,9 @@
     if (typeof prevHostCmd === 'function') prevHostCmd(cmd, value);
   };
 
-  // ==================== 8. Unified Clean App Boot (ALL v1..v8 Modules Ready!) ====================
-  function bootYounisRadioV81() {
-    try {
-      if (typeof window.initYounisRadio === 'function') {
-        window.initYounisRadio();
-      }
-    } catch (err) {
-      console.error('YounisRadio boot error:', err);
-    }
-    syncCityPills();
-    if (state.activeCategory === 'HOME') {
-      window.v8RenderHomeView();
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootYounisRadioV81, { once: true });
-  } else {
-    bootYounisRadioV81();
+  // ==================== 8. Initial Render on Home Screen ====================
+  syncCityPills();
+  if (state.activeCategory === 'HOME') {
+    window.v8RenderHomeView();
   }
 })();
