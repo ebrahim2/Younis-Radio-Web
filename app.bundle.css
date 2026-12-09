@@ -5544,3 +5544,250 @@ body.mushaf-true-fullscreen.mushaf-fs-hud-hidden .mushaf-fs-exit-fab { opacity: 
   flex-direction: column;
   gap: 8px;
 }
+
+
+/* ==================== v9.4 HOTFIX: Car Overflow Fix + Zero-Lag Desk/Car GPU + Swipe-Down Pull Handles ==================== */
+
+/* 1. Pull-Down Handle & Smooth Drag Transition for Car, Desk & Now Playing Sheet */
+.v94-pull-zone {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2px 0 6px;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.v94-pull-handle {
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border-active);
+  opacity: 0.85;
+}
+#carOverlay,
+#zenOverlay,
+#nowPlayingSheet {
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  will-change: transform;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+#carOverlay.v94-dragging,
+#zenOverlay.v94-dragging,
+#nowPlayingSheet.v94-dragging {
+  transition: none !important;
+}
+
+/* 2. Remove heavy backdrop-filter blur inside scrollable overlays to eliminate mobile GPU lag completely! */
+#carOverlay .car-hud-bar,
+#carOverlay .car-hero-deck,
+#carOverlay .car-station-box,
+#zenOverlay .zen-studio-bar,
+#zenOverlay .zen-bento-card,
+#zenOverlay .zen-now-playing {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22) !important;
+  contain: layout style;
+}
+
+/* 3. Strict 100% Width Lock for CAR MODE (Zero Horizontal Clipping on Any Phone Width!) */
+#carOverlay,
+#carOverlay * {
+  box-sizing: border-box;
+}
+#carOverlay {
+  padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) !important;
+  gap: 10px !important;
+}
+.car-hud-bar {
+  width: 100% !important;
+  max-width: 960px;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  border-radius: 18px !important;
+}
+.car-hud-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.car-hud-meta {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px !important;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.car-prayer-badge,
+.car-speed-pill {
+  font-size: 12px !important;
+  padding: 5px 10px !important;
+  white-space: nowrap;
+}
+.car-cockpit-grid {
+  width: 100% !important;
+  max-width: 960px;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important;
+  margin: 0 !important;
+}
+.car-hero-deck,
+.car-side-stack,
+.car-favs-panel,
+.car-tasbih-card,
+.car-vol-cockpit {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden;
+}
+.car-hero-deck {
+  padding: 14px 12px !important;
+  border-radius: 22px !important;
+  gap: 11px !important;
+}
+.car-hero-logo {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 15px !important;
+}
+.car-station-name {
+  font-size: clamp(18px, 4.6vw, 28px) !important;
+}
+.car-main-btns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.car-big-btn {
+  min-width: 0 !important;
+  min-height: 74px !important;
+  padding: 10px 6px !important;
+  border-radius: 18px !important;
+  font-size: 14.5px !important;
+}
+.car-vol-cockpit {
+  gap: 6px !important;
+  padding: 8px 10px !important;
+  border-radius: 16px !important;
+}
+.car-vol-btn {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  font-size: 18px !important;
+}
+.car-vol-cockpit input[type="range"] {
+  min-width: 0 !important;
+  width: 100%;
+}
+.car-tasbih-card {
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  gap: 8px !important;
+}
+.car-tasbih-num {
+  font-size: 24px !important;
+  min-width: 48px !important;
+  padding: 4px 10px !important;
+}
+.car-favs-panel {
+  padding: 12px !important;
+  border-radius: 18px !important;
+}
+.car-favs-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.car-fav-btn {
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 52px !important;
+  padding: 8px 9px !important;
+  font-size: 13px !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+@media (min-width: 820px) {
+  .car-cockpit-grid {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important;
+    margin: auto 0 !important;
+  }
+  .car-hud-bar {
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+  .car-hud-top-row { width: auto; gap: 14px; }
+  .car-hud-meta { width: auto; }
+}
+
+/* 4. Clean Non-Wrapping Desk Mode Topbar & Strict Width Lock */
+#zenOverlay,
+#zenOverlay * {
+  box-sizing: border-box;
+}
+#zenOverlay {
+  padding: max(10px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)) !important;
+  gap: 10px !important;
+}
+.zen-studio-bar {
+  width: 100% !important;
+  padding: 8px 12px !important;
+  border-radius: 16px !important;
+  flex-wrap: nowrap !important;
+}
+.zen-bar-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+}
+.zen-bar-tag {
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+.zen-wake-pill {
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .zen-wake-pill { display: none !important; }
+  .zen-bento-card { padding: 15px 13px !important; border-radius: 20px !important; }
+  .zen-amb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+.zen-bento-grid {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important;
+  margin: 0 !important;
+}
+.zen-bento-card,
+.zen-right-col,
+.zen-now-playing,
+.zen-quote-ticker {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+@media (min-width: 840px) {
+  .zen-bento-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) !important;
+    margin: auto 0 !important;
+  }
+}

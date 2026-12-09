@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v9.3';
+const APP_VERSION = 'v9.4';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -3863,7 +3863,7 @@ function startVisualizerLoop() {
     const miniHidden = document.body.classList.contains('v8-player-hidden');
     if (miniHidden && !sheetOpen && !zenOpen && !carOpen) return;
 
-    const minFrameMs = state.isPlaying ? 32 : 160;
+    const minFrameMs = state.isPlaying ? 48 : 220;
     if (nowTs - lastDrawTs < minFrameMs) return;
     lastDrawTs = nowTs;
 
@@ -10533,9 +10533,13 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     }
   };
 
+  let lastZenFavSig = '';
   function renderZenFavsStrip() {
     const strip = document.getElementById('zenFavsStrip');
     if (!strip || typeof getAllLocalStations !== 'function') return;
+    const sig = (state.favorites || []).join(',') + '|' + (state.currentStation ? state.currentStation.id : '');
+    if (sig === lastZenFavSig && strip.childElementCount > 0) return;
+    lastZenFavSig = sig;
     const allMap = new Map(getAllLocalStations().map(s => [s.id, s]));
     const favs = (state.favorites || []).map(id => allMap.get(id)).filter(Boolean).slice(0, 10);
     strip.innerHTML = '';
@@ -11986,3 +11990,118 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
   }
 })();
 ;
+
+/* ===== MODULE: v94-swipe-dismiss.js ===== */
+(function initV94SwipeDownDismiss() {
+  function attachSwipeDownDismiss(overlayId, pullZoneId, onDismiss) {
+    const el = document.getElementById(overlayId);
+    if (!el) return;
+    const pullZone = pullZoneId ? document.getElementById(pullZoneId) : null;
+
+    let startY = 0;
+    let startX = 0;
+    let currentDy = 0;
+    let tracking = false;
+    let fromPullHandle = false;
+
+    const resetVisual = () => {
+      el.classList.remove('v94-dragging');
+      el.style.removeProperty('transform');
+      el.style.removeProperty('opacity');
+    };
+
+    const onTouchStart = (e) => {
+      if (!el.classList.contains('open')) return;
+      if (e.touches.length !== 1) return;
+      const target = e.target;
+      // Never hijack volume sliders or interactive buttons unless dragging from pull handle
+      if (target && target.closest('input[type="range"], select, textarea')) return;
+
+      fromPullHandle = !!(pullZone && target && (pullZone.contains(target) || target.closest('.zen-studio-bar, .car-hud-bar, .np-header, .np-handle')));
+      if (!fromPullHandle && el.scrollTop > 4) return;
+
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      currentDy = 0;
+      tracking = true;
+    };
+
+    const onTouchMove = (e) => {
+      if (!tracking || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      const dx = e.touches[0].clientX - startX;
+
+      // Cancel if user is scrolling up or swiping sideways
+      if (dy <= 0 || (!fromPullHandle && Math.abs(dx) > Math.abs(dy) * 1.15)) {
+        if (currentDy > 0) resetVisual();
+        if (dy < -8) tracking = false;
+        currentDy = 0;
+        return;
+      }
+
+      // Only activate pull-down if scrolled to top or started on pull zone
+      if (!fromPullHandle && el.scrollTop > 4) {
+        tracking = false;
+        return;
+      }
+
+      if (dy > 10) {
+        currentDy = dy;
+        el.classList.add('v94-dragging');
+        const damped = dy > 160 ? 160 + (dy - 160) * 0.45 : dy;
+        el.style.transform = `translate3d(0, ${Math.round(damped)}px, 0)`;
+        el.style.opacity = String(Math.max(0.45, 1 - damped / 420));
+        if (e.cancelable) e.preventDefault();
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (!tracking) return;
+      tracking = false;
+      const pulled = currentDy;
+      currentDy = 0;
+
+      if (pulled >= 85) {
+        el.classList.remove('v94-dragging');
+        el.style.transform = 'translate3d(0, 100%, 0)';
+        el.style.opacity = '0';
+        setTimeout(() => {
+          onDismiss();
+          resetVisual();
+        }, 190);
+      } else {
+        resetVisual();
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', () => { tracking = false; currentDy = 0; resetVisual(); }, { passive: true });
+
+    if (pullZone) {
+      pullZone.onclick = () => onDismiss();
+    }
+  }
+
+  function wireAll() {
+    attachSwipeDownDismiss('carOverlay', 'carPullZone', () => {
+      const btn = document.getElementById('closeCarBtn');
+      if (btn) btn.click();
+    });
+    attachSwipeDownDismiss('zenOverlay', 'zenPullZone', () => {
+      const btn = document.getElementById('closeZenBtn');
+      if (btn) btn.click();
+    });
+    attachSwipeDownDismiss('nowPlayingSheet', 'npDragHandle', () => {
+      const btn = document.getElementById('closeNpSheetBtn');
+      if (btn) btn.click();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(wireAll, 150), { once: true });
+  } else {
+    setTimeout(wireAll, 150);
+  }
+})();
