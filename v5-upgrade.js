@@ -371,3 +371,206 @@
   setInterval(pushFullV5State, 1000);
   setTimeout(pushFullV5State, 500);
 })();
+
+// ==================== v6.0 Cloud Sync Stations + Khatmah Streak + Spotlight Search API + Android APK Bridge ====================
+(function initV51Extensions() {
+  const V51_KEYS = {
+    STREAK: 'younis_v51_streak',
+    CLOUD_CACHE: 'younis_v51_cloud_stations'
+  };
+
+  const CLOUD_ENDPOINTS = [
+    'https://raw.githubusercontent.com/ebrahim2/Younis-Radio-Desktop/main/stations-live.json',
+    'https://raw.githubusercontent.com/ebrahim2/Younis-Radio-Web/main/stations-live.json'
+  ];
+
+  let streakData = loadJSON(V51_KEYS.STREAK, { goalDays: 30, streakDays: 0, lastActiveDay: '', todayDone: 0 });
+
+  function getYesterdayKey() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function renderStreakUI() {
+    const t = todayKey();
+    if (streakData.lastActiveDay && streakData.lastActiveDay !== t && streakData.lastActiveDay !== getYesterdayKey()) {
+      streakData.streakDays = 0;
+    }
+    if (streakData.lastActiveDay !== t) {
+      streakData.todayDone = 0;
+    }
+    const perDay = Math.max(1, Math.ceil(114 / Number(streakData.goalDays || 30)));
+    const wirdEl = document.getElementById('khatmahWirdTxt');
+    const pillEl = document.getElementById('khatmahStreakPill');
+    const selEl = document.getElementById('khatmahGoalDaysSelect');
+    if (wirdEl) wirdEl.textContent = `🎯 ورد اليوم المقترح: ${streakData.todayDone} / ${perDay} سور`;
+    if (pillEl) pillEl.textContent = `🔥 ${streakData.streakDays} يوم متواصل`;
+    if (selEl) selEl.value = String(streakData.goalDays || 30);
+  }
+
+  function recordDailyWirdProgress() {
+    const t = todayKey();
+    if (streakData.lastActiveDay !== t) {
+      if (streakData.lastActiveDay === getYesterdayKey()) streakData.streakDays++;
+      else streakData.streakDays = Math.max(1, streakData.streakDays || 1);
+      streakData.lastActiveDay = t;
+      streakData.todayDone = 1;
+    } else {
+      streakData.todayDone = (streakData.todayDone || 0) + 1;
+    }
+    saveJSON(V51_KEYS.STREAK, streakData);
+    renderStreakUI();
+  }
+
+  const goalSel = document.getElementById('khatmahGoalDaysSelect');
+  if (goalSel) {
+    goalSel.onchange = (e) => {
+      streakData.goalDays = Number(e.target.value || 30);
+      saveJSON(V51_KEYS.STREAK, streakData);
+      renderStreakUI();
+    };
+  }
+
+  const origMarkDone = window.v4MarkSurahCompleted;
+  if (typeof origMarkDone === 'function') {
+    window.v4MarkSurahCompleted = function v51WrappedMark(surahNum, silent) {
+      origMarkDone(surahNum, silent);
+      recordDailyWirdProgress();
+    };
+  }
+
+  // Cloud Sync Stations: silently updates broken URLs or adds newly published stations from GitHub without reinstalling!
+  function applyCloudStationsData(data) {
+    if (!data || typeof data !== 'object') return 0;
+    let changed = 0;
+    if (data.urlFixes && typeof data.urlFixes === 'object') {
+      Object.entries(data.urlFixes).forEach(([id, newUrl]) => {
+        if (typeof newUrl === 'string' && newUrl.startsWith('https://') && state.urlOverrides[id] !== newUrl) {
+          state.urlOverrides[id] = newUrl;
+          changed++;
+        }
+      });
+      if (changed > 0) saveJSON(STORAGE_KEYS.URL_OVERRIDES, state.urlOverrides);
+    }
+    if (Array.isArray(data.extraStations)) {
+      const existingIds = new Set(BUILTIN_STATIONS.map(s => s.id));
+      data.extraStations.forEach(st => {
+        if (st && st.id && st.name && st.url && !existingIds.has(st.id)) {
+          BUILTIN_STATIONS.push(st);
+          existingIds.add(st.id);
+          changed++;
+        }
+      });
+    }
+    if (changed > 0) {
+      renderNavAndTabs();
+      renderStations();
+    }
+    return changed;
+  }
+
+  async function syncCloudStations() {
+    const cached = loadJSON(V51_KEYS.CLOUD_CACHE, null);
+    if (cached) applyCloudStationsData(cached);
+
+    for (const url of CLOUD_ENDPOINTS) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        const res = await fetch(`${url}?t=${Date.now()}`, { signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          const json = await res.json();
+          saveJSON(V51_KEYS.CLOUD_CACHE, json);
+          const count = applyCloudStationsData(json);
+          if (count > 0) {
+            showToast(`☁️ تم تحديث ${count} محطة عن بُعد تلقائياً`, { icon: '☁️', tag: 'تحديث المحطات' });
+          }
+          break;
+        }
+      } catch {}
+    }
+  }
+
+  // Spotlight Quick Search API for Windows Desktop (Ctrl + Alt + K) & Android
+  function getAllSearchableCatalog() {
+    const list = getAllLocalStations().slice(0, 220).map(s => ({
+      id: s.id,
+      name: s.name,
+      norm: normalizeArabic(s.name + ' ' + (s.group || '')),
+      group: s.group || '',
+      emoji: getStationVisualMeta(s).emoji,
+      hasSurahs: !!s.surahs
+    }));
+    return list;
+  }
+
+  // Push catalog once to WebView2 host for instant 0ms Spotlight filtering
+  function pushCatalogToHost() {
+    if (window.chrome && window.chrome.webview) {
+      try {
+        window.chrome.webview.postMessage({
+          type: 'catalog',
+          payload: {
+            stations: getAllSearchableCatalog(),
+            streakDays: streakData.streakDays || 0
+          }
+        });
+      } catch {}
+    }
+  }
+
+  // Handle Spotlight play commands & Surah direct play (e.g. "سورة الكهف")
+  function handleV51HostMsg(cmd, value) {
+    if (cmd === 'playQuery' && value) {
+      const q = normalizeArabic(String(value));
+      // Check if user searched for a Surah name!
+      const surahIdx = SURAH_NAMES.findIndex(sn => normalizeArabic(sn) === q || normalizeArabic('سورة ' + sn) === q);
+      if (surahIdx >= 0) {
+        const reciter = (state.currentStation && state.currentStation.surahs)
+          ? state.currentStation
+          : (findStationById('maher') || getAllLocalStations().find(s => s.surahs));
+        if (reciter) {
+          playSurah(reciter, surahIdx + 1);
+          return true;
+        }
+      }
+      const match = getAllLocalStations().find(s => normalizeArabic(s.name).includes(q));
+      if (match) {
+        playStation(match);
+        return true;
+      }
+    }
+    if (cmd === 'requestCatalog') {
+      pushCatalogToHost();
+      return true;
+    }
+    return false;
+  }
+
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.cmd) handleV51HostMsg(ev.data.cmd, ev.data.value);
+    });
+    setTimeout(pushCatalogToHost, 1200);
+    setTimeout(pushCatalogToHost, 4000);
+  }
+
+  // Android Native APK Enhancements (hide Windows download links, expose Floating Bubble button!)
+  if (window.AndroidBridge) {
+    document.querySelectorAll('a[href*="Younis-Island-Windows.zip"], #windowsInstallCard, #diLaunchPipStealthBtn').forEach(el => {
+      el.style.display = 'none';
+    });
+    const bubbleBtn = document.getElementById('androidFloatingBubbleBtn');
+    if (bubbleBtn) {
+      bubbleBtn.style.display = 'inline-flex';
+      bubbleBtn.onclick = () => {
+        try { window.AndroidBridge.toggleFloatingBubble(); } catch {}
+      };
+    }
+  }
+
+  renderStreakUI();
+  setTimeout(syncCloudStations, 2500);
+})();

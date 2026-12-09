@@ -1,7 +1,7 @@
-// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v5.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
+// يونس راديو — المنطق البرمجي الرئيسي (الإصدار v6.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v5.0';
+const APP_VERSION = 'v6.0';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -32,6 +32,7 @@ const ADHAN_AUDIO_URLS = [
 
 const CATEGORY_META = [
   { id: 'ALL', label: 'الكل (مقسّم حسب النوع)', short: 'الكل', icon: '📻', styleClass: '' },
+  { id: 'MY_DAY', label: 'يومي الإيماني (الخطة والمناسبات)', short: 'يومي', icon: '🌙', styleClass: 'cat-azkar' },
   { id: 'FAVS', label: 'المفضلة', short: 'المفضلة', icon: '⭐', styleClass: '' },
   { id: 'PLAYLISTS', label: 'قوائمي المخصصة', short: 'قوائمي', icon: '📂', styleClass: '' },
   { id: 'PODCASTS', label: 'البودكاست العربي', short: 'بودكاست', icon: '🎧', styleClass: 'cat-music' },
@@ -232,6 +233,7 @@ function findStationById(id) {
 }
 
 const THEME_META_COLORS = {
+  nabawi: '#0f766e',
   dark: '#10b981',
   oled: '#000000',
   ramadan: '#f59e0b',
@@ -305,6 +307,7 @@ function renderNavAndTabs() {
   CATEGORY_META.forEach(cat => {
     let count = '';
     if (cat.id === 'ALL') count = all.length;
+    else if (cat.id === 'MY_DAY') count = (window.v6GetMyDayBadge ? window.v6GetMyDayBadge() : '✨');
     else if (cat.id === 'FAVS') count = state.favorites.length;
     else if (cat.id === 'RECENT') count = state.recentIds.length;
     else if (cat.id === 'CUSTOM') count = state.customStations.length;
@@ -496,8 +499,16 @@ function renderStations() {
   directoryPanel.style.display = state.activeCategory === 'DIRECTORY' ? 'block' : 'none';
   const plPanel = document.getElementById('playlistsPanel');
   const podPanel = document.getElementById('podcastsPanel');
+  const myDayPanel = document.getElementById('myDayPanel');
   if (plPanel) plPanel.classList.toggle('visible', state.activeCategory === 'PLAYLISTS');
   if (podPanel) podPanel.classList.toggle('visible', state.activeCategory === 'PODCASTS');
+  if (myDayPanel) myDayPanel.classList.toggle('visible', state.activeCategory === 'MY_DAY');
+  stationsContainer.style.display = state.activeCategory === 'MY_DAY' ? 'none' : '';
+  if (state.activeCategory === 'MY_DAY') {
+    healthCheckBtn.style.display = 'none';
+    if (window.v6RenderMyDayView) window.v6RenderMyDayView();
+    return;
+  }
   if (window.v4RenderSpeedDial) window.v4RenderSpeedDial();
   if (state.activeCategory === 'PLAYLISTS' && window.v4RenderPlaylistsBar) window.v4RenderPlaylistsBar();
   if (state.activeCategory === 'PODCASTS') {
@@ -3181,7 +3192,7 @@ document.getElementById('topInstallBtn').onclick = () => {
 // ==================== Unified App Initializer (invoked after v4-features.js loads) ====================
 window.initYounisRadio = function initYounisRadio() {
   if (window.v4InitBeforeRender) window.v4InitBeforeRender();
-  setTheme(loadJSON(STORAGE_KEYS.THEME, 'dark'));
+  setTheme(loadJSON(STORAGE_KEYS.THEME, 'nabawi'));
   setupSmartBanner();
   renderNavAndTabs();
   renderStations();
