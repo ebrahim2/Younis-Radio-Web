@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v9.4';
+const APP_VERSION = 'v9.5';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -2287,14 +2287,8 @@ function renderPrayerGridCells(nextKey) {
 
 function updatePrayerUI() {
   if (window.v4CheckRadioAlarm) window.v4CheckRadioAlarm();
-  // Update Zen clock even if prayer timings not loaded yet
   const now = new Date();
-  if (document.getElementById('zenOverlay').classList.contains('open')) {
-    const h = String(now.getHours() % 12 || 12).padStart(2, '0');
-    const m = String(now.getMinutes()).padStart(2, '0');
-    const s = String(now.getSeconds()).padStart(2, '0');
-    document.getElementById('zenClock').textContent = `${h}:${m}:${s}`;
-  }
+  // Clock rendering for Desk & Car modes is handled exclusively by updateCockpitClocks() (zero flicker!)
 
   // Track listening stats once per second while playing
   if (state.isPlaying && state.currentStation) {
@@ -2964,6 +2958,7 @@ document.getElementById('openZenBtn').onclick = () => {
   setMenuOpen(false);
   syncOverlayUI();
   document.getElementById('zenOverlay').classList.add('open');
+  if (window.v95UpdateCockpitClocks) window.v95UpdateCockpitClocks();
   updatePrayerUI();
   requestWakeLock(true);
 };
@@ -2976,6 +2971,7 @@ document.getElementById('openCarBtn').onclick = () => {
   setMenuOpen(false);
   syncOverlayUI();
   document.getElementById('carOverlay').classList.add('open');
+  if (window.v95UpdateCockpitClocks) window.v95UpdateCockpitClocks();
   requestWakeLock(true);
 };
 document.getElementById('closeCarBtn').onclick = () => { document.getElementById('carOverlay').classList.remove('open'); releaseWakeLockIfAuto(); };
@@ -6517,6 +6513,14 @@ window.initYounisRadio = function initYounisRadio() {
       diBtn.classList.toggle('rec-active-btn', v5.isRecording);
       diBtn.textContent = v5.isRecording ? `⏹ ${dur}` : '🔴 تسجيل';
     }
+    ['npRecBtn', 'zenRecBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) {
+        b.classList.toggle('rec-active-btn', v5.isRecording);
+        b.textContent = v5.isRecording ? `⏹ ${dur}` : '🔴 تسجيل';
+        b.title = v5.isRecording ? 'إيقاف التسجيل وحفظ المقطع الصوتي' : 'تسجيل مقطع من التلاوة أو الإذاعة';
+      }
+    });
   }
 
   function saveRecordedBlob(chunks, mimeType, ext) {
@@ -6728,6 +6732,10 @@ window.initYounisRadio = function initYounisRadio() {
 
   const playerRecBtn = document.getElementById('playerRecBtn');
   if (playerRecBtn) playerRecBtn.onclick = () => window.v5ToggleRecording();
+  ['npRecBtn', 'zenRecBtn'].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.onclick = () => window.v5ToggleRecording();
+  });
 
   function buildV5Payload() {
     const st = state.currentStation;
@@ -10763,6 +10771,8 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     renderPomoUI();
     refreshZenQuote();
     window.v91SyncProModes();
+    window.v95UpdateCockpitClocks = updateCockpitClocks;
+    updateCockpitClocks();
     setInterval(updateCockpitClocks, 1000);
   }
 
