@@ -1,7 +1,7 @@
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v8.3';
+const APP_VERSION = 'v9.0';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -25,10 +25,14 @@ const RADIO_API_MIRRORS = [
   'https://fi1.api.radio-browser.info'
 ];
 
-const ADHAN_AUDIO_URLS = [
-  'https://cdn.aladhan.com/audio/adhans/a1.mp3',
-  'https://www.islamcan.com/audio/adhan/azan1.mp3'
-];
+const MUEZZIN_OPTIONS = {
+  makkah: { label: '🕋 أذان الحرم المكي', urls: ['https://cdn.aladhan.com/audio/adhans/a1.mp3', 'https://www.islamcan.com/audio/adhan/azan1.mp3'] },
+  madinah: { label: '🕌 أذان المسجد النبوي', urls: ['https://cdn.aladhan.com/audio/adhans/a2.mp3', 'https://www.islamcan.com/audio/adhan/azan2.mp3'] },
+  aqsa: { label: '🇵🇸 أذان المسجد الأقصى', urls: ['https://cdn.aladhan.com/audio/adhans/a3.mp3', 'https://www.islamcan.com/audio/adhan/azan3.mp3'] },
+  refaat: { label: '🎙️ أذان الشيخ محمد رفعت', urls: ['https://www.islamcan.com/audio/adhan/azan12.mp3', 'https://cdn.aladhan.com/audio/adhans/a1.mp3'] },
+  chime: { label: '🔔 نغمة تنبيه هادئة فقط', urls: [] }
+};
+const ADHAN_AUDIO_URLS = MUEZZIN_OPTIONS.makkah.urls;
 
 const CATEGORY_META = [
   { id: 'HOME', label: 'الرئيسية', short: 'الرئيسية', icon: '🏠', styleClass: '' },
@@ -1349,18 +1353,31 @@ function playGentleChime() {
 }
 
 function triggerAdhanAudio() {
+  const mKey = (state.prayerCfg && state.prayerCfg.adhanReciter) || 'makkah';
+  const entry = MUEZZIN_OPTIONS[mKey] || MUEZZIN_OPTIONS.makkah;
+  const urls = entry.urls || [];
   let idx = 0;
   const tryPlay = () => {
-    if (idx >= ADHAN_AUDIO_URLS.length) {
+    if (idx >= urls.length) {
       playGentleChime();
       return;
     }
-    adhanAudio.src = ADHAN_AUDIO_URLS[idx++];
+    adhanAudio.src = urls[idx++];
     adhanAudio.volume = state.targetVolume;
     adhanAudio.play().catch(tryPlay);
   };
   tryPlay();
 }
+window.v9TestAdhanAudio = function v9TestAdhanAudio() {
+  if (!adhanAudio.paused) {
+    adhanAudio.pause();
+    adhanAudio.currentTime = 0;
+    showToast('تم إيقاف تجربة الأذان');
+    return;
+  }
+  triggerAdhanAudio();
+  showToast('🔊 جاري تجربة صوت الأذان المختار (اضغط مرة أخرى للإيقاف)');
+};
 
 async function loadPrayerTimes() {
   const pill = document.getElementById('nextPrayerPill');
@@ -1393,6 +1410,7 @@ async function loadPrayerTimes() {
     try { gregToday = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()); } catch {}
     document.getElementById('prayerDateText').textContent = hijriText;
     document.getElementById('zenDate').textContent = gregToday ? `${hijriText}  •  ${gregToday}` : hijriText;
+    if (window.v9ApplyAutoPrayerTheme) window.v9ApplyAutoPrayerTheme();
     if (window.v8RenderHomeView && state.activeCategory === 'HOME') window.v8RenderHomeView();
     updatePrayerUI();
   } catch {
@@ -1906,6 +1924,19 @@ playAdhanAudioToggle.onchange = () => {
   saveJSON(STORAGE_KEYS.PRAYER_CFG, state.prayerCfg);
   showToast(playAdhanAudioToggle.checked ? 'سيتم تشغيل صوت الأذان عند دخول الوقت 🔊' : 'تم إيقاف صوت الأذان التلقائي');
 };
+const adhanReciterSel = document.getElementById('adhanReciterSelect');
+if (adhanReciterSel) {
+  adhanReciterSel.value = state.prayerCfg.adhanReciter || 'makkah';
+  adhanReciterSel.onchange = () => {
+    state.prayerCfg.adhanReciter = adhanReciterSel.value;
+    saveJSON(STORAGE_KEYS.PRAYER_CFG, state.prayerCfg);
+    showToast('تم حفظ صوت المؤذن المختار ✅');
+  };
+}
+const testAdhanBtn = document.getElementById('testAdhanBtn');
+if (testAdhanBtn) {
+  testAdhanBtn.onclick = () => { if (window.v9TestAdhanAudio) window.v9TestAdhanAudio(); };
+}
 
 resumeAfterSelect.onchange = () => {
   state.prayerCfg.resumeAfterMin = Number(resumeAfterSelect.value);
@@ -3270,7 +3301,10 @@ document.getElementById('mobileBottomNav').addEventListener('click', (e) => {
 // Install Guide Modal Triggers
 const openInstallModal = () => {
   setMenuOpen(false);
-  document.getElementById('installModal').classList.add('open');
+  const m = document.getElementById('installModal');
+  m.classList.add('open');
+  const mb = m.querySelector('.modal-body');
+  if (mb) mb.scrollTop = 0;
 };
 document.getElementById('openInstallGuideBtn').onclick = openInstallModal;
 document.getElementById('topInstallBtn').onclick = () => {

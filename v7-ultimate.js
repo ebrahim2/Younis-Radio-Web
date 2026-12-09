@@ -58,62 +58,9 @@
     ]}
   ];
 
-  // Authentic Raqaiq Quotes from Salaf (Offline Built-in)
-  const RAQAIQ_QUOTES = [
-    { id: 'rq1', cat: 'الوقت والعمر', author: 'الحسن البصري رحمه الله', text: 'يا ابن آدم، إنما أنت أيام، كلما ذهب يوم ذهب بعضك.', src: 'الزهد لابن المبارك' },
-    { id: 'rq2', cat: 'الوقت والعمر', author: 'الحسن البصري رحمه الله', text: 'ابن آدم، أنت تموت وحدك، وتدخل القبر وحدك، وتُبعث وحدك، وتُحاسب وحدك؛ أنت ابن آدم المعنيّ وإياك يُراد.', src: 'حلية الأولياء لأبي نعيم' },
-    { id: 'rq3', cat: 'الزهد والرضا', author: 'الحسن البصري رحمه الله', text: 'فضح الموتُ الدنيا فلم يترك فيها لذي لبٍّ فرحاً.', src: 'الزهد لابن أبي الدنيا' },
-    { id: 'rq4', cat: 'الزهد والرضا', author: 'الحسن البصري رحمه الله', text: 'إذا رأيت الرجل ينافسك في الدنيا فنافسه في الآخرة.', src: 'حلية الأولياء' },
-    { id: 'rq5', cat: 'الإخلاص والنية', author: 'عبد الله بن المبارك رحمه الله', text: 'ربّ عملٍ صغيرٍ تعظّمه النية، وربّ عملٍ كبيرٍ تصغّره النية.', src: 'جامع العلوم والحكم' },
-    { id: 'rq6', cat: 'الإخلاص والنية', author: 'سفيان الثوري رحمه الله', text: 'ما عالجتُ شيئاً أشدّ عليَّ من نيتي؛ إنها تتقلّب عليّ.', src: 'تذكرة السامع والمتكلم' },
-    { id: 'rq7', cat: 'الإخلاص والنية', author: 'مطرف بن عبد الله رحمه الله', text: 'صلاح القلب بصلاح العمل، وصلاح العمل بصلاح النية.', src: 'حلية الأولياء' },
-    { id: 'rq8', cat: 'التوبة والإنابة', author: 'الفضيل بن عياض رحمه الله', text: 'بقدر ما يصغر الذنب عندك يعظم عند الله، وبقدر ما يعظم عندك يصغر عند الله.', src: 'سير أعلام النبلاء' },
-    { id: 'rq9', cat: 'التوبة والإنابة', author: 'ابن القيم رحمه الله', text: 'لو نفع العلم بلا عمل لما ذمّ الله أحبار أهل الكتاب، ولو نفع العمل بلا إخلاص لما ذمّ المنافقين.', src: 'الفوائد لابن القيم' },
-    { id: 'rq10', cat: 'الزهد والرضا', author: 'أبو حازم سلمة بن دينار رحمه الله', text: 'انظر إلى الذي تحب أن يكون معك في الآخرة فقدّمه اليوم، وانظر إلى الذي تكره أن يكون معك فاتركه اليوم.', src: 'صفة الصفوة' },
-    { id: 'rq11', cat: 'الزهد والرضا', author: 'عون بن عبد الله رحمه الله', text: 'الدنيا والآخرة في قلب ابن آدم ككفّتي الميزان؛ ترجح إحداهما بالأخرى.', src: 'حلية الأولياء' },
-    { id: 'rq12', cat: 'العلم والعمل', author: 'الحسن البصري رحمه الله', text: 'كان الرجل يطلب العلم فلا يلبث أن يُرى ذلك في تخشّعه وهديه ولسانه وبصره.', src: 'سنن الدارمي' },
-    { id: 'rq13', cat: 'الخوف والرجاء', author: 'عمر بن عبد العزيز رحمه الله', text: 'إن الليل والنهار يعملان فيك، فاعمل فيهما.', src: 'سير أعلام النبلاء' },
-    { id: 'rq14', cat: 'الخوف والرجاء', author: 'ابن تيمية رحمه الله', text: 'إن في الدنيا جنةً من لم يدخلها لا يدخل جنة الآخرة: وهي معرفة الله ومحبته والأنس بذكره.', src: 'الوابل الصيب' },
-    { id: 'rq15', cat: 'الوقت والعمر', author: 'الإمام الشافعي رحمه الله', text: 'الوقت كالسيف فإن لم تقطعه قطعك، ونفسك إن لم تشغلها بالحق شغلتك بالباطل.', src: 'الجواب الكافي' },
-    { id: 'rq16', cat: 'الإخلاص والنية', author: 'مالك بن دينار رحمه الله', text: 'خرج أهل الدنيا من الدنيا ولم يذوقوا أطيب ما فيها، قيل: وما أطيب ما فيها؟ قال: معرفة الله تعالى.', src: 'حلية الأولياء' },
-    { id: 'rq17', cat: 'التوبة والإنابة', author: 'يحيى بن معاذ رحمه الله', text: 'القلوب كالقدور تغلي بما فيها، وألسنتها مغارفها، فانظر إلى الرجل حين يتكلم فإن لسانه يغترف لك مما في قلبه.', src: 'حلية الأولياء' },
-    { id: 'rq18', cat: 'الزهد والرضا', author: 'إبراهيم بن أدهم رحمه الله', text: 'لو علم الملوك وأبناء الملوك ما نحن فيه من النعيم والسرور لجالدونا عليه بالسيوف.', src: 'حلية الأولياء' },
-    { id: 'rq19', cat: 'الخوف والرجاء', author: 'ابن القيم رحمه الله', text: 'لا يزال العبد يعاني الطاعة ويألفها ويحبها ويؤثرها حتى يرسل الله سبحانه برحمته عليه الملائكة تؤزه إليها أزّاً.', src: 'الداء والدواء' },
-    { id: 'rq20', cat: 'التوبة والإنابة', author: 'وهب بن منبه رحمه الله', text: 'احفظوا عني ثلاثاً: إياكم وهوىً متّبعاً، وقرينَ سوء، وإعجابَ المرء بنفسه.', src: 'سير أعلام النبلاء' }
-  ];
-
-  // Built-in Offline Authentic Hadith Collection (الأربعون النووية + الأحاديث القدسية)
-  const BUILTIN_HADITHS = [
-    { id: 'h-n1', book: 'nawawi', bookAr: 'الأربعون النووية', num: 1, grade: 'متفق عليه', gradeKey: 'muttafaq', narrator: 'عمر بن الخطاب رضي الله عنه', text: 'إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله، ومن كانت هجرته لدنيا يصيبها أو امرأة ينكحها فهجرته إلى ما هاجر إليه.' },
-    { id: 'h-n2', book: 'nawawi', bookAr: 'الأربعون النووية', num: 3, grade: 'متفق عليه', gradeKey: 'muttafaq', narrator: 'عبد الله بن عمر رضي الله عنهما', text: 'بني الإسلام على خمس: شهادة أن لا إله إلا الله وأن محمداً رسول الله، وإقام الصلاة، وإيتاء الزكاة، وحج البيت، وصوم رمضان.' },
-    { id: 'h-n3', book: 'nawawi', bookAr: 'الأربعون النووية', num: 7, grade: 'صحيح', gradeKey: 'sahih', narrator: 'تميم الداري رضي الله عنه', text: 'الدين النصيحة. قلنا: لمن؟ قال: لله، ولكتابه، ولرسوله، ولأئمة المسلمين وعامتهم.' },
-    { id: 'h-n4', book: 'nawawi', bookAr: 'الأربعون النووية', num: 12, grade: 'حسن', gradeKey: 'hasan', narrator: 'أبو هريرة رضي الله عنه', text: 'من حسن إسلام المرء تركه ما لا يعنيه.' },
-    { id: 'h-n5', book: 'nawawi', bookAr: 'الأربعون النووية', num: 13, grade: 'متفق عليه', gradeKey: 'muttafaq', narrator: 'أنس بن مالك رضي الله عنه', text: 'لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه.' },
-    { id: 'h-n6', book: 'nawawi', bookAr: 'الأربعون النووية', num: 15, grade: 'متفق عليه', gradeKey: 'muttafaq', narrator: 'أبو هريرة رضي الله عنه', text: 'من كان يؤمن بالله واليوم الآخر فليقل خيراً أو ليصمت، ومن كان يؤمن بالله واليوم الآخر فليكرم جاره، ومن كان يؤمن بالله واليوم الآخر فليكرم ضيفه.' },
-    { id: 'h-n7', book: 'nawawi', bookAr: 'الأربعون النووية', num: 16, grade: 'صحيح', gradeKey: 'sahih', narrator: 'أبو هريرة رضي الله عنه', text: 'أن رجلاً قال للنبي ﷺ: أوصني. قال: لا تغضب، فردد مراراً، قال: لا تغضب.' },
-    { id: 'h-n8', book: 'nawawi', bookAr: 'الأربعون النووية', num: 18, grade: 'حسن', gradeKey: 'hasan', narrator: 'أبو ذر ومعاذ رضي الله عنهما', text: 'اتق الله حيثما كنت، وأتبع السيئة الحسنة تمحها، وخالق الناس بخلق حسن.' },
-    { id: 'h-n9', book: 'nawawi', bookAr: 'الأربعون النووية', num: 19, grade: 'حسن', gradeKey: 'hasan', narrator: 'ابن عباس رضي الله عنهما', text: 'احفظ الله يحفظك، احفظ الله تجده تجاهك، إذا سألت فاسأل الله، وإذا استعنت فاستعن بالله.' },
-    { id: 'h-n10', book: 'nawawi', bookAr: 'الأربعون النووية', num: 23, grade: 'صحيح', gradeKey: 'sahih', narrator: 'أبو مالك الأشعري رضي الله عنه', text: 'الطهور شطر الإيمان، والحمد لله تملأ الميزان، وسبحان الله والحمد لله تملآن ما بين السماوات والأرض، والصلاة نور، والصدقة برهان، والصبر ضياء.' },
-    { id: 'h-n11', book: 'nawawi', bookAr: 'الأربعون النووية', num: 27, grade: 'صحيح', gradeKey: 'sahih', narrator: 'النواس بن سمعان رضي الله عنه', text: 'البر حسن الخلق، والإثم ما حاك في نفسك وكرهت أن يطلع عليه الناس.' },
-    { id: 'h-n12', book: 'nawawi', bookAr: 'الأربعون النووية', num: 36, grade: 'صحيح', gradeKey: 'sahih', narrator: 'أبو هريرة رضي الله عنه', text: 'من نفّس عن مؤمن كربة من كرب الدنيا نفّس الله عنه كربة من كرب يوم القيامة، ومن يسّر على معسر يسّر الله عليه في الدنيا والآخرة.' },
-    { id: 'h-q1', book: 'qudsi', bookAr: 'الأحاديث القدسية', num: 1, grade: 'متفق عليه', gradeKey: 'muttafaq', narrator: 'أبو هريرة رضي الله عنه', text: 'يقول الله تعالى: أنا عند ظن عبدي بي، وأنا معه إذا ذكرني، فإن ذكرني في نفسه ذكرته في نفسي، وإن ذكرني في ملإ ذكرته في ملإ خير منهم، وإن تقرب إلي شبراً تقربت إليه ذراعاً.' },
-    { id: 'h-q2', book: 'qudsi', bookAr: 'الأحاديث القدسية', num: 2, grade: 'صحيح', gradeKey: 'sahih', narrator: 'أبو ذر الغفاري رضي الله عنه', text: 'يا عبادي إني حرمت الظلم على نفسي وجعلته بينكم محرماً فلا تظالموا، يا عبادي كلكم ضال إلا من هديته فاستهدوني أهدكم.' },
-    { id: 'h-q3', book: 'qudsi', bookAr: 'الأحاديث القدسية', num: 3, grade: 'متفق عليه', gradeKey: 'muttafaq', narrator: 'أبو هريرة رضي الله عنه', text: 'لما قضى الله الخلق كتب في كتابه فهو عنده فوق العرش: إن رحمتي غلبت غضبي.' },
-    { id: 'h-q4', book: 'qudsi', bookAr: 'الأحاديث القدسية', num: 4, grade: 'صحيح', gradeKey: 'sahih', narrator: 'أنس بن مالك رضي الله عنه', text: 'يا ابن آدم إنك ما دعوتني ورجوتني غفرت لك على ما كان فيك ولا أبالي، يا ابن آدم لو بلغت ذنوبك عنان السماء ثم استغفرتني غفرت لك ولا أبالي.' },
-    { id: 'h-q5', book: 'qudsi', bookAr: 'الأحاديث القدسية', num: 5, grade: 'صحيح', gradeKey: 'sahih', narrator: 'أبو هريرة رضي الله عنه', text: 'من عادى لي ولياً فقد آذنته بالحرب، وما تقرب إلي عبدي بشيء أحب إلي مما افترضت عليه، وما يزال عبدي يتقرب إلي بالنوافل حتى أحبه.' },
-    { id: 'h-q6', book: 'qudsi', bookAr: 'الأحاديث القدسية', num: 6, grade: 'متفق عليه', gradeKey: 'muttafaq', narrator: 'أبو هريرة رضي الله عنه', text: 'كل عمل ابن آدم له إلا الصيام فإنه لي وأنا أجزي به.' }
-  ];
-
-  // On-Demand Downloadable Major Hadith Books (Cached Offline in Cache API!)
-  const ONLINE_HADITH_BOOKS = [
-    { id: 'bukhari', name: 'صحيح البخاري', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.min.json', defaultGrade: 'صحيح', gradeKey: 'sahih' },
-    { id: 'muslim', name: 'صحيح مسلم', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.min.json', defaultGrade: 'صحيح', gradeKey: 'sahih' },
-    { id: 'abudawud', name: 'سنن أبي داود', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-abudawud.min.json', defaultGrade: 'حسن', gradeKey: 'hasan' },
-    { id: 'tirmidhi', name: 'جامع الترمذي', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-tirmidhi.min.json', defaultGrade: 'حسن', gradeKey: 'hasan' },
-    { id: 'nasai', name: 'سنن النسائي', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-nasai.min.json', defaultGrade: 'صحيح', gradeKey: 'sahih' },
-    { id: 'ibnmajah', name: 'سنن ابن ماجه', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-ibnmajah.min.json', defaultGrade: 'حسن', gradeKey: 'hasan' },
-    { id: 'malik', name: 'موطأ مالك', url: 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-malik.min.json', defaultGrade: 'صحيح', gradeKey: 'sahih' }
-  ];
+  const RAQAIQ_QUOTES = window.V9_RAQAIQ_QUOTES || [];
+  const BUILTIN_HADITHS = window.V9_BUILTIN_HADITHS || [];
+  const ONLINE_HADITH_BOOKS = window.V9_ONLINE_HADITH_BOOKS || [];
 
   const RAWATIB_LIST = [
     { key: 'fajr_pre', label: 'قبل الفجر (2)', rakah: 2 },
@@ -217,19 +164,23 @@
     return ov ? { ...base, ...ov } : base;
   }
 
-  // Persistent v7 State
+  // Persistent v7 State (v9.0 604-Page Mushaf & Comprehensive Library)
   const v7 = loadJSON(V7_KEY, {
     autoTheme: false,
     day: todayKey(),
     lastReadSurah: 1,
+    lastReadPage: 1,
+    mushafViewMode: 'pages',
     mushafFontSize: 25,
     hifzMode: false,
     warmPaper: true,
     calmReading: false,
     mushafReciterId: 'maher',
     mushafCachedSurahs: [],
-    worshipSubTab: 'awrad', // awrad | haramain | fasting | zakat | duas | mosques
-    librarySubTab: 'raqaiq', // raqaiq | sunnah | stats
+    mushafOfflineFull: false,
+    worshipSubTab: 'awrad',
+    librarySubTab: 'raqaiq',
+    savedLibraryIds: [],
     rawatib: { fajr_pre: false, dhuhr_pre: false, dhuhr_post: false, maghrib_post: false, isha_post: false },
     qadaFastRemaining: 0,
     qadaFastDone: 0,
@@ -239,16 +190,25 @@
       { id: 'd-def-1', text: 'اللهم بارك لي في أهلي ومالي ووقتي وارزقني الإخلاص في القول والعمل.', cat: 'عام', inIsland: true }
     ],
     fridaySalawat: 0,
-    activityLog: {}, // { 'YYYY-MM-DD': score(0..15) }
-    downloadedBooks: [] // ['bukhari', ...]
+    activityLog: {},
+    downloadedBooks: []
   });
+  v7.hifzMode = false; // Always open Mushaf in pure Reading Mode
+  if (!v7.lastReadPage || v7.lastReadPage < 1 || v7.lastReadPage > 604) v7.lastReadPage = 1;
+  if (!v7.mushafViewMode) v7.mushafViewMode = 'pages';
+  if (!Array.isArray(v7.savedLibraryIds)) v7.savedLibraryIds = [];
 
   // Transient UI state
   const ui = {
     mushafOpenSurah: null,
+    mushafCurrentPage: v7.lastReadPage || 1,
+    mushafToolsOpen: false,
     mushafJuzFilter: 'ALL',
     mushafSearch: '',
+    mushafVerseHits: null,
+    mushafVerseSearching: false,
     mushafAyahsCache: {},
+    mushafPagesCache: {},
     mushafTafsirCache: {},
     mushafSelectedAyah: null,
     haramainActive: 'makkah',
@@ -354,14 +314,26 @@
 
   function applyAutoTimeThemeIfEnabled() {
     if (!v7.autoTheme) return;
-    const hr = new Date().getHours();
+    const now = new Date();
+    const curMin = now.getHours() * 60 + now.getMinutes();
+    const toMin = (hhmm) => {
+      if (!hhmm || !hhmm.includes(':')) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    };
+    const pt = (typeof state !== 'undefined' && state.prayerTimings) ? state.prayerTimings : null;
+    const fajrM = pt ? toMin(pt.Fajr) : 300;
+    const asrM = pt ? toMin(pt.Asr) : 930;
+    const maghribM = pt ? toMin(pt.Maghrib) : 1095;
+
     let chosen = 'nabawi';
-    if (hr >= 4 && hr < 8) chosen = 'fajr-mist';
-    else if (hr >= 8 && hr < 15) chosen = 'azhar-marble';
-    else if (hr >= 15 && hr < 19) chosen = 'nile-dusk';
+    if (curMin >= fajrM && curMin < fajrM + 150) chosen = 'fajr-mist';
+    else if (curMin >= fajrM + 150 && curMin < asrM) chosen = 'azhar-marble';
+    else if (curMin >= asrM && curMin < maghribM) chosen = 'nile-dusk';
     else chosen = 'nabawi';
     setTheme(chosen);
   }
+  window.v9ApplyAutoPrayerTheme = applyAutoTimeThemeIfEnabled;
 
   function renderThemeStudioModal() {
     const cur = document.documentElement.getAttribute('data-theme') || 'nabawi';
@@ -419,25 +391,33 @@
     };
   }
 
-  // ==================== 2. Full Readable Mushaf (المصحف الشريف 114 سورة + التفسير + الحفظ + أوفلاين) ====================
-  async function fetchSurahUthmani(surahNum) {
-    if (ui.mushafAyahsCache[surahNum]) return ui.mushafAyahsCache[surahNum];
-    const apiUrl = `https://api.alquran.cloud/v1/surah/${surahNum}/quran-uthmani`;
+  // ==================== 2. Full 604-Page Madinah Mushaf + Surah Index + Verse Search (v9.0) ====================
+  const SURAH_START_PAGES = [
+    1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,
+    322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,
+    477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,
+    551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,
+    586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,
+    600,600,601,601,601,602,602,602,603,603,603,604,604,604
+  ];
 
-    // 1. Check Cache API first (100% Offline!)
+  async function fetchMushafPage(pageNum) {
+    const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
+    if (ui.mushafPagesCache[p]) return ui.mushafPagesCache[p];
+    const apiUrl = `https://api.alquran.cloud/v1/page/${p}/quran-uthmani`;
+
     if ('caches' in window) {
       try {
         const cache = await caches.open(MUSHAF_CACHE);
         const match = await cache.match(apiUrl);
         if (match) {
           const json = await match.json();
-          ui.mushafAyahsCache[surahNum] = json.data.ayahs || [];
-          return ui.mushafAyahsCache[surahNum];
+          ui.mushafPagesCache[p] = json.data.ayahs || [];
+          return ui.mushafPagesCache[p];
         }
       } catch {}
     }
 
-    // 2. Fetch live & cache for offline reading
     const res = await fetch(apiUrl);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     if ('caches' in window) {
@@ -447,12 +427,8 @@
       } catch {}
     }
     const json = await res.json();
-    ui.mushafAyahsCache[surahNum] = json.data.ayahs || [];
-    if (!v7.mushafCachedSurahs.includes(surahNum)) {
-      v7.mushafCachedSurahs.push(surahNum);
-      saveV7();
-    }
-    return ui.mushafAyahsCache[surahNum];
+    ui.mushafPagesCache[p] = json.data.ayahs || [];
+    return ui.mushafPagesCache[p];
   }
 
   async function downloadFullMushafOffline() {
@@ -460,111 +436,131 @@
       showToast('المتصفح لا يدعم التخزين بدون إنترنت');
       return;
     }
-    showToast('⏳ جاري تنزيل المصحف الشريف كاملاً للقراءة بدون إنترنت...');
+    showToast('⏳ جاري حفظ المصحف الشريف كاملاً (604 صفحة) بدون نت...');
     try {
       const res = await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const json = await res.json();
       const surahs = (json.data && json.data.surahs) || [];
       const cache = await caches.open(MUSHAF_CACHE);
+      const pagesMap = {};
+
       for (const s of surahs) {
         const apiUrl = `https://api.alquran.cloud/v1/surah/${s.number}/quran-uthmani`;
         const payload = JSON.stringify({ data: { number: s.number, ayahs: s.ayahs } });
         await cache.put(apiUrl, new Response(payload, { headers: { 'Content-Type': 'application/json' } }));
         ui.mushafAyahsCache[s.number] = s.ayahs;
+
+        (s.ayahs || []).forEach(a => {
+          const pg = a.page || 1;
+          if (!pagesMap[pg]) pagesMap[pg] = [];
+          pagesMap[pg].push({ ...a, surah: { number: s.number, name: s.name } });
+        });
       }
+
+      for (let pg = 1; pg <= 604; pg++) {
+        const pgAyahs = pagesMap[pg] || [];
+        ui.mushafPagesCache[pg] = pgAyahs;
+        const pgUrl = `https://api.alquran.cloud/v1/page/${pg}/quran-uthmani`;
+        const pgPayload = JSON.stringify({ data: { number: pg, ayahs: pgAyahs } });
+        await cache.put(pgUrl, new Response(pgPayload, { headers: { 'Content-Type': 'application/json' } }));
+      }
+
       v7.mushafCachedSurahs = Array.from({ length: 114 }, (_, i) => i + 1);
+      v7.mushafOfflineFull = true;
       saveV7();
       window.v7RenderMushafView();
-      showToast('✅ تم حفظ المصحف الشريف كاملاً (114 سورة) للقراءة بدون إنترنت 📖');
+      showToast('✅ تم حفظ المصحف الشريف كاملاً (604 صفحة و114 سورة) بدون نت 📖');
     } catch {
       showToast('تعذر تنزيل المصحف حالياً، تأكد من الاتصال بالإنترنت');
     }
   }
 
-  function downloadStylizedCardPNG(headerText, bodyText, footerText, filename) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1080;
-    const ctx = canvas.getContext('2d');
+  function renderMushafAyahsHtml(ayahs) {
+    const bismillahPrefix = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ';
+    let html = '';
+    ayahs.forEach((a) => {
+      const sNum = (a.surah && a.surah.number) || ui.mushafOpenSurah || 1;
+      const sName = SURAH_NAMES[sNum - 1] || '';
+      const aNum = a.numberInSurah;
+      let txt = a.text || '';
 
-    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-    grad.addColorStop(0, '#05161a');
-    grad.addColorStop(0.55, '#0b3b36');
-    grad.addColorStop(1, '#071426');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1080, 1080);
-
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(52, 52, 976, 976);
-    ctx.strokeStyle = 'rgba(20, 184, 166, 0.45)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(72, 72, 936, 936);
-
-    ctx.direction = 'rtl';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = 'bold 34px Cairo, Tahoma, sans-serif';
-    ctx.fillText(headerText, 540, 165);
-
-    const fontSize = bodyText.length > 260 ? 34 : (bodyText.length > 140 ? 42 : 50);
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = `700 ${fontSize}px Amiri, "Traditional Arabic", serif`;
-    const words = bodyText.split(' ');
-    const lines = [];
-    let cur = '';
-    for (const w of words) {
-      const test = cur ? cur + ' ' + w : w;
-      if (ctx.measureText(test).width > 840 && cur) { lines.push(cur); cur = w; }
-      else cur = test;
-    }
-    if (cur) lines.push(cur);
-
-    const lineH = Math.round(fontSize * 1.85);
-    let y = Math.max(255, 535 - (lines.length * lineH) / 2 + lineH / 2);
-    lines.slice(0, 9).forEach((ln, i) => ctx.fillText(ln, 540, y + i * lineH));
-
-    ctx.fillStyle = '#5eead4';
-    ctx.font = 'bold 26px Cairo, Tahoma, sans-serif';
-    ctx.fillText(footerText, 540, 960);
-
-    const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = filename;
-    a.click();
-    showToast('🖼️ تم حفظ البطاقة المصممة للمشاركة');
+      if (aNum === 1) {
+        html += `<div class="mushaf-surah-ornament">سُورَةُ ${escapeHtml(sName)}</div>`;
+        if (sNum !== 1 && sNum !== 9) {
+          html += '<div class="quran-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+          if (txt.startsWith(bismillahPrefix)) txt = txt.slice(bismillahPrefix.length);
+        }
+      }
+      html += `<span class="ayah-clickable" data-msurah="${sNum}" data-msname="${escapeHtml(sName)}" data-mayah="${aNum}" data-mtxt="${escapeHtml(txt)}">${escapeHtml(txt)}<span class="ayah-num">${aNum}</span></span> `;
+    });
+    return html;
   }
 
-  async function openMushafSurah(surahNum) {
-    ui.mushafOpenSurah = surahNum;
+  async function openMushafPage(pageNum) {
+    const p = Math.max(1, Math.min(604, Number(pageNum) || 1));
+    v7.mushafViewMode = 'pages';
+    v7.hifzMode = false;
+    ui.mushafCurrentPage = p;
     ui.mushafSelectedAyah = null;
-    v7.lastReadSurah = surahNum;
+    v7.lastReadPage = p;
     saveV7();
     window.v7RenderMushafView();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const pageEl = document.getElementById('mushafPageCanvas');
     if (!pageEl) return;
-    pageEl.innerHTML = '<div style="text-align:center; padding:32px; font-family:Cairo,sans-serif;">⏳ جاري فتح آيات السورة الكريمة...</div>';
+    pageEl.innerHTML = '<div style="text-align:center; padding:34px; font-family:Cairo,sans-serif;">⏳ جاري فتح صفحة المصحف...</div>';
 
     try {
-      const ayahs = await fetchSurahUthmani(surahNum);
-      const bismillahPrefix = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ';
-      let html = '';
-      if (surahNum !== 1 && surahNum !== 9) {
-        html += '<div class="quran-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      const ayahs = await fetchMushafPage(p);
+      const first = ayahs[0];
+      if (first && first.surah && first.surah.number) {
+        v7.lastReadSurah = first.surah.number;
+        saveV7();
+        const sName = SURAH_NAMES[first.surah.number - 1] || '';
+        const metaStrip = document.getElementById('mushafPageMetaStrip');
+        if (metaStrip) metaStrip.innerHTML = `<span>📖 سورة ${escapeHtml(sName)}</span><span>الجزء ${first.juz || 1} • صفحة ${p} / 604</span>`;
       }
-      html += ayahs.map((a, idx) => {
-        let txt = a.text;
-        if (idx === 0 && surahNum !== 1 && surahNum !== 9 && txt.startsWith(bismillahPrefix)) {
-          txt = txt.slice(bismillahPrefix.length);
-        }
-        return `<span class="ayah-clickable" data-msurah="${surahNum}" data-mayah="${a.numberInSurah}" data-mtxt="${escapeHtml(txt)}">${escapeHtml(txt)}<span class="ayah-num">${a.numberInSurah}</span></span>`;
-      }).join(' ');
-      pageEl.innerHTML = html;
+      pageEl.innerHTML = renderMushafAyahsHtml(ayahs) + `<div class="mushaf-page-footer-num">— صفحة ${p} من 604 —</div>`;
     } catch {
-      pageEl.innerHTML = '<div style="text-align:center; padding:32px; color:var(--danger); font-family:Cairo,sans-serif;">تعذر تحميل السورة — تأكد من الاتصال بالإنترنت أو حمّل المصحف للاستخدام بدون نت.</div>';
+      pageEl.innerHTML = '<div style="text-align:center; padding:32px; color:var(--danger); font-family:Cairo,sans-serif;">تعذر تحميل الصفحة — تأكد من الاتصال بالإنترنت أو حمّل المصحف للاستخدام بدون نت.</div>';
+    }
+  }
+
+  function openMushafSurah(surahNum) {
+    const startPg = SURAH_START_PAGES[(surahNum || 1) - 1] || 1;
+    v7.lastReadSurah = surahNum;
+    saveV7();
+    openMushafPage(startPg);
+  }
+
+  async function searchQuranVerses(query) {
+    const q = (query || '').trim();
+    if (q.length < 2) {
+      ui.mushafVerseHits = null;
+      window.v7RenderMushafView();
+      return;
+    }
+    ui.mushafVerseSearching = true;
+    window.v7RenderMushafView();
+    try {
+      const res = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(q)}/all/quran-simple-clean`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      const matches = (json.data && json.data.matches) || [];
+      ui.mushafVerseHits = matches.slice(0, 30).map(m => ({
+        surahNum: m.surah.number,
+        surahName: SURAH_NAMES[m.surah.number - 1] || m.surah.name,
+        ayahNum: m.numberInSurah,
+        text: m.text,
+        page: SURAH_START_PAGES[m.surah.number - 1] || 1
+      }));
+    } catch {
+      ui.mushafVerseHits = [];
+    } finally {
+      ui.mushafVerseSearching = false;
+      window.v7RenderMushafView();
     }
   }
 
@@ -572,44 +568,53 @@
     const panel = document.getElementById('mushafPanel');
     if (!panel) return;
     const khatmahSet = new Set(loadJSON('younis_v4_khatmah', []));
-    const reciters = getAllLocalStations().filter(s => s.surahs).slice(0, 20);
+    const reciters = getAllLocalStations().filter(s => s.surahs).slice(0, 25);
 
-    // Reading View
-    if (ui.mushafOpenSurah) {
-      const sNum = ui.mushafOpenSurah;
-      const sName = SURAH_NAMES[sNum - 1] || sNum;
-      const [ayahCount, sType, sJuz] = SURAH_META[sNum - 1] || [0, 'مكية', 1];
-      const isDone = khatmahSet.has(sNum);
-      sectionMeta.textContent = `سورة ${sName} • ${ayahCount} آية`;
+    if (v7.mushafViewMode === 'pages') {
+      const p = ui.mushafCurrentPage || v7.lastReadPage || 1;
+      const curSurahNum = v7.lastReadSurah || 1;
+      const curSurahName = SURAH_NAMES[curSurahNum - 1] || 'الفاتحة';
+      const isRainOn = (typeof ambientEngine !== 'undefined' && ambientEngine.mode === 'rain');
+      sectionMeta.textContent = `صفحة ${p} من 604`;
 
       panel.innerHTML = `
-        <div class="v7-card">
-          <div class="mushaf-reader-header">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" id="mushafBackBtn">→ فهرس السور</button>
-              <div>
-                <div style="font-size:18px; font-weight:800;">📖 سورة ${escapeHtml(sName)}</div>
-                <div style="font-size:12px; color:var(--text-secondary);">${sType} • ${ayahCount} آية • الجزء ${sJuz}</div>
-              </div>
+        <div class="v7-card" style="padding:14px 16px; gap:10px;">
+          <div class="mushaf-compact-bar">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <button type="button" class="btn btn-sm" id="mushafToIndexBtn">📑 الفهرس (114)</button>
+              <span style="font-size:14px; font-weight:800;">📖 سورة ${escapeHtml(curSurahName)}</span>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <select id="mushafReciterSel" style="padding:5px 8px; border-radius:9px; border:1px solid var(--border); background:var(--bg-input); font-size:12px; font-weight:700;">
-                ${reciters.map(r => `<option value="${escapeHtml(r.id)}" ${r.id === v7.mushafReciterId ? 'selected' : ''}>🎙️ ${escapeHtml(r.name)}</option>`).join('')}
-              </select>
+            <div style="display:flex; align-items:center; gap:6px;">
               <button type="button" class="btn btn-sm btn-primary" id="mushafListenBtn">▶ استماع</button>
-              <button type="button" class="btn btn-sm ${v7.warmPaper ? 'btn-gold' : ''}" id="mushafPaperBtn" title="ورق المصحف الكريمي المريح للعين">📜 ورق</button>
-              <button type="button" class="btn btn-sm ${v7.calmReading ? 'btn-primary' : ''}" id="mushafCalmBtn" title="وضع القراءة الهادئة بملء الشاشة بدون تشتيت">🧘 قراءة هادئة</button>
-              <button type="button" class="btn btn-sm ${v7.hifzMode ? 'btn-gold' : ''}" id="mushafHifzBtn" title="إخفاء الآيات وكشفها باللمس لاختبار حفظك">🧠 حفظ</button>
-              <button type="button" class="btn btn-sm" id="mushafFontMinus">A−</button>
-              <button type="button" class="btn btn-sm" id="mushafFontPlus">A+</button>
-              <button type="button" class="btn btn-sm ${isDone ? 'btn-primary' : ''}" id="mushafMarkKhatmahBtn">${isDone ? '✓ في الختمة' : '○ تسجيل في الختمة'}</button>
+              <button type="button" class="btn btn-sm ${ui.mushafToolsOpen ? 'btn-gold' : ''}" id="mushafToggleToolsBtn">⚙️ أدوات</button>
             </div>
           </div>
 
-          <div style="font-size:12px; color:var(--text-secondary);">
-            ${v7.hifzMode
-              ? '🧠 وضع اختبار الحفظ مفعّل: اضغط على أي آية مطموسة لكشفها والتأكد من حفظك.'
-              : '💡 اضغط على أي آية لعرض <strong>التفسير الميسّر</strong> أو نسخها أو تحميلها كبطاقة مشاركة مصممة.'}
+          <div class="mushaf-tools-drawer ${ui.mushafToolsOpen ? 'open' : ''}" id="mushafToolsDrawer">
+            <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+              <select id="mushafReciterSel" style="flex:1; min-width:150px; padding:6px 9px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); font-size:12.5px; font-weight:700;">
+                ${reciters.map(r => `<option value="${escapeHtml(r.id)}" ${r.id === v7.mushafReciterId ? 'selected' : ''}>🎙️ ${escapeHtml(r.name)}</option>`).join('')}
+              </select>
+              <div style="display:flex; align-items:center; gap:5px;">
+                <span style="font-size:12px; font-weight:700;">صفحة:</span>
+                <input type="number" id="mushafJumpPageInp" min="1" max="604" value="${p}" style="width:72px; padding:5px 8px; border-radius:9px; border:1px solid var(--border); background:var(--bg-card); font-size:13px; text-align:center;" />
+                <button type="button" class="btn btn-sm btn-primary" id="mushafJumpPageBtn">انتقال</button>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-sm" id="mushafFontMinus">A−</button>
+              <button type="button" class="btn btn-sm" id="mushafFontPlus">A+</button>
+              <button type="button" class="btn btn-sm ${v7.warmPaper ? 'btn-gold' : ''}" id="mushafPaperBtn">📜 ورق المصحف</button>
+              <button type="button" class="btn btn-sm ${v7.calmReading ? 'btn-primary' : ''}" id="mushafCalmBtn">🧘 قراءة هادئة</button>
+              <button type="button" class="btn btn-sm ${isRainOn ? 'btn-blue' : ''}" id="mushafRainBtn">🌧️ مطر للقراءة</button>
+              <button type="button" class="btn btn-sm ${v7.hifzMode ? 'btn-gold' : ''}" id="mushafHifzBtn">🧠 اختبار حفظ</button>
+              <button type="button" class="btn btn-sm btn-gold" id="mushafBookmarkPageBtn">🔖 حفظ الفاصل</button>
+            </div>
+          </div>
+
+          <div class="mushaf-page-meta-strip" id="mushafPageMetaStrip">
+            <span>📖 سورة ${escapeHtml(curSurahName)}</span>
+            <span>صفحة ${p} / 604</span>
           </div>
 
           <div class="tafsir-drawer" id="mushafTafsirDrawer">
@@ -626,21 +631,37 @@
 
           <div class="mushaf-page-canvas ${v7.hifzMode ? 'hifz-mode' : ''} ${v7.warmPaper ? 'warm-paper' : ''}" id="mushafPageCanvas" style="font-size:${v7.mushafFontSize}px;"></div>
 
-          <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:8px;">
-            <button type="button" class="btn btn-sm" id="mushafPrevSurahBtn" ${sNum <= 1 ? 'disabled' : ''}>⏮ السورة السابقة</button>
-            <button type="button" class="btn btn-sm btn-primary" id="mushafNextSurahBtn" ${sNum >= 114 ? 'disabled' : ''}>السورة التالية ⏭</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:4px;">
+            <button type="button" class="btn btn-sm" id="mushafPrevPageBtn" ${p <= 1 ? 'disabled' : ''}>⏮ السابقة</button>
+            <span style="font-size:12px; color:var(--text-muted); font-weight:700;">اسحب للتقليب • ص ${p}/604</span>
+            <button type="button" class="btn btn-sm btn-primary" id="mushafNextPageBtn" ${p >= 604 ? 'disabled' : ''}>التالية ⏭</button>
           </div>
         </div>
       `;
 
       document.body.classList.toggle('mushaf-calm-reading', !!v7.calmReading);
       if (typeof requestWakeLock === 'function') requestWakeLock(true);
-      document.getElementById('mushafBackBtn').onclick = () => {
-        ui.mushafOpenSurah = null;
+
+      document.getElementById('mushafToIndexBtn').onclick = () => {
+        v7.mushafViewMode = 'index';
+        v7.hifzMode = false;
         v7.calmReading = false;
         document.body.classList.remove('mushaf-calm-reading');
-        if (typeof releaseWakeLockIfAuto === 'function') releaseWakeLockIfAuto();
+        saveV7();
         window.v7RenderMushafView();
+      };
+      document.getElementById('mushafToggleToolsBtn').onclick = () => {
+        ui.mushafToolsOpen = !ui.mushafToolsOpen;
+        document.getElementById('mushafToolsDrawer').classList.toggle('open', ui.mushafToolsOpen);
+        document.getElementById('mushafToggleToolsBtn').classList.toggle('btn-gold', ui.mushafToolsOpen);
+      };
+      document.getElementById('mushafReciterSel').onchange = (e) => { v7.mushafReciterId = e.target.value; saveV7(); };
+      document.getElementById('mushafListenBtn').onclick = () => {
+        const rec = findStationById(v7.mushafReciterId) || reciters[0];
+        if (rec) playSurah(rec, v7.lastReadSurah || 1);
+      };
+      document.getElementById('mushafJumpPageBtn').onclick = () => {
+        openMushafPage(Number(document.getElementById('mushafJumpPageInp').value || 1));
       };
       document.getElementById('mushafPaperBtn').onclick = () => {
         v7.warmPaper = !v7.warmPaper;
@@ -655,17 +676,23 @@
         document.getElementById('mushafCalmBtn').classList.toggle('btn-primary', v7.calmReading);
         showToast(v7.calmReading ? '🧘 وضع القراءة الهادئة — الشاشة تبقى مضيئة' : 'تم العودة للعرض العادي');
       };
-      document.getElementById('mushafReciterSel').onchange = (e) => { v7.mushafReciterId = e.target.value; saveV7(); };
-      document.getElementById('mushafListenBtn').onclick = () => {
-        const rec = findStationById(v7.mushafReciterId) || reciters[0];
-        if (rec) playSurah(rec, sNum);
+      document.getElementById('mushafRainBtn').onclick = () => {
+        if (typeof startAmbientSound !== 'function' || typeof ambientEngine === 'undefined') return;
+        const next = ambientEngine.mode === 'rain' ? 'off' : 'rain';
+        startAmbientSound(next);
+        document.getElementById('mushafRainBtn').classList.toggle('btn-blue', next === 'rain');
+        showToast(next === 'rain' ? '🌧️ تم تشغيل صوت المطر الهادئ للقراءة' : 'تم إيقاف صوت الخلفية');
       };
       document.getElementById('mushafHifzBtn').onclick = () => {
         v7.hifzMode = !v7.hifzMode;
-        saveV7();
         document.getElementById('mushafPageCanvas').classList.toggle('hifz-mode', v7.hifzMode);
         document.getElementById('mushafHifzBtn').classList.toggle('btn-gold', v7.hifzMode);
-        showToast(v7.hifzMode ? '🧠 تم تفعيل وضع اختبار الحفظ — اضغط على الآية لكشفها' : 'تم العودة لوضع القراءة العادي');
+        showToast(v7.hifzMode ? '🧠 وضع اختبار الحفظ: اضغط على أي آية لكشفها' : 'تم العودة لوضع القراءة العادي');
+      };
+      document.getElementById('mushafBookmarkPageBtn').onclick = () => {
+        v7.lastReadPage = p;
+        saveV7();
+        showToast(`🔖 تم حفظ فاصل المصحف عند صفحة ${p}`);
       };
       document.getElementById('mushafFontMinus').onclick = () => {
         v7.mushafFontSize = Math.max(18, v7.mushafFontSize - 2);
@@ -677,15 +704,26 @@
         saveV7();
         document.getElementById('mushafPageCanvas').style.fontSize = v7.mushafFontSize + 'px';
       };
-      document.getElementById('mushafMarkKhatmahBtn').onclick = () => {
-        if (window.v4MarkSurahCompleted) window.v4MarkSurahCompleted(sNum, false);
-        window.v7RenderMushafView();
-      };
-      document.getElementById('mushafPrevSurahBtn').onclick = () => { if (sNum > 1) openMushafSurah(sNum - 1); };
-      document.getElementById('mushafNextSurahBtn').onclick = () => { if (sNum < 114) openMushafSurah(sNum + 1); };
+      document.getElementById('mushafPrevPageBtn').onclick = () => { if (p > 1) openMushafPage(p - 1); };
+      document.getElementById('mushafNextPageBtn').onclick = () => { if (p < 604) openMushafPage(p + 1); };
 
-      // Tap ayah for Hifz reveal OR Tafsir
       const pageCanvas = document.getElementById('mushafPageCanvas');
+      let sx = 0, sy = 0;
+      pageCanvas.addEventListener('touchstart', (e) => {
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      pageCanvas.addEventListener('touchend', (e) => {
+        if (!sx) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        sx = 0; sy = 0;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx > 0 && p < 604) openMushafPage(p + 1);
+          else if (dx < 0 && p > 1) openMushafPage(p - 1);
+        }
+      }, { passive: true });
+
       pageCanvas.onclick = async (e) => {
         const span = e.target.closest('.ayah-clickable');
         if (!span) return;
@@ -693,6 +731,8 @@
           span.classList.add('revealed');
           return;
         }
+        const sNum = Number(span.dataset.msurah);
+        const sName = span.dataset.msname || SURAH_NAMES[sNum - 1] || '';
         const aNum = Number(span.dataset.mayah);
         const aTxt = span.dataset.mtxt;
         ui.mushafSelectedAyah = { sName, aNum, aTxt };
@@ -731,63 +771,85 @@
             plainText: `﴿ ${aTxt} ﴾\n[سورة ${sn}: ${aNum}] — يونس راديو`,
             filename: `ayah-${sn}-${aNum}.png`
           });
-        } else {
-          downloadStylizedCardPNG(`﴿ سورة ${sn} • الآية ${aNum} ﴾`, aTxt, '📖 المصحف الشريف — يونس راديو', `ayah-${sn}-${aNum}.png`);
         }
       };
 
-      // If cached in memory, populate right away
-      if (ui.mushafAyahsCache[sNum]) {
-        const ayahs = ui.mushafAyahsCache[sNum];
-        const bp = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ';
-        let html = (sNum !== 1 && sNum !== 9) ? '<div class="quran-bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '';
-        html += ayahs.map((a, idx) => {
-          let txt = a.text;
-          if (idx === 0 && sNum !== 1 && sNum !== 9 && txt.startsWith(bp)) txt = txt.slice(bp.length);
-          return `<span class="ayah-clickable" data-msurah="${sNum}" data-mayah="${a.numberInSurah}" data-mtxt="${escapeHtml(txt)}">${escapeHtml(txt)}<span class="ayah-num">${a.numberInSurah}</span></span>`;
-        }).join(' ');
-        pageCanvas.innerHTML = html;
+      if (ui.mushafPagesCache[p]) {
+        const ayahs = ui.mushafPagesCache[p];
+        const first = ayahs[0];
+        if (first && first.surah && first.surah.number) {
+          const sName = SURAH_NAMES[first.surah.number - 1] || '';
+          const metaStrip = document.getElementById('mushafPageMetaStrip');
+          if (metaStrip) metaStrip.innerHTML = `<span>📖 سورة ${escapeHtml(sName)}</span><span>الجزء ${first.juz || 1} • صفحة ${p} / 604</span>`;
+        }
+        pageCanvas.innerHTML = renderMushafAyahsHtml(ayahs) + `<div class="mushaf-page-footer-num">— صفحة ${p} من 604 —</div>`;
+      } else {
+        openMushafPage(p);
       }
       return;
     }
 
-    // Index View (All 114 Surahs + Continue Reading + Offline Download)
+    const lastPg = v7.lastReadPage || 1;
     const lastNum = v7.lastReadSurah || 1;
     const lastName = SURAH_NAMES[lastNum - 1] || 'الفاتحة';
     const qNorm = normalizeArabic(ui.mushafSearch);
     const filtered = SURAH_NAMES.map((name, idx) => {
       const num = idx + 1;
       const [ayahCount, sType, sJuz] = SURAH_META[idx] || [0, 'مكية', 1];
-      return { num, name, ayahCount, sType, sJuz };
+      const startPg = SURAH_START_PAGES[idx] || 1;
+      return { num, name, ayahCount, sType, sJuz, startPg };
     }).filter(s => {
       if (ui.mushafJuzFilter !== 'ALL' && s.sJuz !== Number(ui.mushafJuzFilter)) return false;
       if (qNorm && !normalizeArabic(s.name).includes(qNorm) && !String(s.num).includes(qNorm)) return false;
       return true;
     });
 
-    sectionMeta.textContent = `${khatmahSet.size} / 114 سورة في الختمة`;
+    sectionMeta.textContent = `${khatmahSet.size} / 114 سورة • صفحة ${lastPg}/604`;
 
     panel.innerHTML = `
       <div class="mushaf-continue-card">
         <div>
-          <div style="font-size:12px; color:var(--accent); font-weight:800;">📖 استكمل وردك من المصحف</div>
-          <div style="font-size:19px; font-weight:800; margin-top:2px;">سورة ${escapeHtml(lastName)}</div>
-          <div style="font-size:12px; color:var(--text-secondary);">محفوظ محلياً بدون نت: ${(v7.mushafCachedSurahs || []).length} / 114 سورة</div>
+          <div style="font-size:12px; color:var(--accent); font-weight:800;">🔖 فاصل المصحف التلقائي</div>
+          <div style="font-size:18px; font-weight:800; margin-top:2px;">صفحة ${lastPg} • سورة ${escapeHtml(lastName)}</div>
+          <div style="font-size:12px; color:var(--text-secondary);">${v7.mushafOfflineFull ? '✅ المصحف كامل (604 صفحة) محفوظ بدون نت' : 'يمكنك تنزيل المصحف كاملاً للقراءة بدون نت'}</div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="mushafContinueBtn">📖 متابعة القراءة</button>
+          <button type="button" class="btn btn-primary" id="mushafContinueBtn">📖 متابعة القراءة (ص ${lastPg})</button>
           <button type="button" class="btn btn-gold" id="mushafDownloadAllBtn">⬇️ حفظ المصحف بدون نت</button>
         </div>
       </div>
 
       <div class="v7-card">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="mushafIndexSearch" value="${escapeHtml(ui.mushafSearch)}" placeholder="ابحث باسم السورة أو رقمها (الكهف، يس، البقرة)..." style="flex:1; min-width:190px; padding:9px 13px; border-radius:11px; border:1px solid var(--border); background:var(--bg-input); font-size:13.5px; outline:none;" />
+          <input type="text" id="mushafIndexSearch" value="${escapeHtml(ui.mushafSearch)}" placeholder="ابحث باسم السورة، رقم الصفحة (1-604)، أو بكلمة من آية..." style="flex:1; min-width:190px; padding:9px 13px; border-radius:11px; border:1px solid var(--border); background:var(--bg-input); font-size:13.5px; outline:none;" />
+          <button type="button" class="btn btn-sm btn-blue" id="mushafSearchVerseBtn">🔍 بحث في الآيات</button>
           <select id="mushafJuzSelect" style="padding:9px 11px; border-radius:11px; border:1px solid var(--border); background:var(--bg-input); font-size:13px; font-weight:700;">
             <option value="ALL">كل الأجزاء (1–30)</option>
             ${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${String(ui.mushafJuzFilter) === String(i + 1) ? 'selected' : ''}>الجزء ${i + 1}</option>`).join('')}
           </select>
         </div>
+
+        ${ui.mushafVerseSearching ? '<div style="text-align:center; padding:14px;">⏳ جاري البحث في آيات القرآن الكريم...</div>' : ''}
+        ${Array.isArray(ui.mushafVerseHits) ? `
+          <div style="display:flex; flex-direction:column; gap:8px; padding:8px; border-radius:14px; background:var(--bg-input); border:1px solid var(--border-active);">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px; color:var(--accent);">نتائج البحث في الآيات (${ui.mushafVerseHits.length}):</strong>
+              <button type="button" class="btn btn-sm" id="mushafClearHitsBtn">✕</button>
+            </div>
+            ${ui.mushafVerseHits.length === 0
+              ? '<div style="font-size:12.5px; color:var(--text-secondary);">لم يتم العثور على آيات مطابقة.</div>'
+              : ui.mushafVerseHits.map(h => `
+                  <div class="audit-item" style="cursor:pointer;" data-jump-pg="${h.page}" data-jump-surah="${h.surahNum}">
+                    <div class="audit-item-info">
+                      <div class="audit-item-name" style="font-family:Amiri,serif; font-size:17px; white-space:normal;">﴿ ${escapeHtml(h.text)} ﴾</div>
+                      <div class="audit-item-meta">سورة ${escapeHtml(h.surahName)} • آية ${h.ayahNum} • صفحة ${h.page}</div>
+                    </div>
+                    <span class="btn btn-sm btn-primary">فتح ◀</span>
+                  </div>
+                `).join('')
+            }
+          </div>
+        ` : ''}
 
         <div class="mushaf-surah-list">
           ${filtered.map(s => `
@@ -796,19 +858,38 @@
                 <span class="mushaf-num-badge">${s.num}</span>
                 <div style="min-width:0;">
                   <div style="font-weight:800; font-size:14.5px;">سورة ${escapeHtml(s.name)}</div>
-                  <div style="font-size:11.5px; color:var(--text-secondary);">${s.sType} • ${s.ayahCount} آية • ج${s.sJuz}</div>
+                  <div style="font-size:11.5px; color:var(--text-secondary);">${s.sType} • ${s.ayahCount} آية • ص ${s.startPg}</div>
                 </div>
               </div>
-              <span style="font-size:14px;">${khatmahSet.has(s.num) ? '✅' : ((v7.mushafCachedSurahs || []).includes(s.num) ? '💾' : '📖')}</span>
+              <span style="font-size:13px; font-weight:800; color:var(--accent);">${khatmahSet.has(s.num) ? '✅' : 'ص ' + s.startPg}</span>
             </div>
           `).join('')}
         </div>
       </div>
     `;
 
-    document.getElementById('mushafContinueBtn').onclick = () => openMushafSurah(lastNum);
+    document.getElementById('mushafContinueBtn').onclick = () => openMushafPage(lastPg);
     document.getElementById('mushafDownloadAllBtn').onclick = downloadFullMushafOffline;
-    document.getElementById('mushafIndexSearch').oninput = (e) => { ui.mushafSearch = e.target.value; window.v7RenderMushafView(); };
+    document.getElementById('mushafIndexSearch').oninput = (e) => {
+      ui.mushafSearch = e.target.value;
+      window.v7RenderMushafView();
+    };
+    document.getElementById('mushafIndexSearch').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const numVal = Number(ui.mushafSearch.trim());
+        if (numVal >= 1 && numVal <= 604) openMushafPage(numVal);
+        else searchQuranVerses(ui.mushafSearch);
+      }
+    });
+    document.getElementById('mushafSearchVerseBtn').onclick = () => searchQuranVerses(ui.mushafSearch);
+    const clrHits = document.getElementById('mushafClearHitsBtn');
+    if (clrHits) clrHits.onclick = () => { ui.mushafVerseHits = null; window.v7RenderMushafView(); };
+    panel.querySelectorAll('[data-jump-pg]').forEach(el => {
+      el.onclick = () => {
+        v7.lastReadSurah = Number(el.dataset.jumpSurah) || 1;
+        openMushafPage(Number(el.dataset.jumpPg) || 1);
+      };
+    });
     document.getElementById('mushafJuzSelect').onchange = (e) => { ui.mushafJuzFilter = e.target.value; window.v7RenderMushafView(); };
     panel.querySelectorAll('[data-open-surah]').forEach(el => {
       el.onclick = () => openMushafSurah(Number(el.dataset.openSurah));
@@ -1317,7 +1398,24 @@
     }
   };
 
-  // ==================== 4. Library & Advanced Statistics Hub («📚 المكتبة» — الرقائق + السنة النبوية + الإحصائيات الحرارية) ====================
+  // ==================== 4. Comprehensive Islamic Library & Salaf Encyclopedia (v9.0) ====================
+  ui.raqaiqLimit = 25;
+  ui.hadithLimit = 25;
+
+  function toggleLibraryFavorite(itemId) {
+    v7.savedLibraryIds = v7.savedLibraryIds || [];
+    const idx = v7.savedLibraryIds.indexOf(itemId);
+    if (idx >= 0) {
+      v7.savedLibraryIds.splice(idx, 1);
+      showToast('تمت الإزالة من فوائدي المحفوظة');
+    } else {
+      v7.savedLibraryIds.unshift(itemId);
+      showToast('⭐ تم الحفظ في فوائدي المحفوظة');
+    }
+    saveV7();
+    window.v7RenderLibraryView();
+  }
+
   async function downloadHadithBook(bookMeta) {
     if (!('caches' in window)) { showToast('المتصفح لا يدعم الحفظ بدون إنترنت'); return; }
     ui.hadithDownloading = bookMeta.id;
@@ -1331,17 +1429,17 @@
         await cache.put(bookMeta.url, res.clone());
       }
       const json = await res.json();
-      const raw = (json.hadiths || []).slice(0, 250);
+      const raw = json.hadiths || [];
       ui.hadithLoadedBooks[bookMeta.id] = raw
-        .filter(h => h.text && h.text.trim().length > 10)
+        .filter(h => h.text && h.text.trim().length > 8)
         .map(h => ({
           id: `${bookMeta.id}-${h.hadithnumber}`,
           book: bookMeta.id,
-          bookAr: bookMeta.name,
+          bookAr: bookMeta.name.replace(' (كاملاً)', ''),
           num: h.hadithnumber,
           grade: bookMeta.defaultGrade,
           gradeKey: bookMeta.gradeKey,
-          narrator: bookMeta.name,
+          narrator: bookMeta.name.replace(' (كاملاً)', ''),
           text: h.text.trim()
         }));
       if (!v7.downloadedBooks.includes(bookMeta.id)) {
@@ -1349,7 +1447,8 @@
         saveV7();
       }
       ui.hadithBook = bookMeta.id;
-      showToast(`✅ تم حفظ "${bookMeta.name}" للاستخدام بدون إنترنت`);
+      ui.hadithLimit = 25;
+      showToast(`✅ تم حفظ "${bookMeta.name}" (${ui.hadithLoadedBooks[bookMeta.id].length} حديث) بدون إنترنت`);
     } catch {
       showToast(`تعذر تنزيل "${bookMeta.name}" حالياً — تأكد من الاتصال بالإنترنت`);
     } finally {
@@ -1366,16 +1465,16 @@
       const match = await cache.match(meta.url);
       if (match) {
         const json = await match.json();
-        ui.hadithLoadedBooks[bookId] = (json.hadiths || []).slice(0, 250)
-          .filter(h => h.text && h.text.trim().length > 10)
+        ui.hadithLoadedBooks[bookId] = (json.hadiths || [])
+          .filter(h => h.text && h.text.trim().length > 8)
           .map(h => ({
             id: `${meta.id}-${h.hadithnumber}`,
             book: meta.id,
-            bookAr: meta.name,
+            bookAr: meta.name.replace(' (كاملاً)', ''),
             num: h.hadithnumber,
             grade: meta.defaultGrade,
             gradeKey: meta.gradeKey,
-            narrator: meta.name,
+            narrator: meta.name.replace(' (كاملاً)', ''),
             text: h.text.trim()
           }));
       }
@@ -1392,49 +1491,74 @@
   window.v7RenderLibraryView = function v7RenderLibraryView() {
     const panel = document.getElementById('libraryPanel');
     if (!panel) return;
+    const savedSet = new Set(v7.savedLibraryIds || []);
 
     const subPills = [
-      { id: 'raqaiq', label: '💎 مكتبة الرقائق (كلام السلف)' },
-      { id: 'sunnah', label: '📜 السنة النبوية (أوفلاين)' },
-      { id: 'stats', label: '📊 الإحصائيات وخريطة الالتزام' }
+      { id: 'raqaiq', label: `💎 كلام السلف (${RAQAIQ_QUOTES.length})` },
+      { id: 'sunnah', label: '📜 السنة والمتون (شامل)' },
+      { id: 'saved', label: `⭐ فوائدي (${savedSet.size})` },
+      { id: 'stats', label: '📊 الإحصائيات والالتزام' }
     ];
 
     let bodyHtml = '';
 
     if (v7.librarySubTab === 'raqaiq') {
-      const cats = ['الكل', 'الوقت والعمر', 'الإخلاص والنية', 'التوبة والإنابة', 'الزهد والرضا', 'الخوف والرجاء', 'العلم والعمل'];
+      const cats = [
+        'الكل', 'الوقت والعمر', 'الإخلاص والنية', 'التوبة والإنابة', 'الزهد والرضا',
+        'الخوف والرجاء', 'العلم والعمل', 'القرآن وتدبّره', 'الصبر والابتلاء',
+        'برّ الوالدين وحسن الخلق', 'قيام الليل والمناجاة'
+      ];
       const qn = normalizeArabic(ui.raqaiqSearch);
       const list = RAQAIQ_QUOTES.filter(r => {
         if (ui.raqaiqCat !== 'الكل' && r.cat !== ui.raqaiqCat) return false;
-        if (qn && !normalizeArabic(r.text + ' ' + r.author).includes(qn)) return false;
+        if (qn && !normalizeArabic(r.text + ' ' + r.author + ' ' + r.src).includes(qn)) return false;
         return true;
       });
+      const shown = list.slice(0, ui.raqaiqLimit || 25);
       sectionMeta.textContent = `${list.length} أثر وموعظة`;
 
       bodyHtml = `
         <div class="v7-card">
-          <div class="myday-card-title">💎 مكتبة الرقائق من كلام السلف</div>
-          <div style="font-size:12.5px; color:var(--text-secondary);">آثار ومواعظ موثّقة من كلام السلف في الزهد والإخلاص والوقت — مع إمكانية حفظ أي أثر كبطاقة مشاركة مصممة.</div>
-          <input type="text" id="v7RaqaiqSearch" value="${escapeHtml(ui.raqaiqSearch)}" placeholder="ابحث بكلمة أو باسم صاحب الأثر (الحسن البصري، ابن القيم...)..." style="padding:9px 13px; border-radius:11px; border:1px solid var(--border); background:var(--bg-input); font-size:13.5px; outline:none;" />
+          <div class="myday-card-head">
+            <div>
+              <div class="myday-card-title">💎 موسوعة الرقائق من كلام السلف (${RAQAIQ_QUOTES.length} أثراً)</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">آثار ومواعظ موثّقة من كلام الصحابة والتابعين والأئمة — مع الحفظ والمشاركة المباشرة.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-gold" id="v9RandomSalafBtn">🎲 أثر عشوائي</button>
+          </div>
+
+          <input type="text" id="v7RaqaiqSearch" value="${escapeHtml(ui.raqaiqSearch)}" placeholder="ابحث بكلمة أو باسم الإمام (عمر، الحسن البصري، ابن القيم، الشافعي...)..." style="padding:9px 13px; border-radius:11px; border:1px solid var(--border); background:var(--bg-input); font-size:13.5px; outline:none;" />
+
           <div class="chip-row" style="margin-bottom:0;">
             ${cats.map(c => `<button type="button" class="chip ${ui.raqaiqCat === c ? 'active' : ''}" data-rcat="${c}">${c}</button>`).join('')}
           </div>
+
           <div style="display:flex; flex-direction:column; gap:10px;">
-            ${list.map(r => `
-              <div class="quote-card">
-                <div class="quote-author-row">
-                  <span class="quote-author">${escapeHtml(r.author)}</span>
-                  <span class="pill">${escapeHtml(r.cat)}</span>
+            ${shown.map(r => {
+              const isSaved = savedSet.has(r.id);
+              return `
+                <div class="quote-card">
+                  <div class="quote-author-row">
+                    <span class="quote-author">${escapeHtml(r.author)}</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span class="pill">${escapeHtml(r.cat)}</span>
+                      <button type="button" class="btn btn-sm v9-lib-fav" data-favid="${r.id}" title="حفظ في فوائدي">${isSaved ? '⭐' : '☆'}</button>
+                    </div>
+                  </div>
+                  <div class="quote-text">«${escapeHtml(r.text)}»</div>
+                  <div class="quote-source">المصدر: ${escapeHtml(r.src)}</div>
+                  <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm v7-rq-copy" data-rqid="${r.id}">📋 نسخ</button>
+                    <button type="button" class="btn btn-sm btn-primary v7-rq-png" data-rqid="${r.id}">📤 مشاركة</button>
+                  </div>
                 </div>
-                <div class="quote-text">«${escapeHtml(r.text)}»</div>
-                <div class="quote-source">المصدر: ${escapeHtml(r.src)}</div>
-                <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm v7-rq-copy" data-rqid="${r.id}">📋 نسخ</button>
-                  <button type="button" class="btn btn-sm btn-primary v7-rq-png" data-rqid="${r.id}">📤 مشاركة</button>
-                </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
+
+          ${shown.length < list.length ? `
+            <button type="button" class="btn btn-primary" id="v9LoadMoreRaqaiqBtn">عرض المزيد (${shown.length} من ${list.length}) ⌄</button>
+          ` : ''}
         </div>
       `;
     } else if (v7.librarySubTab === 'sunnah') {
@@ -1448,21 +1572,22 @@
         if (ui.hadithGrade !== 'ALL' && h.gradeKey !== ui.hadithGrade) return false;
         if (qn && !normalizeArabic(h.text + ' ' + h.narrator + ' ' + h.bookAr).includes(qn)) return false;
         return true;
-      }).slice(0, 60);
+      });
+      const shown = filtered.slice(0, ui.hadithLimit || 25);
 
-      sectionMeta.textContent = `${filtered.length} حديث • الكتب المحفوظة: ${2 + (v7.downloadedBooks || []).length}`;
+      sectionMeta.textContent = `${filtered.length} مادة • الكتب المحفوظة: ${4 + (v7.downloadedBooks || []).length}`;
 
       bodyHtml = `
         <div class="v7-card">
           <div class="myday-card-head">
             <div>
-              <div class="myday-card-title">📜 مكتبة السنة النبوية</div>
-              <div style="font-size:12.5px; color:var(--text-secondary);">الأربعون النووية والقدسية جاهزة بدون نت، ويمكنك تنزيل أي كتاب من الكتب الستة ليُحفظ على جهازك.</div>
+              <div class="myday-card-title">📜 المكتبة الإسلامية الشاملة والسنة النبوية</div>
+              <div style="font-size:12.5px; color:var(--text-secondary);">الأربعون النووية كاملة (42)، القدسية، مختارات رياض الصالحين، والمتون جاهزة بدون نت — ويمكنك تنزيل الكتب التسعة كاملة.</div>
             </div>
-            <span class="pill">💾 محفوظ: ${2 + (v7.downloadedBooks || []).length} / 9</span>
+            <span class="pill">💾 محفوظ: ${4 + (v7.downloadedBooks || []).length} / 12</span>
           </div>
 
-          <input type="text" id="v7HadithSearch" value="${escapeHtml(ui.hadithSearch)}" placeholder="ابحث بنص الحديث أو الراوي..." style="padding:9px 13px; border-radius:11px; border:1px solid var(--border); background:var(--bg-input); font-size:13.5px; outline:none;" />
+          <input type="text" id="v7HadithSearch" value="${escapeHtml(ui.hadithSearch)}" placeholder="ابحث بنص الحديث أو الراوي أو اسم الكتاب..." style="padding:9px 13px; border-radius:11px; border:1px solid var(--border); background:var(--bg-input); font-size:13.5px; outline:none;" />
 
           <div class="chip-row" style="margin-bottom:0;">
             ${[
@@ -1473,11 +1598,13 @@
             ].map(([k, l]) => `<button type="button" class="chip ${ui.hadithGrade === k ? 'active' : ''}" data-hgrade="${k}">${l}</button>`).join('')}
           </div>
 
-          <div style="font-size:12px; font-weight:800; color:var(--text-secondary);">تصفية أو تنزيل حسب كتاب الحديث:</div>
+          <div style="font-size:12px; font-weight:800; color:var(--text-secondary);">اختر الكتاب أو حمّله بالكامل للاستخدام بدون نت:</div>
           <div class="chip-row" style="margin-bottom:0;">
-            <button type="button" class="chip ${ui.hadithBook === 'ALL' ? 'active' : ''}" data-hbook="ALL">كل الكتب المحفوظة</button>
-            <button type="button" class="chip ${ui.hadithBook === 'nawawi' ? 'active' : ''}" data-hbook="nawawi">✅ الأربعون النووية</button>
+            <button type="button" class="chip ${ui.hadithBook === 'ALL' ? 'active' : ''}" data-hbook="ALL">كل الكتب المحفوظة (${allHadiths.length})</button>
+            <button type="button" class="chip ${ui.hadithBook === 'nawawi' ? 'active' : ''}" data-hbook="nawawi">✅ الأربعون النووية (42)</button>
             <button type="button" class="chip ${ui.hadithBook === 'qudsi' ? 'active' : ''}" data-hbook="qudsi">✅ الأحاديث القدسية</button>
+            <button type="button" class="chip ${ui.hadithBook === 'riyad_offline' ? 'active' : ''}" data-hbook="riyad_offline">✅ مختارات رياض الصالحين</button>
+            <button type="button" class="chip ${ui.hadithBook === 'mutun' ? 'active' : ''}" data-hbook="mutun">✅ متون ورسائل نافعة</button>
             ${ONLINE_HADITH_BOOKS.map(b => {
               const saved = (v7.downloadedBooks || []).includes(b.id);
               const loading = ui.hadithDownloading === b.id;
@@ -1488,21 +1615,75 @@
           </div>
 
           <div style="display:flex; flex-direction:column; gap:10px;">
-            ${filtered.map(h => `
-              <div class="quote-card">
-                <div class="quote-author-row">
-                  <span class="quote-author">${escapeHtml(h.bookAr)} • #${h.num}</span>
-                  <span class="grade-dot grade-${h.gradeKey}">${escapeHtml(h.grade)}</span>
+            ${shown.map(h => {
+              const isSaved = savedSet.has(h.id);
+              return `
+                <div class="quote-card">
+                  <div class="quote-author-row">
+                    <span class="quote-author">${escapeHtml(h.bookAr)} • #${h.num}</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span class="grade-dot grade-${h.gradeKey}">${escapeHtml(h.grade)}</span>
+                      <button type="button" class="btn btn-sm v9-lib-fav" data-favid="${h.id}" title="حفظ في فوائدي">${isSaved ? '⭐' : '☆'}</button>
+                    </div>
+                  </div>
+                  <div class="quote-text" style="font-size:18.5px;">«${escapeHtml(h.text)}»</div>
+                  <div class="quote-source">الراوي / المصدر: ${escapeHtml(h.narrator)}</div>
+                  <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-primary v7-hd-share" data-hdid="${escapeHtml(h.id)}">📤 مشاركة</button>
+                    <button type="button" class="btn btn-sm v7-hd-copy" data-hdtxt="${escapeHtml(h.text + ' — [' + h.bookAr + ']')}">📋 نسخ</button>
+                  </div>
                 </div>
-                <div class="quote-text" style="font-size:18.5px;">«${escapeHtml(h.text)}»</div>
-                <div class="quote-source">الراوي / المصدر: ${escapeHtml(h.narrator)}</div>
-                <div style="display:flex; gap:7px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm btn-primary v7-hd-share" data-hdid="${escapeHtml(h.id)}">📤 مشاركة الحديث</button>
-                  <button type="button" class="btn btn-sm v7-hd-copy" data-hdtxt="${escapeHtml(h.text + ' — [' + h.bookAr + ']')}">📋 نسخ</button>
-                </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
+
+          ${shown.length < filtered.length ? `
+            <button type="button" class="btn btn-primary" id="v9LoadMoreHadithBtn">عرض المزيد (${shown.length} من ${filtered.length}) ⌄</button>
+          ` : ''}
+        </div>
+      `;
+    } else if (v7.librarySubTab === 'saved') {
+      const allHadiths = [...BUILTIN_HADITHS, ...Object.values(ui.hadithLoadedBooks).flat()];
+      const savedItems = [];
+      (v7.savedLibraryIds || []).forEach(id => {
+        const rq = RAQAIQ_QUOTES.find(x => x.id === id);
+        if (rq) {
+          savedItems.push({ id: rq.id, title: rq.author, badge: rq.cat, text: rq.text, sub: rq.src });
+          return;
+        }
+        const hd = allHadiths.find(x => x.id === id);
+        if (hd) {
+          savedItems.push({ id: hd.id, title: `${hd.bookAr} • #${hd.num}`, badge: hd.grade, text: hd.text, sub: hd.narrator });
+        }
+      });
+      sectionMeta.textContent = `${savedItems.length} فائدة محفوظة`;
+
+      bodyHtml = `
+        <div class="v7-card">
+          <div class="myday-card-title">⭐ فوائدي المحفوظة</div>
+          <div style="font-size:12.5px; color:var(--text-secondary);">كل ما أعجبك من الأحاديث النبوية وكلام السلف في مكان واحد للرجوع إليه أو مشاركته.</div>
+          ${savedItems.length === 0
+            ? '<div class="empty-state" style="padding:24px;">لم تحفظ أي حديث أو أثر بعد — اضغط على علامة النجمة ☆ بجانب أي بطاقة لحفظها هنا.</div>'
+            : `<div style="display:flex; flex-direction:column; gap:10px;">
+                ${savedItems.map(it => `
+                  <div class="quote-card">
+                    <div class="quote-author-row">
+                      <span class="quote-author">${escapeHtml(it.title)}</span>
+                      <div style="display:flex; align-items:center; gap:6px;">
+                        <span class="pill">${escapeHtml(it.badge)}</span>
+                        <button type="button" class="btn btn-sm btn-danger v9-lib-fav" data-favid="${it.id}" title="إزالة">✕</button>
+                      </div>
+                    </div>
+                    <div class="quote-text" style="font-size:18.5px;">«${escapeHtml(it.text)}»</div>
+                    <div class="quote-source">${escapeHtml(it.sub)}</div>
+                    <div style="display:flex; gap:7px;">
+                      <button type="button" class="btn btn-sm v7-hd-copy" data-hdtxt="${escapeHtml('«' + it.text + '» — ' + it.title)}">📋 نسخ</button>
+                      <button type="button" class="btn btn-sm btn-primary v9-saved-share" data-sid="${it.id}">📤 مشاركة</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>`
+          }
         </div>
       `;
     } else if (v7.librarySubTab === 'stats') {
@@ -1514,7 +1695,6 @@
       const totalListen = Math.floor((state.stats.totalSec || 0) / 60);
       const khatmahDone = loadJSON('younis_v4_khatmah', []).length;
 
-      // Build 90-day heatmap dates
       const cells = [];
       let activeDays30 = 0;
       let activeDays7 = 0;
@@ -1567,11 +1747,32 @@
     panel.querySelectorAll('#librarySubPills [data-ltab]').forEach(btn => {
       btn.onclick = () => { v7.librarySubTab = btn.dataset.ltab; saveV7(); window.v7RenderLibraryView(); };
     });
+    panel.querySelectorAll('.v9-lib-fav').forEach(btn => {
+      btn.onclick = () => toggleLibraryFavorite(btn.dataset.favid);
+    });
 
     if (v7.librarySubTab === 'raqaiq') {
-      document.getElementById('v7RaqaiqSearch').oninput = (e) => { ui.raqaiqSearch = e.target.value; window.v7RenderLibraryView(); };
+      document.getElementById('v7RaqaiqSearch').oninput = (e) => { ui.raqaiqSearch = e.target.value; ui.raqaiqLimit = 25; window.v7RenderLibraryView(); };
+      const rndBtn = document.getElementById('v9RandomSalafBtn');
+      if (rndBtn) {
+        rndBtn.onclick = () => {
+          const item = RAQAIQ_QUOTES[Math.floor(Math.random() * RAQAIQ_QUOTES.length)];
+          if (item && window.v8OpenShareSheet) {
+            window.v8OpenShareSheet({
+              header: `💎 ${item.author}`,
+              body: `«${item.text}»`,
+              footer: `موسوعة الرقائق (${item.src}) — يونس راديو`,
+              plainText: `«${item.text}»\n— ${item.author} (${item.src})\n📻 يونس راديو`,
+              filename: `raqaiq-${item.id}.png`
+            });
+          }
+        };
+      }
+      const moreRq = document.getElementById('v9LoadMoreRaqaiqBtn');
+      if (moreRq) moreRq.onclick = () => { ui.raqaiqLimit = (ui.raqaiqLimit || 25) + 25; window.v7RenderLibraryView(); };
+
       panel.querySelectorAll('[data-rcat]').forEach(btn => {
-        btn.onclick = () => { ui.raqaiqCat = btn.dataset.rcat; window.v7RenderLibraryView(); };
+        btn.onclick = () => { ui.raqaiqCat = btn.dataset.rcat; ui.raqaiqLimit = 25; window.v7RenderLibraryView(); };
       });
       panel.querySelectorAll('.v7-rq-copy').forEach(btn => {
         btn.onclick = async () => {
@@ -1584,27 +1785,27 @@
       panel.querySelectorAll('.v7-rq-png').forEach(btn => {
         btn.onclick = () => {
           const item = RAQAIQ_QUOTES.find(x => x.id === btn.dataset.rqid);
-          if (!item) return;
-          if (window.v8OpenShareSheet) {
+          if (item && window.v8OpenShareSheet) {
             window.v8OpenShareSheet({
               header: `💎 ${item.author}`,
               body: `«${item.text}»`,
-              footer: `مكتبة الرقائق (${item.src}) — يونس راديو`,
+              footer: `موسوعة الرقائق (${item.src}) — يونس راديو`,
               plainText: `«${item.text}»\n— ${item.author} (${item.src})\n📻 يونس راديو`,
               filename: `raqaiq-${item.id}.png`
             });
-          } else {
-            downloadStylizedCardPNG(`💎 ${item.author}`, `«${item.text}»`, `مكتبة الرقائق (${item.src}) — يونس راديو`, `raqaiq-${item.id}.png`);
           }
         };
       });
     } else if (v7.librarySubTab === 'sunnah') {
-      document.getElementById('v7HadithSearch').oninput = (e) => { ui.hadithSearch = e.target.value; window.v7RenderLibraryView(); };
+      document.getElementById('v7HadithSearch').oninput = (e) => { ui.hadithSearch = e.target.value; ui.hadithLimit = 25; window.v7RenderLibraryView(); };
+      const moreHd = document.getElementById('v9LoadMoreHadithBtn');
+      if (moreHd) moreHd.onclick = () => { ui.hadithLimit = (ui.hadithLimit || 25) + 25; window.v7RenderLibraryView(); };
+
       panel.querySelectorAll('[data-hgrade]').forEach(btn => {
-        btn.onclick = () => { ui.hadithGrade = btn.dataset.hgrade; window.v7RenderLibraryView(); };
+        btn.onclick = () => { ui.hadithGrade = btn.dataset.hgrade; ui.hadithLimit = 25; window.v7RenderLibraryView(); };
       });
       panel.querySelectorAll('[data-hbook]').forEach(btn => {
-        btn.onclick = () => { ui.hadithBook = btn.dataset.hbook; window.v7RenderLibraryView(); };
+        btn.onclick = () => { ui.hadithBook = btn.dataset.hbook; ui.hadithLimit = 25; window.v7RenderLibraryView(); };
       });
       panel.querySelectorAll('[data-hbook-dl]').forEach(btn => {
         btn.onclick = async () => {
@@ -1614,6 +1815,7 @@
           if ((v7.downloadedBooks || []).includes(bId)) {
             await ensureBookLoadedFromCache(bId);
             ui.hadithBook = bId;
+            ui.hadithLimit = 25;
             window.v7RenderLibraryView();
           } else {
             downloadHadithBook(meta);
@@ -1630,14 +1832,47 @@
         btn.onclick = () => {
           const allH = [...BUILTIN_HADITHS, ...Object.values(ui.hadithLoadedBooks).flat()];
           const h = allH.find(x => x.id === btn.dataset.hdid);
-          if (!h) return;
-          if (window.v8OpenShareSheet) {
+          if (h && window.v8OpenShareSheet) {
             window.v8OpenShareSheet({
               header: `📜 ${h.bookAr} • حديث #${h.num} (${h.grade})`,
               body: `«${h.text}»`,
               footer: `الراوي: ${h.narrator} — يونس راديو`,
               plainText: `«${h.text}»\n— ${h.narrator} [${h.bookAr} • ${h.grade}]\n📻 يونس راديو`,
               filename: `hadith-${h.id}.png`
+            });
+          }
+        };
+      });
+    } else if (v7.librarySubTab === 'saved') {
+      panel.querySelectorAll('.v7-hd-copy').forEach(btn => {
+        btn.onclick = async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.hdtxt); } catch {}
+          showToast('تم النسخ 📋');
+        };
+      });
+      panel.querySelectorAll('.v9-saved-share').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.sid;
+          const rq = RAQAIQ_QUOTES.find(x => x.id === id);
+          if (rq && window.v8OpenShareSheet) {
+            window.v8OpenShareSheet({
+              header: `💎 ${rq.author}`,
+              body: `«${rq.text}»`,
+              footer: `${rq.src} — يونس راديو`,
+              plainText: `«${rq.text}»\n— ${rq.author} (${rq.src})\n📻 يونس راديو`,
+              filename: `saved-${rq.id}.png`
+            });
+            return;
+          }
+          const allH = [...BUILTIN_HADITHS, ...Object.values(ui.hadithLoadedBooks).flat()];
+          const h = allH.find(x => x.id === id);
+          if (h && window.v8OpenShareSheet) {
+            window.v8OpenShareSheet({
+              header: `📜 ${h.bookAr} • #${h.num}`,
+              body: `«${h.text}»`,
+              footer: `${h.narrator} — يونس راديو`,
+              plainText: `«${h.text}»\n— ${h.narrator} [${h.bookAr}]\n📻 يونس راديو`,
+              filename: `saved-${h.id}.png`
             });
           }
         };
@@ -1699,14 +1934,17 @@
   applyAutoTimeThemeIfEnabled();
   updateTodayHeatmapScore();
 
-  // v8.0 Exports for Calm Home Screen & Navigation
+  // v9.0 Exports for Calm Home Screen & Navigation (604-Page Mushaf Bookmark)
   window.v8GetLastMushafInfo = function v8GetLastMushafInfo() {
     const num = v7.lastReadSurah || 1;
-    return { num, name: SURAH_NAMES[num - 1] || 'الفاتحة' };
+    const page = v7.lastReadPage || 1;
+    return { num, page, name: SURAH_NAMES[num - 1] || 'الفاتحة' };
   };
   window.v8OpenLastMushaf = function v8OpenLastMushaf() {
+    v7.mushafViewMode = 'pages';
+    v7.hifzMode = false;
     switchCategory('MUSHAF');
-    openMushafSurah(v7.lastReadSurah || 1);
+    openMushafPage(v7.lastReadPage || 1);
   };
   window.v8OpenLiveTvHub = function v8OpenLiveTvHub() {
     v7.worshipSubTab = 'haramain';

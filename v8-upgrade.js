@@ -126,7 +126,8 @@
           <div class="v8-hero-prayer">
             <div class="v8-hero-brand-row">
               <img src="./icons/icon-192.png" alt="يونس راديو" />
-              <span>يونس راديو</span>
+              <span class="v9-calligraphy-title" style="font-size:21px !important;">يونس راديو</span>
+              <span class="version-pill">v9.0</span>
             </div>
             <div class="v8-hero-dates-line">
               <span>${escapeHtml(weekday)}</span>
@@ -173,20 +174,20 @@
         </div>
 
         <div class="v8-home-col">
-          <!-- 4 Spacious 2x2 Main Gateways -->
+          <!-- 4 Spacious 2x2 Main Gateways (v9.0 Theme-Adaptive Vector Icons) -->
           <div class="v8-gateways-grid">
             <div class="v8-gate-card gate-mushaf" id="v8GateMushaf" role="button" tabindex="0">
               <div class="v8-gate-top">
-                <div class="v8-gate-icon">📖</div>
-                <span class="pill">114 سورة</span>
+                <div class="v8-gate-icon">${window.v9SvgIcon ? window.v9SvgIcon('mushaf', 24) : '📖'}</div>
+                <span class="pill">604 صفحة</span>
               </div>
               <div class="v8-gate-title">المصحف الشريف</div>
-              <div class="v8-gate-sub">أكمل من سورة ${escapeHtml(lastMushaf.name)}</div>
+              <div class="v8-gate-sub">أكمل من ص ${lastMushaf.page || 1} • سورة ${escapeHtml(lastMushaf.name)}</div>
             </div>
 
             <div class="v8-gate-card gate-radio" id="v8GateRadio" role="button" tabindex="0">
               <div class="v8-gate-top">
-                <div class="v8-gate-icon">📻</div>
+                <div class="v8-gate-icon">${window.v9SvgIcon ? window.v9SvgIcon('radio', 24) : '📻'}</div>
                 <button type="button" class="v8-gate-quick-play" id="v8QuickPlayRadioBtn" title="تشغيل أو إيقاف فوري">${state.isPlaying ? '⏸' : '▶'}</button>
               </div>
               <div class="v8-gate-title">الراديو والقرّاء</div>
@@ -195,7 +196,7 @@
 
             <div class="v8-gate-card gate-live" id="v8GateLiveTv" role="button" tabindex="0">
               <div class="v8-gate-top">
-                <div class="v8-gate-icon">🕋</div>
+                <div class="v8-gate-icon">${window.v9SvgIcon ? window.v9SvgIcon('livetv', 24) : '🕋'}</div>
                 <span class="pill">7 قنوات</span>
               </div>
               <div class="v8-gate-title">البث المباشر</div>
@@ -204,21 +205,21 @@
 
             <div class="v8-gate-card gate-worship" id="v8GateWorship" role="button" tabindex="0">
               <div class="v8-gate-top">
-                <div class="v8-gate-icon">🕌</div>
-                <span class="pill">أوراد وسنة</span>
+                <div class="v8-gate-icon">${window.v9SvgIcon ? window.v9SvgIcon('worship', 24) : '🕌'}</div>
+                <span class="pill">مكتبة شاملة</span>
               </div>
               <div class="v8-gate-title">العبادة والمكتبة</div>
-              <div class="v8-gate-sub">الأذكار، الأحاديث، الصيام، الزكاة</div>
+              <div class="v8-gate-sub">الأذكار، كلام السلف، السنة، الصيام</div>
             </div>
           </div>
 
-          <!-- Calm Quick Shortcuts Row -->
+          <!-- Calm Quick Shortcuts Row (v9.0 Theme-Adaptive Vector Icons) -->
           <div class="v8-calm-pills-row">
-            <button type="button" class="v8-calm-pill" id="v8PillTasbih">📿 السبحة ${tasbihTotal > 0 ? '(' + tasbihTotal + ')' : ''}</button>
-            <button type="button" class="v8-calm-pill" id="v8PillAzkar">🤲 الأذكار</button>
-            <button type="button" class="v8-calm-pill" id="v8PillMyDay">🌙 يومي الإيماني</button>
-            <button type="button" class="v8-calm-pill" id="v8PillQibla">🧭 القبلة</button>
-            <button type="button" class="v8-calm-pill" id="v8PillLibrary">📜 الأحاديث</button>
+            <button type="button" class="v8-calm-pill" id="v8PillTasbih">${window.v9SvgIcon ? window.v9SvgIcon('tasbih', 16) : '📿'} <span>السبحة ${tasbihTotal > 0 ? '(' + tasbihTotal + ')' : ''}</span></button>
+            <button type="button" class="v8-calm-pill" id="v8PillAzkar">${window.v9SvgIcon ? window.v9SvgIcon('azkar', 16) : '🤲'} <span>الأذكار</span></button>
+            <button type="button" class="v8-calm-pill" id="v8PillMyDay">${window.v9SvgIcon ? window.v9SvgIcon('myday', 16) : '🌙'} <span>يومي الإيماني</span></button>
+            <button type="button" class="v8-calm-pill" id="v8PillQibla">${window.v9SvgIcon ? window.v9SvgIcon('qibla', 16) : '🧭'} <span>القبلة</span></button>
+            <button type="button" class="v8-calm-pill" id="v8PillLibrary">${window.v9SvgIcon ? window.v9SvgIcon('library', 16) : '📜'} <span>المكتبة الشاملة</span></button>
           </div>
         </div>
       </div>
@@ -280,6 +281,8 @@
     if (cdEl) cdEl.textContent = info.countdown;
     if (nmEl) nmEl.textContent = info.arName;
     if (tmEl && info.nextTime12) tmEl.textContent = `(${info.nextTime12})`;
+    const carPB = document.getElementById('carPrayerBadge');
+    if (carPB) carPB.textContent = `🕌 ${info.arName} ${info.countdown}`;
     const fiveRow = document.getElementById('v8HomeFiveRow');
     if (fiveRow && state.prayerTimings && fiveRow.dataset.activeKey !== info.key) {
       fiveRow.dataset.activeKey = info.key;
@@ -577,8 +580,39 @@
     if (typeof prevHostCmd === 'function') prevHostCmd(cmd, value);
   };
 
-  // ==================== 8. Unified Clean App Boot (ALL v1..v8 Modules Ready!) ====================
-  function bootYounisRadioV81() {
+  // ==================== 8. Unified Clean App Boot (v9.0 — All Modules + Theme Icons + Modes + Splash) ====================
+  function wireV9Modes() {
+    const carTasbBtn = document.getElementById('carTasbihBtn');
+    const carTasbVal = document.getElementById('carTasbihVal');
+    if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.todayTotal || 0);
+    if (carTasbBtn) {
+      carTasbBtn.onclick = () => {
+        const tap = document.getElementById('tasbihTapBtn');
+        if (tap) tap.click();
+        if (carTasbVal && state.tasbih) carTasbVal.textContent = String(state.tasbih.todayTotal || 0);
+      };
+    }
+
+    const zenAmbBtn = document.getElementById('zenAmbientBtn');
+    if (zenAmbBtn) {
+      zenAmbBtn.onclick = () => {
+        if (typeof startAmbientSound !== 'function' || typeof ambientEngine === 'undefined') return;
+        const next = ambientEngine.mode === 'rain' ? 'off' : 'rain';
+        startAmbientSound(next);
+        zenAmbBtn.classList.toggle('btn-primary', next === 'rain');
+        zenAmbBtn.textContent = next === 'rain' ? '🌧️ مطر (شغال)' : '🌧️ مطر';
+      };
+    }
+
+    // Hide splash screen smoothly
+    const sp = document.getElementById('v9Splash');
+    if (sp) {
+      sp.onclick = () => sp.classList.add('hide');
+      setTimeout(() => sp.classList.add('hide'), 650);
+    }
+  }
+
+  function bootYounisRadioV90() {
     try {
       if (typeof window.initYounisRadio === 'function') {
         window.initYounisRadio();
@@ -586,15 +620,19 @@
     } catch (err) {
       console.error('YounisRadio boot error:', err);
     }
+    if (typeof window.v9RefreshAllThemeIcons === 'function') {
+      window.v9RefreshAllThemeIcons();
+    }
     syncCityPills();
     if (state.activeCategory === 'HOME') {
       window.v8RenderHomeView();
     }
+    wireV9Modes();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootYounisRadioV81, { once: true });
+    document.addEventListener('DOMContentLoaded', bootYounisRadioV90, { once: true });
   } else {
-    bootYounisRadioV81();
+    bootYounisRadioV90();
   }
 })();
