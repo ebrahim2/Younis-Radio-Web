@@ -1,7 +1,7 @@
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 'use strict';
 
-const APP_VERSION = 'v8.0';
+const APP_VERSION = 'v8.1';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
