@@ -836,7 +836,7 @@ const SPIRITUAL_REMINDERS = [
 /* ===== MODULE: app.js ===== */
 // يونس راديو — المنطق البرمجي الرئيسي (الإصدار v8.0 — Fixed Podcasts + Embedded Logo + 105 Azkar)
 
-const APP_VERSION = 'v9.6';
+const APP_VERSION = 'v9.8';
 
 const STORAGE_KEYS = {
   FAVS: 'arab_radio_favs_v2',
@@ -1148,7 +1148,12 @@ function applyVolume(val, announce = false) {
 }
 
 // Navigation & Category Switching
-function switchCategory(catId) {
+let v98RadioScrollMap = {};
+function switchCategory(catId, opts) {
+  const prevCat = state.activeCategory;
+  if (prevCat && prevCat !== 'HOME' && prevCat !== 'MUSHAF' && prevCat !== 'WORSHIP' && prevCat !== 'LIBRARY') {
+    v98RadioScrollMap[prevCat] = window.scrollY || 0;
+  }
   state.activeCategory = catId;
   setMenuOpen(false);
   renderNavAndTabs();
@@ -1158,7 +1163,13 @@ function switchCategory(catId) {
   } else {
     renderStations();
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const savedY = v98RadioScrollMap[catId];
+  if (savedY && savedY > 20) {
+    requestAnimationFrame(() => window.scrollTo({ top: savedY, behavior: 'auto' }));
+  } else if (!opts || !opts.preserveScroll) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  if (window.v98OnNavigate) window.v98OnNavigate(catId, opts);
 }
 
 function renderNavAndTabs() {
@@ -8032,9 +8043,9 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       sub: 'المسجد الحرام • مكة المكرمة',
       icon: '🕋',
       hls: 'https://win.holol.com/live/quran/playlist.m3u8',
-      ytChannelId: 'UCos52azQNBgW63_9uDJoPDA',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCos52azQNBgW63_9uDJoPDA&playsinline=1&rel=0&modestbranding=1',
-      ytWatch: 'https://www.youtube.com/channel/UCos52azQNBgW63_9uDJoPDA/live',
+      ytChannelId: 'IsJTAdC3-Jw',
+      ytEmbed: 'https://www.youtube.com/embed/IsJTAdC3-Jw?playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/live/IsJTAdC3-Jw',
       audioUrl: 'https://stream.radiojar.com/0tpy1h0kxtzuv'
     },
     madinah: {
@@ -8044,10 +8055,58 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       sub: 'المسجد النبوي • المدينة المنورة',
       icon: '🕌',
       hls: 'https://win.holol.com/live/sunnah/playlist.m3u8',
-      ytChannelId: 'UCROKYPep-UuODNwyipe6iiA',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCROKYPep-UuODNwyipe6iiA&playsinline=1&rel=0&modestbranding=1',
-      ytWatch: 'https://www.youtube.com/channel/UCROKYPep-UuODNwyipe6iiA/live',
+      ytChannelId: 'IvsWLohtYoQ',
+      ytEmbed: 'https://www.youtube.com/embed/IvsWLohtYoQ?playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/live/IvsWLohtYoQ',
       audioUrl: 'https://backup.qurango.net/radio/salma'
+    },
+    aljazeera_tv: {
+      id: 'aljazeera_tv',
+      cat: 'أخبار مباشرة',
+      name: 'قناة الجزيرة الإخبارية',
+      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
+      icon: '📰',
+      hls: '',
+      ytChannelId: 'FelGGahCbS8',
+      ytEmbed: 'https://www.youtube.com/embed/FelGGahCbS8?playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/live/FelGGahCbS8',
+      audioUrl: 'https://live-hls-audio-web-aja.getaj.net/VOICE-AJA/index.m3u8'
+    },
+    alarabiya_tv: {
+      id: 'alarabiya_tv',
+      cat: 'أخبار مباشرة',
+      name: 'قناة العربية',
+      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
+      icon: '🌐',
+      hls: '',
+      ytChannelId: 'n7eQejkXbnM',
+      ytEmbed: 'https://www.youtube.com/embed/n7eQejkXbnM?playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/live/n7eQejkXbnM',
+      audioUrl: 'https://fm.alarabiya.net/fm/alarabiya_fm_128k.mp3'
+    },
+    alhadath_tv: {
+      id: 'alhadath_tv',
+      cat: 'أخبار مباشرة',
+      name: 'قناة الحدث الإخبارية',
+      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
+      icon: '🔴',
+      hls: '',
+      ytChannelId: 'au8t81S0tag',
+      ytEmbed: 'https://www.youtube.com/embed/au8t81S0tag?playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/live/au8t81S0tag',
+      audioUrl: 'https://fm.alarabiya.net/fm/alarabiya_fm_128k.mp3'
+    },
+    skynews_tv: {
+      id: 'skynews_tv',
+      cat: 'أخبار مباشرة',
+      name: 'سكاي نيوز عربية',
+      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
+      icon: '📡',
+      hls: '',
+      ytChannelId: 'ppgTP8xQQsM',
+      ytEmbed: 'https://www.youtube.com/embed/ppgTP8xQQsM?playsinline=1&rel=0&modestbranding=1',
+      ytWatch: 'https://www.youtube.com/live/ppgTP8xQQsM',
+      audioUrl: 'https://radio.skynewsarabia.com/stream/radio/skynewsarabia'
     },
     zad_tv: {
       id: 'zad_tv',
@@ -8060,54 +8119,6 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCBoe29aQT-zMECFbO7H7sEg&playsinline=1&rel=0&modestbranding=1',
       ytWatch: 'https://www.youtube.com/channel/UCBoe29aQT-zMECFbO7H7sEg/live',
       audioUrl: 'https://backup.qurango.net/radio/tafseer'
-    },
-    aljazeera_tv: {
-      id: 'aljazeera_tv',
-      cat: 'أخبار مباشرة',
-      name: 'قناة الجزيرة الإخبارية',
-      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
-      icon: '📰',
-      hls: '',
-      ytChannelId: 'UCfiwzLy-8yKzIbsmZTzxDgw',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCfiwzLy-8yKzIbsmZTzxDgw&playsinline=1&rel=0&modestbranding=1',
-      ytWatch: 'https://www.youtube.com/channel/UCfiwzLy-8yKzIbsmZTzxDgw/live',
-      audioUrl: 'https://live-hls-audio-web-aja.getaj.net/VOICE-AJA/index.m3u8'
-    },
-    alarabiya_tv: {
-      id: 'alarabiya_tv',
-      cat: 'أخبار مباشرة',
-      name: 'قناة العربية',
-      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
-      icon: '🌐',
-      hls: '',
-      ytChannelId: 'UCahpxixMCwoPOceDNqYHnkQ',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCahpxixMCwoPOceDNqYHnkQ&playsinline=1&rel=0&modestbranding=1',
-      ytWatch: 'https://www.youtube.com/channel/UCahpxixMCwoPOceDNqYHnkQ/live',
-      audioUrl: 'https://fm.alarabiya.net/fm/alarabiya_fm_128k.mp3'
-    },
-    skynews_tv: {
-      id: 'skynews_tv',
-      cat: 'أخبار مباشرة',
-      name: 'سكاي نيوز عربية',
-      sub: 'بث مباشر 24 ساعة (يوتيوب رسمي)',
-      icon: '📡',
-      hls: '',
-      ytChannelId: 'UCIJXOvggjKtCagMfxvcCzAA',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UCIJXOvggjKtCagMfxvcCzAA&playsinline=1&rel=0&modestbranding=1',
-      ytWatch: 'https://www.youtube.com/channel/UCIJXOvggjKtCagMfxvcCzAA/live',
-      audioUrl: 'https://radio.skynewsarabia.com/stream/radio/skynewsarabia'
-    },
-    extranews_tv: {
-      id: 'extranews_tv',
-      cat: 'أخبار مباشرة',
-      name: 'إكسترا نيوز (eXtra News)',
-      sub: 'أخبار مصر والعالم (يوتيوب رسمي)',
-      icon: '🇪🇬',
-      hls: '',
-      ytChannelId: 'UCF24g68h3i5q5h8j5l5l5lA',
-      ytEmbed: 'https://www.youtube.com/embed/live_stream?channel=UC9gT5L6k9N5g5l5l5l5l5lA&playsinline=1&rel=0&modestbranding=1',
-      ytWatch: 'https://www.youtube.com/@eXtranewstv/live',
-      audioUrl: 'https://backup.qurango.net/radio/fatwa'
     },
     almajd_quran: {
       id: 'almajd_quran',
@@ -8132,30 +8143,6 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       ytEmbed: '',
       ytWatch: 'https://www.youtube.com/results?search_query=قناة+المجد+للحديث+النبوي+بث+مباشر',
       audioUrl: 'https://backup.qurango.net/radio/riyad'
-    },
-    resalah: {
-      id: 'resalah',
-      cat: 'برامج دعوية وأسرية',
-      name: 'قناة الرسالة',
-      sub: 'بث صوتي مستقر + قابل لإضافة رابط فيديو',
-      icon: '✨',
-      hls: '',
-      ytChannelId: '',
-      ytEmbed: '',
-      ytWatch: 'https://www.youtube.com/results?search_query=قناة+الرسالة+بث+مباشر',
-      audioUrl: 'https://backup.qurango.net/radio/tafseer'
-    },
-    iqraa: {
-      id: 'iqraa',
-      cat: 'برامج دعوية وأسرية',
-      name: 'قناة اقرأ الفضائية',
-      sub: 'بث صوتي مستقر + قابل لإضافة رابط فيديو',
-      icon: '🌙',
-      hls: '',
-      ytChannelId: '',
-      ytEmbed: '',
-      ytWatch: 'https://www.youtube.com/results?search_query=قناة+اقرأ+بث+مباشر',
-      audioUrl: 'https://backup.qurango.net/radio/sakeenah'
     }
   };
 
@@ -8163,8 +8150,9 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     const s = (raw || '').trim();
     if (!s) return '';
     if (s.includes('/embed/')) return s;
-    const vidMatch = s.match(/(?:v=|youtu\.be\/|\/live\/)([a-zA-Z0-9_-]{11})/);
+    const vidMatch = s.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/shorts\/)([a-zA-Z0-9_-]{11})/i);
     if (vidMatch) return `https://www.youtube.com/embed/${vidMatch[1]}?playsinline=1&rel=0&modestbranding=1`;
+    if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return `https://www.youtube.com/embed/${s}?playsinline=1&rel=0&modestbranding=1`;
     const chMatch = s.match(/(UC[a-zA-Z0-9_-]{20,})/);
     if (chMatch) return `https://www.youtube.com/embed/live_stream?channel=${chMatch[1]}&playsinline=1&rel=0&modestbranding=1`;
     return s;
@@ -9753,6 +9741,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       if (!res) {
         const mirrors = [
           bookMeta.url,
+          bookMeta.url.replace('@1/', '@latest/'),
           bookMeta.url.replace('.min.json', '.json'),
           bookMeta.url.replace('https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/', 'https://raw.githubusercontent.com/fawazahmed0/hadith-api/1/')
         ];
@@ -9773,6 +9762,7 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
       }
       const json = await res.json();
       const raw = json.hadiths || [];
+      if (!raw.length) throw new Error('Empty book payload');
       ui.hadithLoadedBooks[bookMeta.id] = raw
         .filter(h => h.text && h.text.trim().length > 8)
         .map(h => ({
@@ -10158,6 +10148,12 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
           if (!meta) return;
           if ((v7.downloadedBooks || []).includes(bId)) {
             await ensureBookLoadedFromCache(bId);
+            if (!ui.hadithLoadedBooks[bId] || ui.hadithLoadedBooks[bId].length === 0) {
+              v7.downloadedBooks = (v7.downloadedBooks || []).filter(x => x !== bId);
+              saveV7();
+              downloadHadithBook(meta);
+              return;
+            }
             ui.hadithBook = bId;
             ui.hadithLimit = 25;
             window.v7RenderLibraryView();
@@ -12602,5 +12598,216 @@ window.V9_ONLINE_HADITH_BOOKS = [{"id": "bukhari", "name": "صحيح البخا�
     document.addEventListener('DOMContentLoaded', () => setTimeout(bootV96, 200), { once: true });
   } else {
     setTimeout(bootV96, 200);
+  }
+})();
+
+/* ===== MODULE: v98-ux-navigation.js ===== */
+(function initV98UxNavigation() {
+  // 1. Home Screen "آخر استماع" (Last Played) Quick Resume Card
+  function injectHomeLastPlayedCard() {
+    const homeEl = document.getElementById('homePanel') || document.querySelector('.v8-home-wrap');
+    if (!homeEl) return;
+    const last = loadJSON(STORAGE_KEYS.LAST_PLAYED, null);
+    const st = state.currentStation || (last && last.stationId && typeof findStationById === 'function' ? findStationById(last.stationId) : null);
+    if (!st) return;
+
+    let card = document.getElementById('v98HomeLastPlayedCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'v98HomeLastPlayedCard';
+      card.className = 'v98-last-played-card';
+      homeEl.insertBefore(card, homeEl.firstChild);
+    }
+
+    const isPlayingThis = !!(state.isPlaying && state.currentStation && state.currentStation.id === st.id);
+    let subTxt = st.sub || st.country || 'اضغط للتشغيل فوراً';
+    if (last && last.surahNum && st.surahs && typeof SURAH_NAMES !== 'undefined') {
+      subTxt = 'سورة ' + (SURAH_NAMES[last.surahNum - 1] || last.surahNum);
+    }
+
+    card.innerHTML = `
+      <div class="v98-lp-info">
+        <div class="v98-lp-badge">📻 آخر استماع</div>
+        <div class="v98-lp-title">${escapeHtml(st.name)}</div>
+        <div class="v98-lp-sub">${escapeHtml(subTxt)}</div>
+      </div>
+      <button type="button" class="btn btn-primary v98-lp-btn" id="v98HomeResumeBtn">
+        ${isPlayingThis ? '⏸ إيقاف' : '▶ تشغيل'}
+      </button>
+    `;
+
+    const btn = document.getElementById('v98HomeResumeBtn');
+    if (btn) {
+      btn.onclick = () => {
+        if (state.currentStation && state.currentStation.id === st.id && typeof togglePlayPause === 'function') {
+          togglePlayPause();
+        } else if (typeof playStation === 'function') {
+          if (last && last.surahNum && st.surahs && typeof playSurah === 'function') {
+            playSurah(st, last.surahNum);
+          } else {
+            playStation(st);
+          }
+        }
+        setTimeout(injectHomeLastPlayedCard, 250);
+      };
+    }
+  }
+
+  // Hook into v8RenderHomeView so the card always appears at top of Home
+  if (typeof window.v8RenderHomeView === 'function') {
+    const origHome = window.v8RenderHomeView;
+    window.v8RenderHomeView = function v98WrappedHome() {
+      origHome();
+      injectHomeLastPlayedCard();
+    };
+  }
+
+  // 2. Android / Browser Back Button Handler (Step-Back instead of Exiting App!)
+  const tabStack = ['HOME'];
+  let ignorePop = false;
+
+  function pushBackGuard(tag) {
+    try {
+      history.pushState({ younisV98: true, tag: tag || 'nav' }, '');
+    } catch {}
+  }
+
+  window.v98OnNavigate = function v98OnNavigate(catId, opts) {
+    if (opts && opts.fromBack) return;
+    if (tabStack[tabStack.length - 1] !== catId) {
+      tabStack.push(catId);
+      if (tabStack.length > 25) tabStack.shift();
+      pushBackGuard('tab:' + catId);
+    }
+  };
+
+  function closeTopmostOpenLayer() {
+    // 1. Fullscreen Overlays (Car, Desk, Sleep)
+    const openOverlay = document.querySelector('.fullscreen-overlay.open');
+    if (openOverlay) {
+      openOverlay.classList.remove('open');
+      if (typeof releaseWakeLockIfAuto === 'function') releaseWakeLockIfAuto();
+      return true;
+    }
+    // 2. Now Playing Expanded Sheet
+    const npSheet = document.getElementById('nowPlayingSheet');
+    if (npSheet && npSheet.classList.contains('open')) {
+      if (typeof closeNowPlayingSheet === 'function') closeNowPlayingSheet();
+      else npSheet.classList.remove('open');
+      return true;
+    }
+    // 3. Any open Modal
+    const openModals = document.querySelectorAll('.modal-backdrop.open');
+    if (openModals.length > 0) {
+      openModals[openModals.length - 1].classList.remove('open');
+      return true;
+    }
+    // 4. Sidebar Drawer
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar && sidebar.classList.contains('open')) {
+      if (typeof setMenuOpen === 'function') setMenuOpen(false);
+      else sidebar.classList.remove('open');
+      return true;
+    }
+    return false;
+  }
+
+  // Push a guard state whenever any modal/overlay opens via class change
+  const mo = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.attributeName === 'class') {
+        const el = m.target;
+        if (el.classList.contains('open') && (el.classList.contains('modal-backdrop') || el.classList.contains('fullscreen-overlay') || el.id === 'nowPlayingSheet')) {
+          pushBackGuard('layer:' + (el.id || 'modal'));
+        }
+      }
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    if (ignorePop) { ignorePop = false; return; }
+    if (closeTopmostOpenLayer()) {
+      return;
+    }
+    if (tabStack.length > 1) {
+      tabStack.pop();
+      const prev = tabStack[tabStack.length - 1] || 'HOME';
+      if (typeof switchCategory === 'function') {
+        switchCategory(prev, { fromBack: true });
+      }
+      return;
+    }
+    if (state.activeCategory && state.activeCategory !== 'HOME') {
+      if (typeof switchCategory === 'function') {
+        switchCategory('HOME', { fromBack: true });
+      }
+      pushBackGuard('home');
+    }
+  });
+
+  // 3. Strengthened Global Swipe-Down to Close for ANY open modal/overlay
+  function wireGlobalSwipeFallback() {
+    let sy = 0, sx = 0, dy = 0, activeTarget = null, activeContainer = null;
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.target;
+      if (t && t.closest('input, textarea, select')) return;
+
+      const modal = t && t.closest('.modal-backdrop.open .modal');
+      if (modal) {
+        const body = modal.querySelector('.modal-body') || modal;
+        const fromTop = !!(t.closest('.modal-header, .v96-modal-handle'));
+        if (!fromTop && body.scrollTop > 4) return;
+        activeTarget = modal;
+        activeContainer = modal.closest('.modal-backdrop');
+        sy = e.touches[0].clientY;
+        sx = e.touches[0].clientX;
+        dy = 0;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!activeTarget || e.touches.length !== 1) return;
+      const curDy = e.touches[0].clientY - sy;
+      const curDx = e.touches[0].clientX - sx;
+      if (curDy <= 0 || Math.abs(curDx) > Math.abs(curDy) * 1.2) {
+        activeTarget.style.removeProperty('transform');
+        if (curDy < -8) activeTarget = null;
+        dy = 0;
+        return;
+      }
+      if (curDy > 14) {
+        dy = curDy;
+        activeTarget.style.transform = `translate3d(0, ${Math.round(curDy)}px, 0)`;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+      if (!activeTarget) return;
+      if (dy >= 75 && activeContainer) {
+        activeContainer.classList.remove('open');
+        if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+      }
+      activeTarget.style.removeProperty('transform');
+      activeTarget = null;
+      activeContainer = null;
+      dy = 0;
+    }, { passive: true });
+  }
+
+  function bootV98() {
+    pushBackGuard('init');
+    document.querySelectorAll('.modal-backdrop, .fullscreen-overlay, #nowPlayingSheet').forEach(el => {
+      mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+    wireGlobalSwipeFallback();
+    injectHomeLastPlayedCard();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(bootV98, 250), { once: true });
+  } else {
+    setTimeout(bootV98, 250);
   }
 })();

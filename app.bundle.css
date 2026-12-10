@@ -6012,3 +6012,22 @@ body.mushaf-true-fullscreen.mushaf-fs-hud-hidden .mushaf-fs-exit-fab { opacity: 
   color: #fff;
   border-color: var(--accent);
 }
+
+/* v9.8 Home Last-Played Quick Resume Card */
+.v98-last-played-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-card));
+  border: 1px solid var(--border-active);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16);
+}
+.v98-lp-info { min-width: 0; flex: 1; }
+.v98-lp-badge { font-size: 11px; font-weight: 800; color: var(--accent); margin-bottom: 2px; }
+.v98-lp-title { font-size: 15px; font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v98-lp-sub { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v98-lp-btn { flex-shrink: 0; border-radius: 14px !important; padding: 9px 15px !important; font-weight: 800 !important; }
