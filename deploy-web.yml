@@ -1,0 +1,63 @@
+name: Deploy Younis Radio Web (v14.3 + Offline Mushaf & Al-Azhar)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bundle Offline Full Uthmani Mushaf (604 Pages) & Al-Azhar Backdrop
+        run: |
+          python3 - << 'PY'
+          import json, os, urllib.request
+          os.makedirs("data", exist_ok=True)
+          os.makedirs("icons", exist_ok=True)
+          try:
+            req = urllib.request.Request("https://api.alquran.cloud/v1/quran/quran-uthmani", headers={"User-Agent": "YounisRadio/14.3"})
+            raw = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
+            slim = {"data": {"surahs": []}}
+            for s in raw.get("data", {}).get("surahs", []):
+              slim["data"]["surahs"].append({
+                "number": s["number"],
+                "name": s["name"],
+                "ayahs": [{"numberInSurah": a["numberInSurah"], "text": a["text"], "page": a.get("page", 1), "juz": a.get("juz", 1)} for a in s.get("ayahs", [])]
+              })
+            with open("data/quran-uthmani.json", "w", encoding="utf-8") as f:
+              json.dump(slim, f, ensure_ascii=False, separators=(",", ":"))
+            print("Bundled data/quran-uthmani.json:", os.path.getsize("data/quran-uthmani.json"))
+          except Exception as e:
+            print("Offline Mushaf fetch skipped:", e)
+          for u in [
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Al_Azhar_Mosque_cairo.jpg/1280px-Al_Azhar_Mosque_cairo.jpg",
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/1280px-Al-Azhar_Mosque.JPG"
+          ]:
+            try:
+              req = urllib.request.Request(u, headers={"User-Agent": "YounisRadio/14.3"})
+              img = urllib.request.urlopen(req, timeout=20).read()
+              if len(img) > 15000:
+                with open("icons/bg-azhar.jpg", "wb") as f: f.write(img)
+                print("Bundled icons/bg-azhar.jpg:", len(img))
+                break
+            except Exception as e:
+              print("Azhar fetch attempt failed:", e)
+          PY
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
