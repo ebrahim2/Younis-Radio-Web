@@ -1,4 +1,4 @@
-name: Deploy Younis Radio Web (v14.3 + Offline Mushaf & Al-Azhar)
+name: Deploy Younis Radio Web (v14.4 + Offline Mushaf & Al-Azhar)
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
           os.makedirs("data", exist_ok=True)
           os.makedirs("icons", exist_ok=True)
           try:
-            req = urllib.request.Request("https://api.alquran.cloud/v1/quran/quran-uthmani", headers={"User-Agent": "YounisRadio/14.3"})
+            req = urllib.request.Request("https://api.alquran.cloud/v1/quran/quran-uthmani", headers={"User-Agent": "YounisRadio/14.4"})
             raw = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))
             slim = {"data": {"surahs": []}}
             for s in raw.get("data", {}).get("surahs", []):
@@ -45,7 +45,7 @@ jobs:
             "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Al-Azhar_Mosque.JPG/1280px-Al-Azhar_Mosque.JPG"
           ]:
             try:
-              req = urllib.request.Request(u, headers={"User-Agent": "YounisRadio/14.3"})
+              req = urllib.request.Request(u, headers={"User-Agent": "YounisRadio/14.4"})
               img = urllib.request.urlopen(req, timeout=20).read()
               if len(img) > 15000:
                 with open("icons/bg-azhar.jpg", "wb") as f: f.write(img)
